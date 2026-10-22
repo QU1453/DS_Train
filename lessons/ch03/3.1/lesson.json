@@ -1,0 +1,12 @@
+{
+  "id": "3.1",
+  "chapter": "ch03",
+  "order": 9,
+  "title": "栈的定义与实现",
+  "subtitle": "LIFO · 出栈序列 · 顺序栈与链栈",
+  "tags": ["概念", "高频", "代码"],
+  "difficulty": "基础",
+  "minutes": 38,
+  "exam": "栈的 LIFO 特性与「仅表尾（栈顶）操作」；n 个元素合法出栈序列数（3 个 5 种、4 个 14 种）；顺序栈 top=-1 空 / top=MaxSize-1 满、上溢与下溢；两栈共享空间 满条件 top2==top1+1；链栈以链头为栈顶、无头结点、无需判满",
+  "scenes": ["stack-seq", "stack-queue"]
+}

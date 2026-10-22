@@ -1,0 +1,92 @@
+{
+  "choice": [
+    {
+      "id": "q1",
+      "stem": "下列各项中，<strong>不属于</strong>算法五个基本特性的是（　）。",
+      "options": [
+        "有穷性",
+        "确定性",
+        "正确性",
+        "可行性"
+      ],
+      "answer": 2,
+      "explain": "算法的五个特性是<strong>有穷性、确定性、可行性、输入、输出</strong>。正确性（能解决给定问题）是「<strong>好算法</strong>」的要求，与可读性、健壮性、高效率低存储并列，<strong>不</strong>属于五特性。这是最高频的送分/送命题。"
+    },
+    {
+      "id": "q2",
+      "stem": "下列关于算法与程序关系的叙述中，<strong>正确</strong>的是（　）。",
+      "options": [
+        "算法一定是程序，程序也一定是算法",
+        "算法不一定是程序，程序一定是算法",
+        "算法必须有输出，程序可以没有输出",
+        "程序可以无穷执行下去，算法必须有穷"
+      ],
+      "answer": 3,
+      "explain": "算法要求<strong>有穷性</strong>——有穷步之后必须结束；而程序可以是一个死循环（如 <code>while(1)</code>）永远运行下去，因此<strong>程序不一定是算法</strong>，D 正确。A、B 都错在把「程序」与「算法」当成等价；C 中算法确实至少有一个输出，但「程序可以没有输出」的表述偷换了比较对象，且不是二者的核心区别。"
+    },
+    {
+      "id": "q3",
+      "stem": "下列程序段的时间复杂度是（　）。<br><code>x = 0;</code><br><code>for (i = 1; i &lt;= n; i *= 2)</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;++x;</code>",
+      "options": [
+        "O(1)",
+        "O(log₂ n)",
+        "O(n)",
+        "O(n log₂ n)"
+      ],
+      "answer": 1,
+      "explain": "<code>i</code> 的取值是 1, 2, 4, 8, …, 2^k，呈<strong>等比增长</strong>，循环执行 k+1 次即可使 <code>i &gt; n</code>，即 2^k ≥ n，故 k ≈ log₂ n。执行次数是 <strong>O(log₂ n)</strong>，不是 O(n)——「乘着走」的循环一律是对数级。",
+      "anim": { "name": "complexity-grow", "kind": "2d" }
+    },
+    {
+      "id": "q4",
+      "stem": "下列程序段的时间复杂度是（　）。<br><code>sum = 0;</code><br><code>for (i = 0; i &lt; n; ++i)</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;for (j = 0; j &lt; n; ++j)</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sum += a[i][j];</code>",
+      "options": [
+        "O(n)",
+        "O(n log₂ n)",
+        "O(n²)",
+        "O(n³)"
+      ],
+      "answer": 2,
+      "explain": "外层循环 n 轮、内层每轮也是 n 轮，按<strong>乘法规则</strong> <code>O(n) × O(n) = O(n²)</code>。最内层语句 <code>sum += a[i][j]</code> 的频度为 n²，正是基本语句。"
+    },
+    {
+      "id": "q5",
+      "stem": "某算法中基本语句的频度为 <code>f(n) = 2n² + 3n + 5</code>，则该算法的时间复杂度为（　）。",
+      "options": [
+        "O(2n²)",
+        "O(n² + n)",
+        "O(n²)",
+        "O(3n)"
+      ],
+      "answer": 2,
+      "explain": "大 O 记号<strong>只保留最高阶项、并丢掉系数</strong>：2n² 的系数 2 换成 1，低阶项 3n 与常数 5 被 n² 吸收，结果为 <strong>O(n²)</strong>。A 保留了系数、B 保留了低阶项，都不符合大 O 的定义。",
+      "anim": { "name": "complexity-grow", "kind": "2d" }
+    },
+    {
+      "id": "q6",
+      "stem": "递归算法的时间复杂度与空间复杂度分别主要取决于（　）。",
+      "options": [
+        "递归调用的总次数；递归调用的最大深度",
+        "递归调用的最大深度；递归调用的总次数",
+        "两者都只取决于递归调用的总次数",
+        "两者都只取决于递归调用的最大深度"
+      ],
+      "answer": 0,
+      "explain": "时间上看<strong>总共发生了多少次调用</strong>（每次调用都要花费时间）；空间上看<strong>调用栈同时压了多少层</strong>——栈帧是随调用返回就释放的，所以峰值是<strong>最大深度</strong>。例如递归求阶乘：时间 O(n)、空间 O(n)；递归二分查找：时间 O(log n)、空间 O(log n)。"
+    },
+    {
+      "id": "q7",
+      "stem": "下列复杂度按<strong>从小到大</strong>排列，正确的是（　）。",
+      "options": [
+        "O(1) &lt; O(n) &lt; O(log₂ n) &lt; O(n log₂ n) &lt; O(n²)",
+        "O(1) &lt; O(log₂ n) &lt; O(n) &lt; O(n log₂ n) &lt; O(n²)",
+        "O(1) &lt; O(log₂ n) &lt; O(n log₂ n) &lt; O(n) &lt; O(n²)",
+        "O(1) &lt; O(n) &lt; O(n log₂ n) &lt; O(log₂ n) &lt; O(n²)"
+      ],
+      "answer": 1,
+      "explain": "正确顺序是 <code>O(1) &lt; O(log₂ n) &lt; O(n) &lt; O(n log₂ n) &lt; O(n²) &lt; O(n³) &lt; O(2ⁿ) &lt; O(n!)</code>。<strong>log₂n 一定排在 n 之前</strong>——这是唯一的判断关键，其余四个选项都把 log 与 n 的顺序弄反了。",
+      "anim": { "name": "complexity-grow", "kind": "2d" }
+    }
+  ],
+  "code": []
+}

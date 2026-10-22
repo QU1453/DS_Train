@@ -1,0 +1,119 @@
+{
+  "choice": [
+    {
+      "id": "q1",
+      "stem": "线性表是具有相同数据类型的 n（n ≥ 0）个数据元素的（　）。",
+      "options": [
+        "集合",
+        "有限序列",
+        "无限序列",
+        "有序树"
+      ],
+      "answer": 1,
+      "explain": "线性表的定义强调三点：<strong>相同数据类型</strong>、<strong>有限</strong>、<strong>序列</strong>。它是有序的序列而不是无序集合，且元素个数有限，故选 B。"
+    },
+    {
+      "id": "q2",
+      "stem": "下列关于线性表逻辑特征的叙述中，<strong>正确</strong>的是（　）。",
+      "options": [
+        "每个元素都有且仅有一个直接前驱和一个直接后继",
+        "除表头元素外，每个元素有且仅有一个直接前驱",
+        "除表尾元素外，每个元素有且仅有一个直接前驱",
+        "表头元素有直接前驱，表尾元素有直接后继"
+      ],
+      "answer": 1,
+      "explain": "线性表中<strong>除第一个元素外，每个元素有且仅有一个直接前驱</strong>；<strong>除最后一个元素外，每个元素有且仅有一个直接后继</strong>。表头无前驱、表尾无后继，故 A、C、D 均错误，选 B。"
+    },
+    {
+      "id": "q3",
+      "stem": "线性表 L = (a<sub>1</sub>, a<sub>2</sub>, …, a<sub>n</sub>) 中元素 a<sub>3</sub> 的位序是（　）。",
+      "options": [
+        "2",
+        "3",
+        "4",
+        "n"
+      ],
+      "answer": 1,
+      "explain": "线性表中元素的<strong>位序从 1 开始</strong>，第 i 个元素的位序就是 i，因此 a<sub>3</sub> 的位序为 <strong>3</strong>。注意与 C/C++ 数组下标（从 0 开始，a<sub>3</sub> 在下标 2 处）区分，故选 B。"
+    },
+    {
+      "id": "q4",
+      "stem": "下列说法中，<strong>正确</strong>的是（　）。",
+      "options": [
+        "线性表是一种存储结构",
+        "顺序表是一种逻辑结构",
+        "线性表是一种逻辑结构，顺序表和链表是它的存储结构",
+        "链表不是线性表"
+      ],
+      "answer": 2,
+      "explain": "<strong>线性表是逻辑结构</strong>，表示元素之间一对一的相邻关系；<strong>顺序表和链表是线性表的两种存储结构</strong>。链表当然仍是线性表（只是存储方式不同），故选 C。"
+    },
+    {
+      "id": "q5",
+      "stem": "在下列基本操作中，其参数需要加「&amp;」（引用型参数）的是（　）。<br>Ⅰ. <code>GetElem(L, i)</code>　Ⅱ. <code>ListInsert(&amp;L, i, e)</code>　Ⅲ. <code>ListDelete(&amp;L, i, &amp;e)</code>　Ⅳ. <code>ListLength(L)</code>",
+      "options": [
+        "仅 Ⅱ",
+        "仅 Ⅲ",
+        "仅 Ⅱ、Ⅲ",
+        "Ⅱ、Ⅲ、Ⅳ"
+      ],
+      "answer": 2,
+      "explain": "判断依据：<strong>表本身是否被修改</strong>或<strong>是否要往回带值</strong>。<code>ListInsert</code> 会改变表，<code>L</code> 需加 <code>&amp;</code>；<code>ListDelete</code> 既改变表、又要把被删值带回，<code>L</code> 与 <code>e</code> 都要 <code>&amp;</code>；而 <code>GetElem</code>、<code>ListLength</code> 只读取表，不加 <code>&amp;</code>。故选 C。"
+    },
+    {
+      "id": "q6",
+      "stem": "操作 <code>LocateElem(L, e)</code> 的功能是（　）。",
+      "options": [
+        "返回 L 中第 e 个元素的值",
+        "按值查找，返回第一个值为 e 的元素的位序",
+        "删除 L 中值为 e 的元素",
+        "返回 L 中值为 e 的元素的个数"
+      ],
+      "answer": 1,
+      "explain": "<code>LocateElem(L, e)</code> 是<strong>按值查找</strong>：给定值 e，返回<strong>第一个</strong>与之相等的元素<strong>位序</strong>，若不存在通常返回 0。它与「按位查找」的 <code>GetElem(L, i)</code> 恰好互为反操作，故选 B。"
+    },
+    {
+      "id": "q7",
+      "stem": "若线性表 L 为空表，则下列说法中<strong>错误</strong>的是（　）。",
+      "options": [
+        "L 的表长为 0",
+        "<code>Empty(L)</code> 的返回值为 true",
+        "L 中没有任何数据元素",
+        "L 中至少含有 1 个元素"
+      ],
+      "answer": 3,
+      "explain": "<strong>空表</strong>的长度 n = 0，其中<strong>不含任何元素</strong>，此时 <code>Empty(L)</code> 返回 true。故 A、B、C 均正确，D 与空表定义矛盾，选 D。"
+    },
+    {
+      "id": "q8",
+      "stem": "在<strong>顺序存储</strong>的线性表中，操作 <code>GetElem(L, i)</code>（按位查找）与 <code>LocateElem(L, e)</code>（按值查找）的时间复杂度分别为（　）。",
+      "options": [
+        "O(1)、O(1)",
+        "O(1)、O(n)",
+        "O(n)、O(1)",
+        "O(n)、O(n)"
+      ],
+      "answer": 1,
+      "explain": "顺序表用一段<strong>连续内存</strong>存元素，且各元素占用空间相同，可由首地址直接算出第 i 个元素的地址，故 <code>GetElem</code> 为 <strong>O(1)</strong>（随机访问）；而 <code>LocateElem</code> 必须从表头开始逐个比较，平均比较 n/2 次，为 <strong>O(n)</strong>。故选 B。",
+      "anim": {"name": "linear-list", "kind": "3d"}
+    }
+  ],
+  "code": [
+    {
+      "id": "c1",
+      "title": "线性表的基本操作：按位取值与按值查找",
+      "prompt": "<p>本题用<strong>连续数组</strong>模拟一个线性表，要求你实现它的两个核心基本操作：<strong>按位查找 <code>GetElem</code></strong> 与 <strong>按值查找 <code>LocateElem</code></strong>。</p><p>请从标准输入读入数据，把结果输出到标准输出。</p><p><strong>输入格式</strong></p><ul><li>第 1 行：一个整数 <code>n</code>，表示表中元素个数（<code>0 ≤ n ≤ 1000</code>）；</li><li>第 2 行：<code>n</code> 个用空格分隔的整数，依次为 <code>a<sub>1</sub> … a<sub>n</sub></code>（当 <code>n = 0</code> 时该行为空行）；</li><li>第 3 行：一个整数 <code>m</code>，表示随后有 <code>m</code> 条指令；</li><li>接下来 <code>m</code> 行，每行为一条指令，形如：<br>　　<code>G pos</code> —— 按位查找，求第 <code>pos</code> 个元素的值；<br>　　<code>L val</code> —— 按值查找，求第一个值为 <code>val</code> 的元素的<strong>位序</strong>。</li></ul><p><strong>输出格式</strong></p><ul><li>对每条 <code>G pos</code>：若 <code>1 ≤ pos ≤ n</code> 输出该元素的值，否则输出 <code>ERROR</code>；</li><li>对每条 <code>L val</code>：输出第一个值为 <code>val</code> 的元素的位序（<strong>从 1 开始</strong>），若表中不存在该值则输出 <code>0</code>。</li></ul>",
+      "pseudo_reference": "// 思路：用顺序存储（vector）保存元素，位序 = 下标 + 1\n\n读取 n；依次读入 n 个元素存入 a\n读取 m\n循环 m 次：\n    读入操作符 op\n    若 op == 'G':\n        读入 pos\n        若 1 <= pos <= a.size() 则输出 a[pos-1]\n        否则输出 \"ERROR\"\n    否则（op == 'L'）:\n        读入 val\n        下标 i 从 0 到 a.size()-1 扫描，找到第一个 a[i] == val\n        则输出 i+1 并结束扫描；扫完仍未找到则输出 0",
+      "cpp_reference": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n;\n    if (!(cin >> n)) return 0;\n\n    vector<long long> a;\n    a.reserve(n > 0 ? n : 0);\n    for (int i = 0; i < n; ++i) {\n        long long x;\n        cin >> x;\n        a.push_back(x);\n    }\n\n    int m;\n    cin >> m;\n    while (m--) {\n        string op;\n        cin >> op;\n        if (op == \"G\") {\n            int pos;\n            cin >> pos;\n            if (pos >= 1 && pos <= (int)a.size()) {\n                cout << a[pos - 1] << \"\\n\";   // 位序 pos 对应下标 pos-1\n            } else {\n                cout << \"ERROR\\n\";\n            }\n        } else {\n            long long val;\n            cin >> val;\n            int idx = 0;                       // 0 表示未找到\n            for (int i = 0; i < (int)a.size(); ++i) {\n                if (a[i] == val) { idx = i + 1; break; }  // 返回首次出现的位序\n            }\n            cout << idx << \"\\n\";\n        }\n    }\n    return 0;\n}",
+      "starter_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n;\n    cin >> n;\n\n    vector<long long> a;          // 顺序存储：用 vector 模拟线性表\n    for (int i = 0; i < n; ++i) {\n        long long x;\n        cin >> x;\n        a.push_back(x);\n    }\n\n    int m;\n    cin >> m;\n    while (m--) {\n        string op;\n        cin >> op;\n        if (op == \"G\") {\n            int pos;\n            cin >> pos;\n            // TODO: 按位查找。位序 pos 合法范围为 1..n，对应下标 pos-1；\n            //       越界则输出 ERROR\n\n        } else {\n            long long val;\n            cin >> val;\n            // TODO: 按值查找第一个等于 val 的元素，输出其位序（从 1 开始）；\n            //       找不到则输出 0\n\n        }\n    }\n    return 0;\n}",
+      "judge_problem_id": "linear-list-adt",
+      "anim": {"name": "linear-list", "kind": "3d"},
+      "hints": [
+        "位序从 1 开始，而 vector 下标从 0 开始，两者相差 1：位序 pos 的元素是 a[pos-1]。",
+        "按位查找的合法性判断是 pos >= 1 && pos <= n（注意 <= n，不是 < n），越界输出 ERROR。",
+        "按值查找要返回第一个匹配元素，因此一旦 a[i] == val 就应立即 break，别继续扫。",
+        "可以用一个初值为 0 的变量 idx 存放结果：找到时赋 i+1，最后直接输出 idx 即可（找不到自然还是 0）。"
+      ]
+    }
+  ]
+}

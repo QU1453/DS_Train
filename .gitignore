@@ -1,0 +1,31 @@
+# 依赖与虚拟环境
+.venv/
+.vendor_src/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# 打包产物（体积 500MB+，不入库）
+dist/
+build/_work/
+build/_pyi_cache/
+build/_tmp/
+
+# 运行时缓存与临时数据
+var/
+.cache/
+.trae/
+
+# 开发期预览页
+_anim_preview.html
+_fig_preview.html
+
+# 系统/工具文件
+*.lnk
+.DS_Store
+Thumbs.db
+
+# 沙箱探测残留（推送脚本启动时会先删除）
+_gitdir/
+.gitrepo/

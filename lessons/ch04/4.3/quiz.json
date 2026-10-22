@@ -1,0 +1,122 @@
+{
+  "chapter": "ch04",
+  "lesson": "4.3",
+  "choice": [
+    {
+      "id": "q1",
+      "stem": "KMP 算法相对 BF 算法，最本质的改进是（　）。",
+      "options": [
+        "把字符比较换成了哈希比较",
+        "失配时主串指针 <code>i</code> 不再回退",
+        "先把模式串按字典序排序再匹配",
+        "用递归代替了循环"
+      ],
+      "answer": 1,
+      "explain": "课件结论：<code>i</code> 可以不回溯，模式向右滑动到的新比较起点 <code>k</code> 仅与模式串 T 有关。正因为 <code>i</code> 单调不减，KMP 才能做到 <code>O(n + m)</code>。"
+    },
+    {
+      "id": "q2",
+      "stem": "KMP 算法中，当 <code>s[i] != t[j]</code> 发生失配时，应该（　）。",
+      "options": [
+        "<code>i = i - j + 1; j = 0;</code>",
+        "<code>i++;</code> 并保持 <code>j</code> 不变",
+        "<code>j = next[j];</code> 且 <code>i</code> 不动",
+        "<code>i = next[j];</code> 且 <code>j</code> 不动"
+      ],
+      "answer": 2,
+      "explain": "KMP 只动模式串：<code>j = next[j]</code>，等价于把模式串右移 <code>j − next[j]</code> 位；主串指针 <code>i</code> 一个都不退。只有当 <code>j</code> 退成 −1 时，才会 <code>i++</code>、<code>j++</code> 各走一步。"
+    },
+    {
+      "id": "q3",
+      "stem": "<code>next[j]</code> 表征的是（　）。",
+      "options": [
+        "模式串 t 中出现次数最多的字符个数",
+        "模式串 t 中最大相同首子串和尾子串（真子串）的长度",
+        "主串 s 中与模式串匹配成功的前缀长度",
+        "模式串 t 与主串 s 的最长公共子串长度"
+      ],
+      "answer": 1,
+      "explain": "课件原话。注意三点：看的是 <code>t[0..j-1]</code> 这一段、要求<strong>首尾</strong>相同、且必须是<strong>真子串</strong>（不能取整段，否则右移 0 位会死循环）。"
+    },
+    {
+      "id": "q4",
+      "stem": "模式串 <code>t = abaabcac</code>，其 next 数组为（　）。",
+      "options": [
+        "<code>-1 0 0 0 1 2 0 1</code>",
+        "<code>-1 0 0 1 1 2 0 1</code>",
+        "<code>-1 0 0 1 2 2 0 1</code>",
+        "<code>0 0 0 1 1 2 0 1</code>"
+      ],
+      "answer": 1,
+      "explain": "逐位看：j=3 时考察 <code>aba</code>，首尾各有 <code>a</code>，长度 1；j=4 考察 <code>abaa</code>，仍是 1；j=5 考察 <code>abaab</code>，<code>ab</code> = <code>ab</code>，长度 2；j=6 考察 <code>abaabc</code>，首尾无相同，为 0。故 <code>-1 0 0 1 1 2 0 1</code>。",
+      "anim": {"name": "next-array", "kind": "2d"}
+    },
+    {
+      "id": "q5",
+      "stem": "某次失配发生在 <code>j = 4</code>，且 <code>next[4] = 1</code>，则模式串应向右滑动（　）位。",
+      "options": [
+        "1 位",
+        "2 位",
+        "3 位",
+        "4 位"
+      ],
+      "answer": 2,
+      "explain": "右移量 = <code>j − next[j] = 4 − 1 = 3</code> 位，并从 <code>t[1]</code> 继续比较。这正是 4.2 例子中起点从 2 跳到 5 的那一步。"
+    },
+    {
+      "id": "q6",
+      "stem": "规定 <code>next[0] = -1</code> 而不取 0，主要原因是（　）。",
+      "options": [
+        "为了节省一个存储单元",
+        "为了让 next 数组的下标与字符下标错开一位",
+        "<code>-1</code> 是哨兵，表示首字符就失配、本轮彻底放弃，主串指针前进一位；若取 0 则右移量为 0 会死循环",
+        "因为 C++ 数组下标可以从 −1 开始"
+      ],
+      "answer": 2,
+      "explain": "若 <code>next[0] = 0</code>，首字符失配时右移 <code>0 − 0 = 0</code> 位，模式串和 <code>j</code> 都不动，陷入死循环。代码里正是靠 <code>j == -1</code> 识别这个特殊状态。"
+    },
+    {
+      "id": "q7",
+      "stem": "getnext 函数中 <code>else k = next[k];</code> 这一句的作用是（　）。",
+      "options": [
+        "报错处理，说明模式串不合法",
+        "放弃当前前缀，退回去尝试一个更短的前缀",
+        "把 k 重置为 −1 以结束循环",
+        "把 next[j] 的值递增"
+      ],
+      "answer": 1,
+      "explain": "<code>t[j]</code> 与 <code>t[k]</code> 不相等说明当前长度 <code>k</code> 的前缀延长失败，于是去看 <code>t[0..k-1]</code> 自己的最长相同首尾长度 <code>next[k]</code>，用更短的前缀继续试。<code>k</code> 一路退到 −1 就归零重来。",
+      "anim": {"name": "kmp", "kind": "3d", "mode": "kmp"}
+    },
+    {
+      "id": "q8",
+      "stem": "设主串长 n、模式串长 m，KMP 算法的总时间复杂度是（　）。",
+      "options": [
+        "<code>O(n)</code>",
+        "<code>O(m)</code>",
+        "<code>O(n × m)</code>",
+        "<code>O(n + m)</code>"
+      ],
+      "answer": 3,
+      "explain": "预处理 <code>getnext</code> 为 <code>O(m)</code>；匹配阶段 <code>i</code> 单调不减、最多走 <code>n</code> 步，<code>j</code> 的总回退量也被 <code>O(n)</code> 兜住，合计 <code>O(n + m)</code>。"
+    }
+  ],
+  "code": [
+    {
+      "id": "c1",
+      "title": "求模式串的 next 数组",
+      "prompt": "<p>给定模式串 <code>T</code>（不含空格，长度不超过 100000），按本节 <code>getnext</code> 的定义求出它的 <code>next</code> 数组并按顺序输出。</p><p>规定：<code>next[0] = -1</code>；对 <code>j &gt; 0</code>，<code>next[j]</code> 等于子串 <code>T[0..j-1]</code> 中「最长的、首尾相同的真子串」的长度，不存在则为 0。</p><p>输入格式</p><ul><li>第一行：模式串 <code>T</code>，不含空格</li></ul><p>输出格式</p><ul><li>一行 <code>|T|</code> 个整数，空格分隔</li></ul><p>样例</p><ul><li>输入 <code>abaabcac</code> → 输出 <code>-1 0 0 1 1 2 0 1</code></li><li>输入 <code>abcac</code> → 输出 <code>-1 0 0 0 1</code></li><li>输入 <code>aaaa</code> → 输出 <code>-1 0 1 2</code>（<code>aaa</code> 的首尾 <code>aa</code> 相同，长度 2）</li></ul>",
+      "pseudo_reference": "next[0] = -1\nj = 0, k = -1\nwhile j < m - 1:\n    if k == -1 or T[j] == T[k]:\n        j++, k++, next[j] = k\n    else:\n        k = next[k]",
+      "cpp_reference": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\n\nint main() {\n    string t;\n    if (!(cin >> t)) return 0;\n    int m = (int)t.size();\n    vector<int> nxt(m, 0);\n    nxt[0] = -1;\n\n    int j = 0, k = -1;\n    while (j < m - 1) {\n        if (k == -1 || t[j] == t[k]) {\n            j++; k++;\n            nxt[j] = k;              // 前缀又能延长一位\n        } else {\n            k = nxt[k];              // 退回去尝试更短的前缀\n        }\n    }\n\n    for (int i = 0; i < m; i++) {\n        if (i) cout << ' ';\n        cout << nxt[i];\n    }\n    cout << \"\\n\";\n    return 0;\n}\n",
+      "starter_cpp": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\n\nint main() {\n    string t;\n    if (!(cin >> t)) return 0;\n    int m = (int)t.size();\n    vector<int> nxt(m, 0);\n\n    // TODO 1: 设定 next[0] 的哨兵值\n\n    int j = 0, k = -1;\n    while (j < m - 1) {\n        // TODO 2: 若 k == -1 或 t[j] == t[k]，则 j、k 各加 1 并写入 nxt[j]\n\n        // TODO 3: 否则退回去尝试更短的前缀\n\n    }\n\n    // TODO 4: 空格分隔输出整个 nxt 数组\n\n    return 0;\n}\n",
+      "judge_problem_id": "kmp-next",
+      "anim": {"name": "next-array", "kind": "2d"},
+      "hints": [
+        "循环条件是 <code>j &lt; m - 1</code>，因为最后一轮写入的是 <code>next[m-1]</code>，写完即结束。",
+        "判断里 <code>k == -1</code> 必须放在 <code>t[j] == t[k]</code> 之前，否则 <code>t[-1]</code> 越界。",
+        "写 <code>nxt[j] = k</code> 时 <code>j</code> 已经加过 1，写的是「下一个位置」的 next 值，不要写成 <code>nxt[j-1]</code>。",
+        "<code>else k = nxt[k];</code> 就是递归地找一个更短的前缀，<code>k</code> 一路退到 −1 时下一轮会走第一个分支。"
+      ]
+    }
+  ]
+}

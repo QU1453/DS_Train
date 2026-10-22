@@ -1,0 +1,119 @@
+{
+  "choice": [
+    {
+      "id": "q1",
+      "stem": "顺序表是用一组地址（　）的存储单元依次存储线性表中各元素的存储结构。",
+      "options": [
+        "连续",
+        "不连续",
+        "随机",
+        "链式"
+      ],
+      "answer": 0,
+      "explain": "顺序表的本质是「用一组<strong>地址连续</strong>的存储单元依次存放」，使逻辑上相邻的元素在物理位置上也相邻，故选 A。链式存储（链表）的结点地址可以不连续。"
+    },
+    {
+      "id": "q2",
+      "stem": "已知顺序表首元素 <code>a<sub>1</sub></code> 的存储地址为 <strong>1000</strong>，每个元素占 <strong>4</strong> 个字节，则第 <strong>5</strong> 个元素（位序为 5）的地址是（　）。",
+      "options": [
+        "1016",
+        "1020",
+        "1012",
+        "1004"
+      ],
+      "answer": 0,
+      "explain": "由地址公式 <code>LOC(a<sub>i</sub>) = LOC(a<sub>1</sub>) + (i-1) × sizeof(ElemType)</code>，代入得 <code>1000 + (5-1) × 4 = 1000 + 16 = 1016</code>。选 A。注意位序从 1 开始，偏移量是 (i-1) 而非 i，误用 i 会得到 1020（选项 B）。",
+      "anim": {"name": "seq-storage", "kind": "3d"}
+    },
+    {
+      "id": "q3",
+      "stem": "顺序表具有随机存取（随机访问）特性，其根本原因是（　）。",
+      "options": [
+        "表中元素按值有序排列",
+        "各元素占用空间相同且地址连续，可由位序直接算出地址",
+        "表中元素个数有限",
+        "表用指针把各元素链接起来"
+      ],
+      "answer": 1,
+      "explain": "顺序表<strong>地址连续</strong>，且「相同数据类型」保证<strong>各元素等长</strong>，于是能由基地址加偏移量直接算出第 i 个元素的地址，实现 <strong>O(1)</strong> 的随机访问，故选 B。A、C 与随机访问无关；D 描述的是链表。"
+    },
+    {
+      "id": "q4",
+      "stem": "关于顺序表的静态分配与动态分配，下列说法中<strong>错误</strong>的是（　）。",
+      "options": [
+        "静态分配的数组容量在编译时确定，不能改变",
+        "动态分配在运行时申请连续空间，容量可以按需增长",
+        "动态分配扩容时需要把原有元素整体搬迁到新空间",
+        "动态分配不再属于顺序存储结构"
+      ],
+      "answer": 3,
+      "explain": "动态分配虽然空间在运行时申请、可以扩容，但它<strong>依然是一段地址连续的空间，仍属于顺序存储结构</strong>，随机访问特性不变，D 错误。A、B、C 均为正确描述（扩容需「申请新空间 + 搬迁 + 释放旧空间」）。故选 D。"
+    },
+    {
+      "id": "q5",
+      "stem": "顺序表的存储密度为（　）。",
+      "options": [
+        "0",
+        "小于 1",
+        "等于 1",
+        "大于 1"
+      ],
+      "answer": 2,
+      "explain": "<strong>存储密度</strong>＝数据本身所占空间 / 结点结构所占空间。顺序表只存数据元素本身、不存额外的链接指针，故<strong>存储密度等于 1</strong>，选 C。链表每个结点还要存一个指针域，存储密度小于 1。"
+    },
+    {
+      "id": "q6",
+      "stem": "在长度为 n 的顺序表中执行一次「删除最小值元素并用末位元素填补空位」的操作，其时间复杂度为（　）。",
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "answer": 2,
+      "explain": "该算法需要<strong>从表头到表尾扫描一遍</strong>以确定最小值的位置（比较 n-1 次），再以末位元素填补、表长减 1，总共 <strong>O(n)</strong>，故选 C。"
+    },
+    {
+      "id": "q7",
+      "stem": "顺序表中逻辑上相邻的两个元素，其物理存储位置（　）。",
+      "options": [
+        "一定相邻",
+        "一定不相邻",
+        "不一定相邻",
+        "由元素值的大小决定"
+      ],
+      "answer": 0,
+      "explain": "顺序表的定义就是「使逻辑上相邻的两个元素在<strong>物理位置上也相邻</strong>」，因此<strong>一定相邻</strong>，选 A。（若是链表，逻辑相邻的元素物理上不一定相邻。）"
+    },
+    {
+      "id": "q8",
+      "stem": "在 C++ 中对顺序表执行插入操作时，形参常写为 <code>SqList &amp;L</code>，其中的「&amp;」表示（　）。",
+      "options": [
+        "取地址，把 L 的地址传给函数",
+        "引用，使函数内对 L 的修改能带回给调用者",
+        "位运算中的按位与",
+        "表示 L 是一个常量"
+      ],
+      "answer": 1,
+      "explain": "C++ 中参数表中的 <code>&amp;</code> 表示<strong>引用</strong>（引用型参数），函数内部对该参数的修改会<strong>直接作用于实参</strong>。插入会改变表长和表中内容，故必须传引用；若为值传递，改动无法带回，选 B。"
+    }
+  ],
+  "code": [
+    {
+      "id": "c1",
+      "title": "顺序表：删除最小值元素",
+      "prompt": "<p>从顺序表中<strong>删除最小值元素</strong>（假设唯一性不保证，若最小值出现多次则删除<strong>第一个</strong>），并输出被删除的值与删除后的序列。</p><p>请从标准输入读入数据，把结果输出到标准输出。</p><p><strong>输入格式</strong></p><ul><li>第 1 行：一个整数 <code>n</code>，表示表长（<code>0 ≤ n ≤ 1000</code>，题目保证 <code>n ≥ 1</code>）；</li><li>第 2 行：<code>n</code> 个用空格分隔的整数，依次为 <code>a<sub>1</sub> … a<sub>n</sub></code>。</li></ul><p><strong>输出格式</strong></p><ul><li>第 1 行：被删除的最小值；</li><li>第 2 行：删除后的序列，元素间用一个空格分隔。已删除位置由<strong>原序列的末位元素填补</strong>（即把末位元素搬到最小值所在位置后，表长减 1）。</li></ul><p><strong>样例</strong></p><ul><li>输入 <code>6</code> / <code>3 9 1 7 4 2</code>，输出第 1 行 <code>1</code>，第 2 行 <code>3 9 2 7 4</code>。</li></ul>",
+      "pseudo_reference": "// 思路：先扫描定位最小值下标，再用末位元素填补空位（王道经典算法）\n\n读取 n；读入 n 个元素存入 a\n若 n == 0：输出空行后结束\n\npos = 0\n从 i = 1 到 n-1：\n    若 a[i] < a[pos] 则 pos = i      // 严格小于：多个最小值时保留首个\n\nminVal = a[pos]\na[pos] = a[n-1]                       // 末位元素填补空位\n\n输出 minVal\n输出 a[0 .. n-2]（空格分隔）",
+      "cpp_reference": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n;\n    if (!(cin >> n)) return 0;\n\n    vector<long long> a(n);\n    for (int i = 0; i < n; ++i) cin >> a[i];\n\n    if (n == 0) {\n        cout << \"\\n\\n\";\n        return 0;\n    }\n\n    int mi = 0;\n    for (int i = 1; i < n; ++i) {\n        if (a[i] < a[mi]) mi = i;        // 严格小于：多个最小值时保留首个\n    }\n    long long mn = a[mi];\n    a[mi] = a[n - 1];                    // 用末位元素填补空位\n\n    cout << mn << \"\\n\";\n    for (int i = 0; i < n - 1; ++i) {\n        if (i) cout << ' ';\n        cout << a[i];\n    }\n    cout << \"\\n\";\n    return 0;\n}",
+      "starter_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n;\n    cin >> n;\n\n    vector<long long> a(n);\n    for (int i = 0; i < n; ++i) cin >> a[i];\n\n    if (n == 0) {\n        cout << \"\\n\\n\";\n        return 0;\n    }\n\n    int mi = 0;                          // 最小值所在下标\n    // TODO: 从 i = 1 开始扫描，找出最小值所在下标（用严格小于，保留首个）\n\n    long long mn = a[mi];\n    // TODO: 用末位元素 a[n-1] 填补空出的位置\n\n    cout << mn << \"\\n\";\n    // TODO: 输出删除后的前 n-1 个元素，元素间以空格分隔，行末换行\n\n    return 0;\n}",
+      "judge_problem_id": "seq-list-min-delete",
+      "anim": {"name": "seq-storage", "kind": "3d"},
+      "hints": [
+        "先用一个变量 mi 记录最小值所在的下标，初始为 0，然后从 i = 1 扫到最后逐个比较。",
+        "比较必须用严格小于 a[i] < a[mi]，这样遇到多个相同最小值时保留的是第一个。",
+        "删除不要求维持原有次序：把末位元素 a[n-1] 赋值到 a[mi] 即可，然后表长变成 n-1，无需移位。",
+        "输出第 2 行时只需输出前 n-1 个元素，注意相邻元素之间恰好一个空格、行末要换行。"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "remove-chars",
+  "title": "删除串中指定字符",
+  "kind": "deterministic",
+  "compare": "exact",
+  "time_limit_sec": 5.0,
+  "cases": [
+    {
+      "name": "题面样例（含空格与标点）",
+      "input": "Battle of the Vowels: Hawaii vs. Grozny\naeiou\n",
+      "expected": "Bttl f th Vwls: Hw vs. Grzny\n"
+    },
+    {
+      "name": "全部字符被删（输出空行）",
+      "input": "aeiou\naeiou\n",
+      "expected": "\n"
+    },
+    {
+      "name": "无字符命中：原样保留",
+      "input": "Hello World\nxyz\n",
+      "expected": "Hello World\n"
+    },
+    {
+      "name": "区分大小写：大写字母不受影响",
+      "input": "AaBbCc\nabc\n",
+      "expected": "ABC\n"
+    },
+    {
+      "name": "删除空格本身",
+      "input": "a b c\n \n",
+      "expected": "abc\n"
+    },
+    {
+      "name": "remove 含重复字符",
+      "input": "banana\nan\n",
+      "expected": "b\n"
+    },
+    {
+      "name": "原串为空行",
+      "input": "\naeiou\n",
+      "expected": "\n"
+    }
+  ]
+}

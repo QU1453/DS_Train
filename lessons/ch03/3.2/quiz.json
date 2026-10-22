@@ -1,0 +1,119 @@
+{
+  "choice": [
+    {
+      "id": "q1",
+      "stem": "队列的操作特性是（　）。",
+      "options": [
+        "先进后出（LIFO）",
+        "先进先出（FIFO）",
+        "后进先出（LIFO）",
+        "可以随机存取任意元素"
+      ],
+      "answer": 1,
+      "explain": "队列只允许在<strong>队尾插入</strong>、在<strong>队头删除</strong>，先进入的元素一定先离开，特性是 <strong>先进先出 FIFO</strong>，故选 B。「先进后出」是栈的特性。"
+    },
+    {
+      "id": "q2",
+      "stem": "（2009 统考）为解决计算机主机与打印机之间速度不匹配的问题，通常设置一个打印数据缓冲区，主机将要输出的数据依次写入该缓冲区，而打印机则依次从该缓冲区中取出数据。该缓冲区的逻辑结构应该是（　）。",
+      "options": [
+        "栈",
+        "队列",
+        "线性表",
+        "树"
+      ],
+      "answer": 1,
+      "explain": "先写入的数据必须先被打印，符合<strong>先进先出</strong>，因此缓冲区是<strong>队列</strong>，故选 B。若题目改成「浏览器后退按钮」或「函数调用返回」，答案才是栈。"
+    },
+    {
+      "id": "q3",
+      "stem": "顺序队列若只保留队尾指针 <code>rear</code>，每次出队都要把剩余元素整体前移一格，时间复杂度为 O(n)；若<strong>增设队头指针 <code>front</code></strong>，出队时只需 <code>x = data[front]; front++;</code>，此时出队的时间复杂度为（　）。",
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "answer": 0,
+      "explain": "增设 front 之后，出队只动一个指针、搬移 0 个元素，与队列长度无关，故为 <strong>O(1)</strong>，选 A。这正是顺序队列「从 O(n) 改进到 O(1)」的关键一步。"
+    },
+    {
+      "id": "q4",
+      "stem": "所谓顺序队列的「假溢出」，指的是（　）。",
+      "options": [
+        "数组真的已经被元素填满，无法再入队",
+        "队尾指针 rear 已到达数组上界，但数组前端因出队而空出许多单元，队列实际并未满",
+        "出队次数多于入队次数导致队列长度为负",
+        "循环队列中 front 与 rear 相等"
+      ],
+      "answer": 1,
+      "explain": "假溢出的本质是<strong>指针撞到了数组上界</strong>，而前面被释放的空单元无法复用，并非真的没空间，故选 B。判据是 <code>rear == MaxSize</code> 且 <code>front &gt; 0</code>。"
+    },
+    {
+      "id": "q5",
+      "stem": "循环队列（数组容量为 <code>MaxSize</code>，采用「牺牲一个单元」区分空与满）的<strong>队满</strong>条件是（　）。",
+      "options": [
+        "front == rear",
+        "rear == MaxSize",
+        "(rear + 1) % MaxSize == front",
+        "front == MaxSize - 1"
+      ],
+      "answer": 2,
+      "explain": "牺牲一个单元后，队满时 rear 的下一格正好压住 front，即 <code>(rear + 1) % MaxSize == front</code>，故选 C。<code>front == rear</code> 是<strong>队空</strong>条件，两者绝不能混。",
+      "anim": {"name": "circular-queue", "kind": "3d"}
+    },
+    {
+      "id": "q6",
+      "stem": "循环队列中，当前队列的长度（元素个数）为（　）。",
+      "options": [
+        "rear − front",
+        "(front − rear + MaxSize) % MaxSize",
+        "(rear − front + MaxSize) % MaxSize",
+        "rear + front"
+      ],
+      "answer": 2,
+      "explain": "rear 可能已经绕过数组回到前端，直接用 <code>rear − front</code> 会得到负数，必须加 <code>MaxSize</code> 再取模，故为 <code>(rear − front + MaxSize) % MaxSize</code>，选 C。"
+    },
+    {
+      "id": "q7",
+      "stem": "数组容量为 <code>MaxSize</code> 的循环队列，采用「牺牲一个单元」的方法区分队空与队满，则队列中<strong>最多</strong>能存放的元素个数为（　）。",
+      "options": [
+        "MaxSize",
+        "MaxSize − 1",
+        "MaxSize + 1",
+        "MaxSize / 2"
+      ],
+      "answer": 1,
+      "explain": "必须空出一格作为「满」的标记，因此实际可用单元是 <strong>MaxSize − 1</strong> 个，选 B。若改用 <code>flag</code> 或 <code>num</code> 计数法，则可以用满 MaxSize 个单元。"
+    },
+    {
+      "id": "q8",
+      "stem": "链队列出队时，删除了队头结点之后，代码中必须补上 <code>if (p-&gt;next == NULL) rear = front;</code>，其原因是（　）。",
+      "options": [
+        "为了让 front 指向头结点",
+        "当出队的是队列中<strong>最后一个</strong>元素时，rear 会变成悬空指针，必须让它重新指向头结点",
+        "为了防止内存泄漏",
+        "为了让队列变成循环链表"
+      ],
+      "answer": 1,
+      "explain": "删掉最后一个结点后，<code>rear</code> 指向的正是被 <code>delete</code> 掉的那块内存，成为<strong>悬空指针</strong>；此时必须令 <code>rear = front</code>（都指向头结点）恢复空队列状态，故选 B。这是链队列最容易漏的一行代码。"
+    }
+  ],
+  "code": [
+    {
+      "id": "c1",
+      "title": "循环队列：入队、出队与假溢出",
+      "prompt": "<p>用循环队列模拟一个缓冲区，队列容量为 <code>M</code>（数组下标 <code>0 … M−1</code>，采用<strong>牺牲一个单元</strong>区分空与满，最多存 <code>M−1</code> 个元素），初始 <code>front = rear = 0</code>。</p><p>请从标准输入读入数据，把结果输出到标准输出。</p><p><strong>输入格式</strong></p><ul><li>第 1 行：一个整数 <code>M</code>，表示数组容量（<code>3 ≤ M ≤ 100</code>）；</li><li>第 2 行：一个整数 <code>q</code>，表示操作个数（<code>1 ≤ q ≤ 1000</code>）；</li><li>接下来 <code>q</code> 行，每行为以下两种之一：<code>in x</code>（把整数 <code>x</code> 入队）或 <code>out</code>（出队一个元素）。</li></ul><p><strong>输出格式</strong></p><ul><li>对每个操作输出一行：<code>in x</code> 成功输出 <code>OK</code>，队满输出 <code>FULL</code>；<code>out</code> 成功输出被删除的那个元素，队空输出 <code>EMPTY</code>；</li><li>最后再输出一行：<code>front=.., rear=..</code>（当前的队头、队尾下标，用英文逗号加一个空格分隔）。</li></ul><p><strong>样例</strong></p><ul><li>输入：<code>6</code> / <code>11</code> / <code>in 1</code> / <code>in 2</code> / <code>in 3</code> / <code>in 4</code> / <code>in 5</code> / <code>in 6</code> / <code>out</code> / <code>out</code> / <code>in 7</code> / <code>out</code> / <code>out</code></li><li>输出：<code>OK</code> <code>OK</code> <code>OK</code> <code>OK</code> <code>OK</code> <code>FULL</code> <code>1</code> <code>2</code> <code>OK</code> <code>3</code> <code>4</code> <code>front=4, rear=0</code>（逐行）</li><li>说明：第 9 个操作时 <code>rear</code> 已到 5，<code>(5 + 1) % 6 = 0</code>，元素 7 被写回数组开头的 <code>Q[0]</code> —— 这就是「绕回」，也是循环队列破解假溢出的关键。</li></ul>",
+      "pseudo_reference": "// 思路：三个公式记牢 —— 判空 front==rear，判满 (rear+1)%M==front，动指针一律取模\n\n读取 M, q\nfront ← 0, rear ← 0\n对每个操作：\n    若为 in x：\n        若 (rear + 1) % M == front：输出 \"FULL\"\n        否则：Q[rear] ← x; rear ← (rear + 1) % M; 输出 \"OK\"\n    若为 out：\n        若 front == rear：输出 \"EMPTY\"\n        否则：输出 Q[front]; front ← (front + 1) % M\n输出 \"front=front, rear=rear\"",
+      "cpp_reference": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int M;\n    if (!(cin >> M)) return 0;\n    int q;\n    cin >> q;\n\n    vector<long long> Q(M);\n    int front = 0, rear = 0;\n\n    for (int k = 0; k < q; ++k) {\n        string op;\n        cin >> op;\n        if (op == \"in\") {\n            long long x;\n            cin >> x;\n            if ((rear + 1) % M == front) {\n                cout << \"FULL\\n\";\n            } else {\n                Q[rear] = x;\n                rear = (rear + 1) % M;\n                cout << \"OK\\n\";\n            }\n        } else {\n            if (front == rear) {\n                cout << \"EMPTY\\n\";\n            } else {\n                cout << Q[front] << \"\\n\";\n                front = (front + 1) % M;\n            }\n        }\n    }\n\n    cout << \"front=\" << front << \", rear=\" << rear << \"\\n\";\n    return 0;\n}",
+      "starter_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int M, q;\n    cin >> M >> q;\n\n    vector<long long> Q(M);\n    int front = 0, rear = 0;\n\n    for (int k = 0; k < q; ++k) {\n        string op;\n        cin >> op;\n        if (op == \"in\") {\n            long long x;\n            cin >> x;\n            // TODO: 判满条件是什么？队满输出 FULL；\n            //       否则把 x 写入 Q[rear]，并让 rear 在 0..M-1 之间绕回，输出 OK。\n\n        } else {\n            // TODO: 判空条件是什么？队空输出 EMPTY；\n            //       否则输出 Q[front]，并让 front 绕回。\n\n        }\n    }\n\n    // TODO: 输出最后一行 \"front=<front>, rear=<rear>\"（注意中间是英文逗号加空格）\n\n    return 0;\n}",
+      "judge_problem_id": "circular-queue-ops",
+      "anim": {"name": "circular-queue", "kind": "3d"},
+      "hints": [
+        "入队时 rear 指向「队尾元素的下一格」，所以先写 Q[rear] 再动指针；出队时 front 指向真正的队头元素，所以先取 Q[front] 再动指针，两者顺序相反。",
+        "判空是 front == rear；判满是 (rear + 1) % M == front。千万别用 rear == M，那是顺序队列的假溢出判据。",
+        "所有指针移动都必须是 rear = (rear + 1) % M、front = (front + 1) % M，漏掉取模就会越界。",
+        "最后一行格式严格为 front=<数字>, rear=<数字>，逗号后面有一个空格，多一个空格都会判错。"
+      ]
+    }
+  ]
+}

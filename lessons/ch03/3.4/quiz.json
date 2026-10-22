@@ -1,0 +1,119 @@
+{
+  "choice": [
+    {
+      "id": "q1",
+      "stem": "二维数组 <code>A[m][n]</code> 按<strong>行优先</strong>存储，每个元素占 <code>L</code> 个字节，下标从 0 开始，则 <code>a[i][j]</code> 的地址为（　）。",
+      "options": [
+        "LOC(0,0) + (i × m + j) × L",
+        "LOC(0,0) + (i × n + j) × L",
+        "LOC(0,0) + (j × n + i) × L",
+        "LOC(0,0) + (i + j) × L"
+      ],
+      "answer": 1,
+      "explain": "行优先要先数「前面的 i 整行」，每行有 <strong>n</strong> 个元素，再加本行前 j 个，偏移量为 <code>i × n + j</code>，故选 B。选项 A 把行数 m 当成了每行长度，是典型混淆。"
+    },
+    {
+      "id": "q2",
+      "stem": "将 <code>n</code> 阶<strong>对称矩阵</strong>的下三角（含主对角线）压缩存储到一维数组，需要的存储单元个数为（　）。",
+      "options": [
+        "n²",
+        "n(n−1)/2",
+        "n(n+1)/2",
+        "n(n+1)/2 + 1"
+      ],
+      "answer": 2,
+      "explain": "下三角逐行个数为 <code>1, 2, …, n</code>，等差求和得 <code>n(n+1)/2</code>，故选 C。若不含主对角线才是 <code>n(n−1)/2</code>；<code>+1</code> 是<strong>三角矩阵</strong>（要额外存常数）的长度。"
+    },
+    {
+      "id": "q3",
+      "stem": "对称矩阵按行优先、只存下三角（含对角线）压入一维数组，下标从 0 开始，则 <code>a[i][j]</code>（<code>i ≥ j</code>）对应的一维下标 <code>k</code> 为（　）。",
+      "options": [
+        "i(i−1)/2 + j",
+        "i(i+1)/2 + j",
+        "j(j+1)/2 + i",
+        "i × n + j"
+      ],
+      "answer": 1,
+      "explain": "第 0 行到第 i−1 行共 <code>0+1+…+i = i(i+1)/2</code> 个元素，本行中它前面还有 j 个，故 <code>k = i(i+1)/2 + j</code>，选 B。选项 C 是 <code>i &lt; j</code>（上三角）时交换行列后的写法。",
+      "anim": {"name": "sym-matrix", "kind": "2d"}
+    },
+    {
+      "id": "q4",
+      "stem": "上三角矩阵按行优先压缩存储（只存上三角含对角线），<code>a[i][j]</code>（<code>i ≤ j</code>）对应的一维下标为（　）。",
+      "options": [
+        "i(2n − i + 1)/2 + (j − i)",
+        "i(i+1)/2 + j",
+        "i × n + j − i",
+        "j(j+1)/2 + i"
+      ],
+      "answer": 0,
+      "explain": "第 i 行前面有 i 行，每行元素个数为 <code>n, n−1, …, n−i+1</code>，共 <code>i×n − i(i−1)/2 = i(2n−i+1)/2</code> 个；本行内它距对角线 <code>j − i</code> 个，相加即得，故选 A。"
+    },
+    {
+      "id": "q5",
+      "stem": "将 <code>n</code> 阶<strong>三对角矩阵</strong>（非零元素满足 <code>|i − j| ≤ 1</code>）按行优先压缩存储，需要的一维数组长度为（　）。",
+      "options": [
+        "3n",
+        "3n − 1",
+        "3n − 2",
+        "2n − 1"
+      ],
+      "answer": 2,
+      "explain": "中间各行有 3 个非零元素，但<strong>第一行和最后一行各只有 2 个</strong>，故为 <code>3n − 2</code>，选 C。对应的下标公式是 <code>k = 2i + j</code>。"
+    },
+    {
+      "id": "q6",
+      "stem": "将 <code>n</code> 阶<strong>三角矩阵</strong>（另一半全为同一常数 c）压缩存储，一维数组的长度应为（　）。",
+      "options": [
+        "n(n+1)/2",
+        "n(n+1)/2 + 1",
+        "n(n−1)/2 + 1",
+        "n²"
+      ],
+      "answer": 1,
+      "explain": "三角矩阵与对称矩阵的区别在于：另一半<strong>并不是重复值而是同一个常数 c</strong>，不能靠「交换行列」找回，所以必须<strong>额外留一个单元</strong>存 c，长度为 <code>n(n+1)/2 + 1</code>，选 B。"
+    },
+    {
+      "id": "q7",
+      "stem": "稀疏矩阵采用<strong>三元组顺序表</strong>存储时，每个三元组记录的内容是（　）。",
+      "options": [
+        "元素的值、所在行数、所在列数",
+        "非零元素的行下标、列下标和值",
+        "矩阵的总行数、总列数和非零元素个数",
+        "元素的值及其前后驱的下标"
+      ],
+      "answer": 1,
+      "explain": "三元组只记<strong>非零元素</strong>的 <code>(行下标 i, 列下标 j, 值 value)</code>，故选 B。<code>mu, nu, tu</code>（行数、列数、非零个数）是<strong>整个表头</strong>的字段，不属于单个三元组。"
+    },
+    {
+      "id": "q8",
+      "stem": "关于压缩存储后的访问性能，下列说法正确的是（　）。",
+      "options": [
+        "对称矩阵压缩后随机访问变为 O(n)",
+        "对称矩阵压缩后仍可按公式换算，随机访问为 O(1)；而稀疏矩阵的三元组表需要顺序查找，访问为 O(t)",
+        "所有压缩存储都会使随机访问退化为 O(t)",
+        "压缩存储只节省时间，不节省空间"
+      ],
+      "answer": 1,
+      "explain": "对称、三角、三对角矩阵靠<strong>下标公式</strong>一步换算，随机访问仍是 <strong>O(1)</strong>，压缩换来的纯粹是空间收益；稀疏矩阵的三元组表<strong>丢失了随机存取特性</strong>，查找要扫描，代价为 O(t)。故选 B。"
+    }
+  ],
+  "code": [
+    {
+      "id": "c1",
+      "title": "对称矩阵的压缩存储与下标换算",
+      "prompt": "<p>给定一个 <code>n</code> 阶对称矩阵，请把它<strong>按行优先、只存下三角（含主对角线）</strong>压缩到一维数组中，并支持随机访问查询。</p><p>请从标准输入读入数据，把结果输出到标准输出。</p><p><strong>输入格式</strong></p><ul><li>第 1 行：一个整数 <code>n</code>（<code>1 ≤ n ≤ 50</code>）；</li><li>接下来 <code>n</code> 行：每行 <code>n</code> 个整数，描述这个对称矩阵（元素绝对值不超过 10<sup>4</sup>，保证 <code>a[i][j] = a[j][i]</code>）；</li><li>下一行：一个整数 <code>q</code>（<code>1 ≤ q ≤ 200</code>）；</li><li>接下来 <code>q</code> 行：每行两个整数 <code>i j</code>（<code>0 ≤ i, j ≤ n−1</code>），表示一次查询。</li></ul><p><strong>输出格式</strong></p><ul><li>第 1 行：压缩后的一维数组，共 <code>n(n+1)/2</code> 个整数，元素间用一个空格分隔；</li><li>接下来 <code>q</code> 行：每行输出查询 <code>a[i][j]</code> 的值。</li></ul><p><strong>样例</strong></p><ul><li>取 4 阶矩阵，第 0…3 行依次为 <code>1 2 3 4</code> / <code>2 5 6 7</code> / <code>3 6 8 9</code> / <code>4 7 9 10</code>，<code>q = 2</code>，查询 <code>0 3</code> 与 <code>2 2</code>；</li><li>输出第 1 行 <code>1 2 5 3 6 8 4 7 9 10</code>，随后两行 <code>4</code> 与 <code>8</code>。</li></ul><p><strong>提示</strong></p><ul><li>必须<strong>真正用公式 <code>k = i*(i+1)/2 + j</code></strong>（<code>i &lt; j</code> 时先交换）来定位，不要只按行拼接后偷懒输出。</li></ul>",
+      "pseudo_reference": "// 思路：压缩时按行优先只取 i >= j 的元素；查询时用同一套公式定位\n\n读取 n，读入 n×n 矩阵 a（对称）\n\n创建一维数组 sa，长度 n*(n+1)/2\n对 i = 0 .. n-1：\n    对 j = 0 .. i：\n        k ← i*(i+1)/2 + j\n        sa[k] ← a[i][j]\n输出 sa 的全部元素\n\n读取 q\n重复 q 次：\n    读入 i, j\n    若 i < j：交换 i 与 j          // 利用对称性 a[i][j] = a[j][i]\n    k ← i*(i+1)/2 + j\n    输出 sa[k]",
+      "cpp_reference": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n;\n    if (!(cin >> n)) return 0;\n\n    vector<vector<long long>> a(n, vector<long long>(n));\n    for (int i = 0; i < n; ++i)\n        for (int j = 0; j < n; ++j)\n            cin >> a[i][j];\n\n    int len = n * (n + 1) / 2;\n    vector<long long> sa(len);\n    for (int i = 0; i < n; ++i) {\n        for (int j = 0; j <= i; ++j) {\n            int k = i * (i + 1) / 2 + j;\n            sa[k] = a[i][j];\n        }\n    }\n\n    for (int k = 0; k < len; ++k) {\n        if (k) cout << ' ';\n        cout << sa[k];\n    }\n    cout << \"\\n\";\n\n    int q;\n    cin >> q;\n    while (q--) {\n        int i, j;\n        cin >> i >> j;\n        if (i < j) swap(i, j);       // 对称：a[i][j] = a[j][i]\n        int k = i * (i + 1) / 2 + j;\n        cout << sa[k] << \"\\n\";\n    }\n    return 0;\n}",
+      "starter_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n;\n    cin >> n;\n\n    vector<vector<long long>> a(n, vector<long long>(n));\n    for (int i = 0; i < n; ++i)\n        for (int j = 0; j < n; ++j)\n            cin >> a[i][j];\n\n    int len = n * (n + 1) / 2;\n    vector<long long> sa(len);\n\n    // TODO: 只遍历下三角（j 从 0 到 i），用 k = i*(i+1)/2 + j 把 a[i][j] 写进 sa\n\n    // TODO: 输出 sa 的全部元素，空格分隔，行末换行\n\n    int q;\n    cin >> q;\n    while (q--) {\n        int i, j;\n        cin >> i >> j;\n        // TODO: 若 i < j 先交换（利用 a[i][j] = a[j][i]），再算 k 并输出 sa[k]\n\n    }\n    return 0;\n}",
+      "judge_problem_id": "symmetric-matrix-compress",
+      "anim": {"name": "sym-matrix", "kind": "2d"},
+      "hints": [
+        "第 i 行前面共有 0+1+…+i = i*(i+1)/2 个元素，这是公式里那一项的来历，别记成 i*(i-1)/2。",
+        "压缩时内层循环的上界是 i（含对角线），写成 n 就把上三角也存进去，长度会越界。",
+        "查询时 a[i][j] 可能落在上三角，必须先 swap(i, j) 再套同一个公式，这是本题最容易漏的一步。",
+        "数组长度是 n*(n+1)/2，n=50 时是 1275；用 int 的下标完全够用，但元素值请用 long long 更稳妥。"
+      ]
+    }
+  ]
+}

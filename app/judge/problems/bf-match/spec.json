@@ -1,0 +1,44 @@
+{
+  "id": "bf-match",
+  "title": "朴素模式匹配（BF）",
+  "kind": "deterministic",
+  "compare": "tokens",
+  "time_limit_sec": 5.0,
+  "cases": [
+    {
+      "name": "题面样例：首次出现在下标 5",
+      "input": "ababcabcacbab\nabcac\n",
+      "expected": "5\n"
+    },
+    {
+      "name": "模式串在主串中不存在",
+      "input": "abc\nd\n",
+      "expected": "-1\n"
+    },
+    {
+      "name": "首字符即匹配",
+      "input": "a\na\n",
+      "expected": "0\n"
+    },
+    {
+      "name": "直到末尾才匹配",
+      "input": "abcabcabd\nabcabd\n",
+      "expected": "3\n"
+    },
+    {
+      "name": "全等串：返回 0",
+      "input": "aaaaa\naa\n",
+      "expected": "0\n"
+    },
+    {
+      "name": "模式串比主串长",
+      "input": "ab\nabcd\n",
+      "expected": "-1\n"
+    },
+    {
+      "name": "多处可匹配：取最左",
+      "input": "aaaaab\nab\n",
+      "expected": "4\n"
+    }
+  ]
+}

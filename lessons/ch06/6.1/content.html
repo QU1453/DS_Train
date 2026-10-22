@@ -1,0 +1,156 @@
+<h2>1. 树不够用了：多对多</h2>
+
+<p>前面五章的关系都很「规矩」：线性表是<strong>一对一</strong>（一个元素只有一个前驱、一个后继），树是<strong>一对多</strong>（一个双亲可以有多个孩子）。可现实里很多关系两边都不受限制——城市之间的航线、人和人的好友、任务的先后依赖、网络的连通情况。这类「<strong>多对多</strong>」的结构叫<strong>图</strong>。</p>
+
+<p>图用 <code>G = (V, E)</code> 表示：V 是<strong>顶点</strong>（vertex）集合，E 是<strong>边</strong>（edge）集合。定义里唯一的硬约束是 <strong>|V| ≠ 0</strong>——图里必须有顶点；<strong>边可以为空</strong>，一堆互不相连的孤立点也是合法的图。</p>
+
+<div class="blk def">
+  <div class="blk__label">图的定义与三条记号</div>
+  <p><strong>①</strong> <code>G = (V, E)</code>，其中 V 是<strong>非空</strong>有限顶点集，E 是顶点偶对的集合。</p>
+  <p><strong>②</strong> <code>|V|</code> 记顶点数（常写 n），<code>|E|</code> 记边数（常写 e）。这两个数决定了后面几乎所有公式。</p>
+  <p><strong>③</strong> 无向边写 <code>(v, w)</code>，有向弧写 <code>&lt;v, w&gt;</code>。一个图要么全是有向边、要么全是无向边，<strong>不能混着算</strong>。</p>
+</div>
+
+<h2>2. 边到底有没有方向</h2>
+
+<p><strong>无向图</strong>里 <code>(v, w)</code> 和 <code>(w, v)</code> 是同一条边，所以画成一段不带箭头的线段，谁在前谁在后无所谓。<strong>有向图</strong>里 <code>&lt;v, w&gt;</code> 是从 v 指向 w 的弧（v 叫弧尾、w 叫弧头），它和 <code>&lt;w, v&gt;</code> 是<strong>两条不同的弧</strong>。</p>
+
+<p>这一点直接决定了两类完全图的边数差：n 个顶点的无向完全图有 <code>n(n−1)/2</code> 条边，有向完全图有 <code>n(n−1)</code> 条弧——正好是两倍，因为每对顶点之间的那条边在有向图里可以两个方向各算一次。</p>
+
+<div class="blk def">
+  <div class="blk__label">简单图 / 多重图 / 自环</div>
+  <p><strong>简单图</strong>：不存在重复边，也不存在顶点到自身的边。<strong>多重图</strong>：允许两个顶点之间有多条平行边。</p>
+  <p><strong>自环</strong>是「自己连自己」的边。简单图<strong>不含</strong>自环，也不含平行边——严格说自环和重复边是两种不同的「非法」，题目常把它们合起来考。</p>
+  <p>数据结构与考研题里，除非特别声明，<strong>「图」默认指简单图</strong>。所以「每个顶点的度最多是 n−1」这类结论默认在简单图里成立。</p>
+</div>
+
+<h2>3. 顶点的度：只数挨着的边</h2>
+
+<p>无向图中顶点的<strong>度 deg(v)</strong> = 与它关联的边数，只看挨着的边，和「走几步能到别人」无关。有向图把它拆成两种：<strong>出度 OD(v)</strong> 是以 v 为弧尾的弧数，<strong>入度 ID(v)</strong> 是以 v 为弧头的弧数，两者相加才是这个顶点的度。</p>
+
+<div class="blk key">
+  <div class="blk__label">握手定理（每年必用）</div>
+  <p><strong>无向图：Σdeg(v) = 2|E|</strong>。因为每条边有<strong>两个端点</strong>，数度数时两端各被数了一次，边被数了两遍。</p>
+  <p><strong>推论：奇度顶点的个数一定是偶数。</strong>总和 2|E| 是偶数，所有偶度顶点贡献偶数，剩下的度数只能由奇度顶点凑成偶数——所以它们必须成对出现。这条推论是选择题的常客。</p>
+  <p><strong>有向图：Σ出度 = Σ入度 = |E|</strong>。每条弧只贡献一个出度、一个入度。由此也有 <code>Σ(出度+入度) = 2|E|</code>，与无向图形式一致。</p>
+  <p><strong>用途</strong>：给一组度数问「能不能构成图」，先看总和是否为偶数——但这只是<strong>必要条件</strong>，和为偶数仍可能无解。</p>
+</div>
+
+<p>举个熟练度例子：一个有 12 条边的无向图，每个顶点的度都是 3，那么顶点数 <code>n = 2×12 ÷ 3 = 8</code>。这类题不需要画图，握手定理一步到位。</p>
+
+<h2>4. 三维演示：一张图换五种身份</h2>
+
+<p>下面这张图有 <strong>5 个顶点、6 条边</strong>。它被刻意设计成「可改造」的：同一批顶点，后面每一帧都要换成有向图、非连通图、完全图、生成树、带权图。拖住鼠标能转视角，右上角按钮可以逐步播放。</p>
+
+<div class="scene" data-scene="graph-terms"></div>
+
+<div class="blk memo">
+  <div class="blk__label">看动画时盯住三件事</div>
+  <p><strong>① 度数是怎么摊开的</strong>（第 3、4 步）：A 连了 4 条边所以 deg=4，E 只有 1 条所以 deg=1。把头顶五个数字加起来 <code>4+2+3+2+1 = 12</code>，正好是 6 条边的<strong>两倍</strong>——这就是握手定理在眼前发生。奇度点只有 C 和 E 两个，偶数个。</p>
+  <p><strong>② 换成箭头后要分两种度</strong>（第 5–7 步）：A 与 C 之间的那条边变成 A→C 和 C→A 两条不同的弧。于是 A 出度 3、入度 1，E 出度 0（只进不出）。两个总和都是 6，等于弧数。</p>
+  <p><strong>③ 连通分量是「极大」不是「极小」</strong>（第 10 步）：删掉 C 的三条边，C 成了孤立点，图裂成 <code>{A,B,D,E}</code> 和 <code>{C}</code> 两块。<strong>孤立点本身也算一个连通分量</strong>——「极大」的意思是不能再往这个块里加顶点，而不是块越小越好。</p>
+</div>
+
+<h2>5. 走一走：路径与回路</h2>
+
+<div class="blk def">
+  <div class="blk__label">路径 / 回路 / 简单路径</div>
+  <p><strong>路径</strong>是顶点序列 <code>v₀, v₁, …, vₘ</code>，相邻两点之间都有边；<strong>路径长度 = 边数 m</strong>（不是顶点个数，m 条边对应 m+1 个顶点）。</p>
+  <p><strong>回路</strong>：<code>v₀ = vₘ</code> 的路径，首尾回到同一顶点（也叫环）。</p>
+  <p><strong>简单路径</strong>：顶点<strong>不重复</strong>出现的路径；<strong>简单回路</strong>：除首尾外顶点不重复的回路。出现重复顶点的只能叫「路径（通路）」，不带「简单」二字。</p>
+  <p>为什么要较真：生成树、拓扑排序、最短路径这些结论都只对简单路径成立。题目里说「存在一条路径」通常暗含「简单」，但写「路径长度」时必须按边数算。</p>
+</div>
+
+<p>动画第 8 步走的是 <code>A→B→C→A</code>：三步回到起点，所以是一条长度 3 的回路；它也是简单回路，因为中途 A、B、C 各只出现一次。</p>
+
+<h2>6. 连通：一张图分几块</h2>
+
+<div class="blk def">
+  <div class="blk__label">连通 / 连通分量 / 强连通</div>
+  <p><strong>无向图</strong>：v 与 w 之间有路径就叫连通；<strong>任意</strong>两个顶点都连通，叫<strong>连通图</strong>。</p>
+  <p><strong>连通分量</strong>：无向图的<strong>极大连通子图</strong>。连通图只有 1 个连通分量；非连通图至少有 2 个。孤立顶点单独构成一个分量。</p>
+  <p><strong>有向图</strong>：任意两点之间<strong>双向</strong>都有路径，叫<strong>强连通</strong>；极大强连通子图叫<strong>强连通分量</strong>。如果把所有弧都当成无向边后图连通，则称<strong>弱连通</strong>（强连通 ⟹ 弱连通，反之不成立）。</p>
+</div>
+
+<div class="blk key">
+  <div class="blk__label">生成树：连通图的「最小骨架」</div>
+  <p><strong>生成树</strong>：包含图的<strong>全部 n 个顶点</strong>、只有 <strong>n−1 条边</strong>、且<strong>无回路</strong>的子图。少一条边就不连通，多一条边就必有回路。</p>
+  <p><strong>生成森林</strong>：非连通图的每个连通分量各取一棵生成树，合起来就是生成森林，边数为 <code>n − (连通分量个数)</code>。</p>
+  <p><strong>三个条件的等价性</strong>：n 个顶点的图，「连通 + n−1 条边」⟹ 无回路（即树）；「无回路 + n−1 条边」⟹ 连通。任意两个条件都能推出第三个，这是判断题的高频点。</p>
+</div>
+
+<h2>7. 完全图、稠密图与子图</h2>
+
+<p><strong>完全图</strong>：任意两个顶点之间都恰好有一条边。它把边数顶到了上界，所以边数公式都从它推出来。</p>
+
+<table class="tbl">
+  <thead>
+    <tr><th>图的类型</th><th>边数（n 个顶点）</th><th>取等时的名字</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>无向简单图</td><td><code>e ≤ n(n−1)/2</code></td><td>无向完全图 <code>Kₙ</code></td></tr>
+    <tr><td>有向简单图</td><td><code>e ≤ n(n−1)</code></td><td>有向完全图</td></tr>
+    <tr><td><strong>连通</strong>无向图</td><td><code>n−1 ≤ e ≤ n(n−1)/2</code></td><td>下界是树，上界是完全图</td></tr>
+    <tr><td><strong>非连通</strong>无向图</td><td><code>e ≤ (n−1)(n−2)/2</code></td><td>n−1 个点完全图 + 1 个孤立点</td></tr>
+  </tbody>
+</table>
+
+<p><strong>稠密图 / 稀疏图</strong>：边数接近上界叫稠密，远小于上界叫稀疏。<strong>没有统一定量界限</strong>，它是个相对的描述，选择题若给出具体阈值（如 e &lt; n·log n）只作参考，不能说「e &lt; n 才叫稀疏」。</p>
+
+<p><strong>子图</strong>：<code>V' ⊆ V</code> 且 <code>E' ⊆ E</code>，并且 E' 中每条边的两个端点都在 V' 里。所以删顶点必须连带删掉与它关联的所有边，不能只删点留下「悬空边」。若 <code>V' = V</code>，叫<strong>生成子图</strong>——生成树就是一类特殊的生成子图。</p>
+
+<p><strong>网</strong>：边上带数字（权）的图。权可以理解为距离、时间、花费。带上权之后，「最短」问的就变成「<strong>权和最小</strong>」而不是「边数最少」——这是 6.5 最短路径要处理的对象。</p>
+
+<h2>8. 四个能直接换分的数</h2>
+
+<p>下面四条都是「n 个顶点」的函数，考场上常以「至少 / 至多」的形式出现，务必分清问的是哪一种。</p>
+
+<table class="tbl">
+  <thead>
+    <tr><th>问题</th><th>答案</th><th>为什么</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>连通图<strong>最少</strong>边数</td><td><code>n − 1</code></td><td>树是边最少的连通图，再少一条必然冒出孤立点</td></tr>
+    <tr><td>非连通图<strong>最多</strong>边数</td><td><code>(n−1)(n−2)/2</code></td><td>把 n−1 个点做成完全图，剩 1 个点孤立；n=5 时为 6 条</td></tr>
+    <tr><td>保证一定连通的<strong>最少</strong>边数</td><td><code>(n−1)(n−2)/2 + 1</code></td><td>比「非连通最大值」多一条，就再也孤立不出去了；n=5 时为 7 条</td></tr>
+    <tr><td>有向图<strong>强连通</strong>最少弧数</td><td><code>n</code></td><td>把 n 个顶点串成一个大回路，n 条弧即可双向可达</td></tr>
+  </tbody>
+</table>
+
+<div class="blk warn">
+  <div class="blk__label">最容易被绕进去的一条</div>
+  <p>「n 个顶点、n−1 条边」<strong>不能</strong>推出连通。它只是「如果连通，那它就是树」。反例：5 个顶点、4 条边全堆在 A、B、C、D 之间，E 一条边都没连——边数是 4，图却是非连通的。</p>
+  <p>所以题干写「n 个顶点的图有 n−1 条边」，正确结论只有「<strong>若连通则为树</strong>」或「若有回路则不连通」，不能直接答「是一棵树」。</p>
+</div>
+
+<h2>9. 易错命题对照</h2>
+
+<table class="tbl">
+  <thead>
+    <tr><th>命题</th><th>对错</th><th>依据</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>图的顶点集可以为空</td><td>✘</td><td>定义要求 <code>|V| ≠ 0</code>，边集才可为空</td></tr>
+    <tr><td>无向图中 (v,w) 与 (w,v) 是两条不同的边</td><td>✘</td><td>无向边无序，二者是同一条</td></tr>
+    <tr><td>有向图中 &lt;v,w&gt; 与 &lt;w,v&gt; 是同一条弧</td><td>✘</td><td>弧有序，二者是方向相反的两条弧</td></tr>
+    <tr><td>无向图所有顶点的度数之和等于边数</td><td>✘</td><td>等于 <strong>2|E|</strong>，每条边被数两次</td></tr>
+    <tr><td>任何图中奇度顶点的个数必为偶数</td><td>✔</td><td>握手定理的直接推论</td></tr>
+    <tr><td>n 个顶点、每个顶点度都是 3，则 n 必为偶数</td><td>✔</td><td><code>3n = 2e</code> 是偶数，故 n 为偶数</td></tr>
+    <tr><td>n 个顶点、n−1 条边的无向图一定是树</td><td>✘</td><td>未给连通，反例见上（4 条边 + 孤立点 E）</td></tr>
+    <tr><td>连通分量是极小连通子图</td><td>✘</td><td>是<strong>极大</strong>连通子图</td></tr>
+    <tr><td>连通图的生成树唯一</td><td>✘</td><td>只有本身就是树时才唯一，一般有多棵</td></tr>
+    <tr><td>强连通图至少有 n 条弧（n 个顶点）</td><td>✔</td><td>最少情形是一个过全部顶点的回路</td></tr>
+    <tr><td>简单图中任一顶点的度 ≤ n−1</td><td>✔</td><td>不能连自己，也不能与同一顶点连两条</td></tr>
+    <tr><td>有向图的入度之和与出度之和可以不相等</td><td>✘</td><td>二者都等于 |E|</td></tr>
+  </tbody>
+</table>
+
+<div class="blk exam">
+  <div class="blk__label">必背四条</div>
+  <p><strong>①</strong> 定义：<code>G=(V,E)</code>，<strong>|V| ≠ 0</strong>；无向 <code>(v,w)=(w,v)</code>，有向 <code>&lt;v,w&gt; ≠ &lt;w,v&gt;</code>；默认讨论<strong>简单图</strong>（无自环、无重边）。</p>
+  <p><strong>②</strong> 度：<code>Σdeg = 2|E|</code>，<strong>奇度顶点个数为偶数</strong>；有向图 <code>Σ出 = Σ入 = |E|</code>，度 = 出度 + 入度。</p>
+  <p><strong>③</strong> 连通：连通分量是<strong>极大</strong>连通子图；强连通要<strong>双向</strong>可达；生成树含全部 n 个顶点、<strong>n−1 条边</strong>、无回路。</p>
+  <p><strong>④</strong> 边数：完全图 <code>n(n−1)/2</code>（有向 <code>n(n−1)</code>）；连通图 <code>n−1 ~ n(n−1)/2</code>；非连通上界 <code>(n−1)(n−2)/2</code>；保证连通 <code>(n−1)(n−2)/2 + 1</code>。</p>
+</div>
+
+<p>完成下方选择题后，进入 <strong>6.2 图的存储结构及基本操作</strong>——那里要把这张「画在纸上的图」变成计算机里存得下、算得动的邻接矩阵和邻接表。</p>

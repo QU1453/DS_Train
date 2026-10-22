@@ -1,0 +1,49 @@
+{
+  "id": "postfix-eval",
+  "title": "后缀表达式求值",
+  "kind": "deterministic",
+  "compare": "tokens",
+  "time_limit_sec": 5.0,
+  "cases": [
+    {
+      "name": "题面样例：1 2 3 + -",
+      "input": "1 2 3 + -\n",
+      "expected": "-4\n"
+    },
+    {
+      "name": "题面样例：3 4 + 2 *",
+      "input": "3 4 + 2 *\n",
+      "expected": "14\n"
+    },
+    {
+      "name": "单个操作数",
+      "input": "5\n",
+      "expected": "5\n"
+    },
+    {
+      "name": "2 3 4 * +",
+      "input": "2 3 4 * +\n",
+      "expected": "14\n"
+    },
+    {
+      "name": "整除向零截断 10 3 /",
+      "input": "10 3 /\n",
+      "expected": "3\n"
+    },
+    {
+      "name": "负数结果 7 2 - 3 *",
+      "input": "7 2 - 3 *\n",
+      "expected": "15\n"
+    },
+    {
+      "name": "混合运算 100 25 / 3 +",
+      "input": "100 25 / 3 +\n",
+      "expected": "7\n"
+    },
+    {
+      "name": "减号顺序不可交换 10 4 -",
+      "input": "10 4 -\n",
+      "expected": "6\n"
+    }
+  ]
+}

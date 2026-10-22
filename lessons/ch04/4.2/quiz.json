@@ -1,0 +1,121 @@
+{
+  "chapter": "ch04",
+  "lesson": "4.2",
+  "choice": [
+    {
+      "id": "q1",
+      "stem": "BF 算法中，当 <code>S[i] != T[j]</code> 发生失配时，主串指针 <code>i</code> 应回溯到（　）。",
+      "options": [
+        "<code>i - j</code>",
+        "<code>i - j + 1</code>",
+        "<code>i - j - 1</code>",
+        "<code>i + 1</code>"
+      ],
+      "answer": 1,
+      "explain": "本趟起点是 <code>i - j</code>，下一趟起点要再往右挪一格，所以是 <code>i - j + 1</code>。写成 <code>i - j</code> 会把同一个起点再比一遍，陷入死循环。"
+    },
+    {
+      "id": "q2",
+      "stem": "BF 算法失配回退时，模式串指针 <code>j</code> 应置为（　）。",
+      "options": [
+        "<code>j - 1</code>",
+        "<code>m - 1</code>",
+        "0",
+        "保持不变"
+      ],
+      "answer": 2,
+      "explain": "朴素算法不保留任何已匹配信息，模式串整把重新压上去，所以 <code>j = 0</code>。这正是 BF 最大的浪费，也是 KMP 要改进的地方。"
+    },
+    {
+      "id": "q3",
+      "stem": "设主串 S = <code>ababcabcacbab</code>、模式串 T = <code>abcac</code>，用 BF 算法匹配，匹配成功时是第（　）趟。",
+      "options": [
+        "第 3 趟",
+        "第 4 趟",
+        "第 5 趟",
+        "第 6 趟"
+      ],
+      "answer": 3,
+      "explain": "六趟：起点 0（i=2, j=2 失配）→ 起点 1（i=1, j=0 失配）→ 起点 2（i=6, j=4 失配）→ 起点 3（i=3, j=0 失配）→ 起点 4（i=4, j=0 失配）→ 起点 5（整串命中）。",
+      "anim": {"name": "kmp", "kind": "3d", "mode": "bf"}
+    },
+    {
+      "id": "q4",
+      "stem": "承接上题，匹配成功时返回的起始下标是（　）。",
+      "options": [
+        "2",
+        "4",
+        "5",
+        "6"
+      ],
+      "answer": 2,
+      "explain": "成功那趟 i 从 5 走到 10、j 从 0 走到 5，返回 <code>i - j = 10 - 5 = 5</code>，即 S[5..9] 正好是 <code>abcac</code>。若题目用 1 起编号，答案才是 6。"
+    },
+    {
+      "id": "q5",
+      "stem": "BFmatching 中 <code>if (j &gt;= m) return (i - j);</code> 这一句，为什么不直接返回 <code>i</code>？",
+      "options": [
+        "因为成功时 <code>i</code> 已经跑到「起点 + m」的位置，必须回退 m 步才是起点",
+        "因为要防止数组越界",
+        "因为 <code>i</code> 可能小于 <code>j</code>",
+        "其实返回 <code>i</code> 结果一样，只是写法习惯"
+      ],
+      "answer": 0,
+      "explain": "成功后 <code>j == m</code>，<code>i</code> 指向匹配段之后的第一个字符，所以要退 <code>j</code> 步。写成 <code>i - j</code> 比写死 <code>i - m</code> 更通用，也直观表达了「回退 j 步就是起点」。"
+    },
+    {
+      "id": "q6",
+      "stem": "BF 算法的最好情况，比较次数是多少（设主串长 n、模式串长 m）？",
+      "options": [
+        "<code>m</code>",
+        "<code>n</code>",
+        "<code>n + m</code>",
+        "<code>n - m</code>"
+      ],
+      "answer": 1,
+      "explain": "课件口径：最好情况 <code>n</code> 次。典型是第一趟第一位就失配，之后每趟只比 1 次，总比较量级为 <code>O(n)</code>。注意区分「次数」与「时间复杂度」。"
+    },
+    {
+      "id": "q7",
+      "stem": "BF 算法的最坏时间复杂度是（　）。",
+      "options": [
+        "<code>O(n)</code>",
+        "<code>O(m)</code>",
+        "<code>O(n + m)</code>",
+        "<code>O(n × m)</code>"
+      ],
+      "answer": 3,
+      "explain": "主串有 <code>n - m + 1</code> 个起点，每个起点最坏比对 <code>m</code> 次。典型构造是 S = <code>aaaa...ab</code>、T = <code>aaab</code>，每趟都只差最后一位。"
+    },
+    {
+      "id": "q8",
+      "stem": "BF 算法效率低的根本原因是（　）。",
+      "options": [
+        "没有使用递归",
+        "模式串太长",
+        "每趟失配时存在大量回溯，没有利用已经部分匹配的结果",
+        "没有预先对模式串排序"
+      ],
+      "answer": 2,
+      "explain": "课件原话。两处浪费：主串指针 <code>i</code> 大幅回退重走；「T 的前 j 个字符在此处已确认出现过」这个信息被完全丢弃。KMP 正是针对这两点做改造。"
+    }
+  ],
+  "code": [
+    {
+      "id": "c1",
+      "title": "朴素模式匹配（BF）",
+      "prompt": "<p>给定主串 <code>S</code> 和模式串 <code>T</code>，用<strong>朴素（BF）算法</strong>求 <code>T</code> 在 <code>S</code> 中<strong>第一次出现</strong>的起始下标（下标从 0 开始）。若不存在则输出 <code>-1</code>。</p><p>输入格式</p><ul><li>第一行：主串 <code>S</code>，长度不超过 100000，不含空格</li><li>第二行：模式串 <code>T</code>，长度不超过 <code>S</code> 的长度，不含空格</li></ul><p>输出格式</p><ul><li>一行一个整数：首次出现的起始下标，或 <code>-1</code></li></ul><p>样例</p><ul><li>输入 <code>ababcabcacbab</code> 与 <code>abcac</code>，输出 <code>5</code>（S[5..9] 正是 <code>abcac</code>）</li><li>输入 <code>abc</code> 与 <code>d</code>，输出 <code>-1</code></li></ul>",
+      "pseudo_reference": "i = 0, j = 0\nwhile i < n and j < m:\n    if S[i] == T[j]:  i++, j++\n    else:              i = i - j + 1, j = 0\nif j >= m: return i - j\nelse:      return -1",
+      "cpp_reference": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string s, t;\n    if (!(cin >> s >> t)) return 0;\n    int n = (int)s.size(), m = (int)t.size();\n    int i = 0, j = 0;\n    while (i < n && j < m) {\n        if (s[i] == t[j]) { i++; j++; }        // 匹配正确：i、j 各进一步\n        else              { i = i - j + 1;     // 匹配错误：i 回到本趟起点 + 1\n                            j = 0; }           //           j 归零重比\n    }\n    cout << (j >= m ? i - j : -1) << \"\\n\";\n    return 0;\n}\n",
+      "starter_cpp": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string s, t;\n    if (!(cin >> s >> t)) return 0;\n    int n = (int)s.size(), m = (int)t.size();\n\n    int i = 0, j = 0;\n    while (i < n && j < m) {\n        // TODO 1: 相等则 i、j 各加 1\n\n        // TODO 2: 失配则 i = i - j + 1，并把 j 置 0\n\n    }\n\n    // TODO 3: j >= m 说明整串命中，输出 i - j；否则输出 -1\n\n    return 0;\n}\n",
+      "judge_problem_id": "bf-match",
+      "anim": {"name": "kmp", "kind": "3d", "mode": "bf"},
+      "hints": [
+        "外层 while 同时盯住两个终止条件：<code>i &lt; n</code>（主串走完）与 <code>j &lt; m</code>（模式串走完）。",
+        "<code>i = i - j + 1</code> 必须在 <code>j = 0</code> 之前算，否则 <code>j</code> 一旦清零就找不回本趟起点。",
+        "成功后 <code>j == m</code>、<code>i</code> 指向匹配段后一位，所以要返回 <code>i - j</code> 而不是 <code>i</code>。",
+        "模式串为空时应直接输出 0；注意这种边界，读入方式要能处理。"
+      ]
+    }
+  ]
+}

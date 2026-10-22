@@ -1,0 +1,119 @@
+{
+  "choice": [
+    {
+      "id": "q1",
+      "stem": "在长度为 n 的顺序表中，于任意位置插入一个元素，<strong>平均</strong>需要移动的元素个数为（　）。",
+      "options": [
+        "n/2",
+        "(n−1)/2",
+        "n",
+        "n−1"
+      ],
+      "answer": 0,
+      "explain": "插入有 n+1 个可选位置，等概率下移动次数分别为 n, n−1, …, 1, 0，平均值为 <code>[n(n+1)/2]/(n+1) = n/2</code>，故选 A。（<code>(n−1)/2</code> 是<strong>删除</strong>的平均移动次数。）"
+    },
+    {
+      "id": "q2",
+      "stem": "在长度为 n 的顺序表中，删除任意位置的元素，<strong>平均</strong>需要移动的元素个数为（　）。",
+      "options": [
+        "n/2",
+        "(n−1)/2",
+        "n",
+        "n+1"
+      ],
+      "answer": 1,
+      "explain": "删除有 n 个可选位置，等概率下移动次数分别为 n−1, n−2, …, 1, 0，平均值为 <code>[n(n−1)/2]/n = (n−1)/2</code>，故选 B。（<code>n/2</code> 是<strong>插入</strong>的平均移动次数。）"
+    },
+    {
+      "id": "q3",
+      "stem": "已知一个顺序表的长度为 <strong>10</strong>，现要在第 <strong>4</strong> 个位置插入一个元素（位序从 1 开始），需要向后移动的元素个数为（　）。",
+      "options": [
+        "6",
+        "7",
+        "4",
+        "10"
+      ],
+      "answer": 1,
+      "explain": "在第 i 个位置插入需移动的元素为<strong>第 i 个到第 n 个</strong>，共 <code>n − i + 1</code> 个。代入 <code>n = 10, i = 4</code> 得 <code>10 − 4 + 1 = 7</code>，故选 B。",
+      "anim": {"name": "seq-insert-calc", "kind": "2d"}
+    },
+    {
+      "id": "q4",
+      "stem": "在长度为 n 的顺序表中，删除第 <strong>i</strong> 个元素（位序从 1 开始），需要向前移动的元素个数为（　）。",
+      "options": [
+        "n − i + 1",
+        "n − i",
+        "n − i − 1",
+        "i"
+      ],
+      "answer": 1,
+      "explain": "删除第 i 个元素后，需把<strong>第 i+1 个到第 n 个</strong>元素前移一位，共 <code>n − (i+1) + 1 = n − i</code> 个，故选 B。"
+    },
+    {
+      "id": "q5",
+      "stem": "在长度为 n 的顺序表中执行插入操作，合法的插入位置（位序）范围是（　）。",
+      "options": [
+        "1 ≤ i ≤ n",
+        "1 ≤ i ≤ n−1",
+        "1 ≤ i ≤ n+1",
+        "0 ≤ i ≤ n"
+      ],
+      "answer": 2,
+      "explain": "插入可以插在<strong>表尾之后</strong>，因此共有 <strong>n+1</strong> 个可选位置，合法范围是 <code>1 ≤ i ≤ n+1</code>，故选 C。（删除的合法范围才是 <code>1 ≤ i ≤ n</code>。）"
+    },
+    {
+      "id": "q6",
+      "stem": "在顺序表中进行插入操作时，元素搬移的方向应该是（　）。",
+      "options": [
+        "从前往后逐个后移",
+        "从后往前逐个后移",
+        "从中间向两端后移",
+        "方向无所谓"
+      ],
+      "answer": 1,
+      "explain": "插入要腾出位置 i，必须<strong>从最后一个元素开始、从后往前</strong>依次后移，否则前面搬过去的元素会覆盖后面尚未搬走的数据，故选 B。（删除则是从前往后前移。）"
+    },
+    {
+      "id": "q7",
+      "stem": "在长度为 n 的顺序表<strong>表头</strong>（第 1 个位置）插入一个元素，需要移动的元素个数为（　）。",
+      "options": [
+        "0",
+        "1",
+        "n−1",
+        "n"
+      ],
+      "answer": 3,
+      "explain": "在表头插入属于<strong>最坏情况</strong>：原有 n 个元素全部要后移一位，共移动 <code>n − 1 + 1 = n</code> 个，故选 D。"
+    },
+    {
+      "id": "q8",
+      "stem": "顺序表的插入与删除操作，其时间复杂度均为（　）。",
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "answer": 2,
+      "explain": "插入与删除的主要开销都在<strong>成片搬移元素</strong>上（平均移动量分别为 n/2 与 (n−1)/2），与 n 同阶，故时间复杂度均为 <strong>O(n)</strong>，选 C。顺序表插入删除时只有「按位查找下标」这一步是 O(1)。"
+    }
+  ],
+  "code": [
+    {
+      "id": "c1",
+      "title": "顺序表：按位插入与按位删除",
+      "prompt": "<p>实现顺序表的两个基本操作：<strong>按位插入 <code>ListInsert</code></strong> 与 <strong>按位删除 <code>ListDelete</code></strong>，并分别输出操作后的序列。</p><p>请从标准输入读入数据，把结果输出到标准输出。</p><p><strong>输入格式</strong></p><ul><li>第 1 行：一个整数 <code>n</code>，表示表长（<code>0 ≤ n ≤ 1000</code>）；</li><li>第 2 行：<code>n</code> 个用空格分隔的整数，依次为 <code>a<sub>1</sub> … a<sub>n</sub></code>（当 <code>n = 0</code> 时该行为空行）；</li><li>第 3 行：两个整数 <code>i e</code>，表示在第 <code>i</code> 个位置（位序从 1 开始）插入元素 <code>e</code>；</li><li>第 4 行：一个整数 <code>j</code>，表示删除第 <code>j</code> 个位置的元素。</li></ul><p><strong>输出格式</strong></p><ul><li>第 1 行：执行插入之后表中的序列，元素间用一个空格分隔；若插入位置非法（合法范围 <code>1 ≤ i ≤ n+1</code>）则输出 <code>ERROR</code>，此时序列保持不变；</li><li>第 2 行：执行删除之后表中的序列；若删除位置非法（合法范围 <code>1 ≤ j ≤ 当前表长</code>）则输出 <code>ERROR</code>，此时序列也保持不变。</li></ul><p><strong>样例</strong></p><ul><li>输入 <code>5</code> / <code>1 2 3 4 5</code> / <code>3 99</code> / <code>5</code>，输出第 1 行 <code>1 2 99 3 4 5</code>，第 2 行 <code>1 2 99 3 5</code>。</li></ul>",
+      "pseudo_reference": "// 思路：用 vector 模拟顺序表，注意位序与下标的换算（下标 = 位序 - 1）\n\n读取 n；读入 n 个元素存入 a\n读入 insPos, insVal\n读入 delPos\n\n// 插入：合法范围 1 .. a.size()+1\n若 insPos ∈ [1, a.size()+1]：\n    在 a 的下标 insPos-1 处插入 insVal\n    输出 a 的全部元素\n否则：\n    输出 \"ERROR\"\n\n// 删除：合法范围 1 .. a.size()（注意此时的 a.size() 可能已因插入而改变）\n若 delPos ∈ [1, a.size()]：\n    删除 a 的下标 delPos-1 处的元素\n    输出 a 的全部元素\n否则：\n    输出 \"ERROR\"",
+      "cpp_reference": "#include <bits/stdc++.h>\nusing namespace std;\n\nstatic void printSeq(const vector<long long>& v) {\n    for (size_t i = 0; i < v.size(); ++i) {\n        if (i) cout << ' ';\n        cout << v[i];\n    }\n    cout << \"\\n\";\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n;\n    if (!(cin >> n)) return 0;\n\n    vector<long long> a(n);\n    for (int i = 0; i < n; ++i) cin >> a[i];\n\n    int insPos;\n    long long insVal;\n    cin >> insPos >> insVal;\n    int delPos;\n    cin >> delPos;\n\n    // 按位插入：i 必须在 1..n+1\n    if (insPos >= 1 && insPos <= (int)a.size() + 1) {\n        a.insert(a.begin() + (insPos - 1), insVal);\n        printSeq(a);\n    } else {\n        cout << \"ERROR\\n\";\n    }\n\n    // 按位删除：j 必须在 1..当前长度\n    if (delPos >= 1 && delPos <= (int)a.size()) {\n        a.erase(a.begin() + (delPos - 1));\n        printSeq(a);\n    } else {\n        cout << \"ERROR\\n\";\n    }\n    return 0;\n}",
+      "starter_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n;\n    cin >> n;\n\n    vector<long long> a(n);\n    for (int i = 0; i < n; ++i) cin >> a[i];\n\n    int insPos;\n    long long insVal;\n    cin >> insPos >> insVal;\n    int delPos;\n    cin >> delPos;\n\n    // TODO: 按位插入。合法范围 1 .. n+1（注意可以插在表尾之后）；\n    //       合法则在 a 的下标 insPos-1 处插入 insVal，并输出整个序列（空格分隔、行末换行）；\n    //       非法则输出 ERROR。\n\n    // TODO: 按位删除。合法范围 1 .. 当前表长（注意此时表长可能已经 +1）；\n    //       合法则删除 a 的下标 delPos-1 处的元素，并输出整个序列；\n    //       非法则输出 ERROR。\n\n    return 0;\n}",
+      "judge_problem_id": "seq-list-insert-delete",
+      "anim": {"name": "seq-list", "kind": "3d"},
+      "hints": [
+        "位序转下标要减 1：位序 i 对应 vector 下标 i-1。插入用 a.insert(a.begin() + (i-1), e)。",
+        "插入的合法范围是 1 ≤ i ≤ 当前表长 + 1——可以插到表尾之后，这一步最容易漏掉 +1。",
+        "删除的合法范围是 1 ≤ j ≤ 当前表长，且要用插入之后的表长来判断（下一次操作基于上一次的结果），顺序不要写反。",
+        "非法时只输出一行 ERROR，并且不要改动序列，否则下一行输出就会跟着错。"
+      ]
+    }
+  ]
+}

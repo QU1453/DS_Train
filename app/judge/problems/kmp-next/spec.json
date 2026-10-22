@@ -1,0 +1,44 @@
+{
+  "id": "kmp-next",
+  "title": "求模式串的 next 数组",
+  "kind": "deterministic",
+  "compare": "tokens",
+  "time_limit_sec": 5.0,
+  "cases": [
+    {
+      "name": "课件例题 abaabcac",
+      "input": "abaabcac\n",
+      "expected": "-1 0 0 1 1 2 0 1\n"
+    },
+    {
+      "name": "单字符：只有 next[0]",
+      "input": "a\n",
+      "expected": "-1\n"
+    },
+    {
+      "name": "字符全相同 aaaa",
+      "input": "aaaa\n",
+      "expected": "-1 0 1 2\n"
+    },
+    {
+      "name": "字符全不同 abcd",
+      "input": "abcd\n",
+      "expected": "-1 0 0 0\n"
+    },
+    {
+      "name": "动画里的模式串 abcac",
+      "input": "abcac\n",
+      "expected": "-1 0 0 0 1\n"
+    },
+    {
+      "name": "ababaa：多次回退",
+      "input": "ababaa\n",
+      "expected": "-1 0 0 1 2 3\n"
+    },
+    {
+      "name": "abababab：长周期",
+      "input": "abababab\n",
+      "expected": "-1 0 0 1 2 3 4 5\n"
+    }
+  ]
+}

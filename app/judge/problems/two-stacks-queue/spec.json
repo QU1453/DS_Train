@@ -1,0 +1,39 @@
+{
+  "id": "two-stacks-queue",
+  "title": "用两个栈实现队列",
+  "kind": "deterministic",
+  "compare": "exact",
+  "time_limit_sec": 5.0,
+  "cases": [
+    {
+      "name": "题面样例：交错 push / pop",
+      "input": "9\npush 1\npush 2\npush 3\npop\npop\npush 4\npop\npop\npop\n",
+      "expected": "1\n2\n3\n4\nEMPTY\n"
+    },
+    {
+      "name": "空队列连续出队",
+      "input": "2\npop\npop\n",
+      "expected": "EMPTY\nEMPTY\n"
+    },
+    {
+      "name": "只入队不出队：无输出",
+      "input": "2\npush 5\npush 6\n",
+      "expected": ""
+    },
+    {
+      "name": "out 非空时不得倒栈",
+      "input": "7\npush 1\npush 2\npop\npush 3\npush 4\npop\npop\n",
+      "expected": "1\n2\n3\n"
+    },
+    {
+      "name": "负数与 0",
+      "input": "6\npush -1\npop\npop\npush 0\npop\npop\n",
+      "expected": "-1\nEMPTY\n0\nEMPTY\n"
+    },
+    {
+      "name": "先清空再重新入队",
+      "input": "8\npush 1\npush 2\npop\npop\npush 3\npush 4\npop\npop\n",
+      "expected": "1\n2\n3\n4\n"
+    }
+  ]
+}

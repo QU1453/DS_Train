@@ -1,0 +1,38 @@
+{
+  "id": "double-linked-list",
+  "title": "双链表：插入、删除与双向遍历",
+  "kind": "deterministic",
+  "compare": "tokens",
+  "cases": [
+    {
+      "name": "尾插建表后双向遍历",
+      "input": "4\n1 2 3 4\n0\n",
+      "expected": "1 2 3 4\n4 3 2 1\n"
+    },
+    {
+      "name": "中间插入",
+      "input": "3\n1 2 3\n1\nI 2 9\n",
+      "expected": "1 9 2 3\n3 2 9 1\n"
+    },
+    {
+      "name": "表头插入",
+      "input": "2\n1 2\n1\nI 1 0\n",
+      "expected": "0 1 2\n2 1 0\n"
+    },
+    {
+      "name": "删除中间结点",
+      "input": "4\n1 2 3 4\n1\nD 2\n",
+      "expected": "1 3 4\n4 3 1\n"
+    },
+    {
+      "name": "删除表尾结点",
+      "input": "3\n1 2 3\n1\nD 3\n",
+      "expected": "1 2\n2 1\n"
+    },
+    {
+      "name": "非法操作不改变链表",
+      "input": "2\n5 6\n2\nI 9 1\nD 0\n",
+      "expected": "5 6\n6 5\n"
+    }
+  ]
+}

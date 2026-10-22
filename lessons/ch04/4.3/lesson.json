@@ -1,0 +1,12 @@
+{
+  "id": "4.3",
+  "chapter": "ch04",
+  "order": 16,
+  "title": "KMP 算法与 next 数组",
+  "subtitle": "主串指针不回溯 · next[j] 的含义与手算 · getnext · O(n + m)",
+  "tags": ["计算", "高频", "动画", "代码"],
+  "difficulty": "进阶",
+  "minutes": 45,
+  "exam": "KMP 相对 BF 的本质改进（i 永不回溯，j 退到 next[j]）；失配时模式串右移 j − next[j] 位；next[j] = 模式串 t[0..j-1] 中「最长相同首尾真子串」的长度，j=0 时 next[0] = -1；手算 t=\"abaabcac\" 的 next 表 = -1 0 0 1 1 2 0 1；getnext 中 else 分支 k = next[k] 的含义（尝试更短的前缀）；匹配时 j == -1 的处理（i、j 各加 1）；时间复杂度 O(n + m)，因为 i 单调不减",
+  "scenes": ["kmp"]
+}

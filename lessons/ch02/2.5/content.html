@@ -1,0 +1,91 @@
+<h2>双链表：能往两个方向走</h2>
+<div class="blk def">
+  <div class="blk__label">结点结构</div>
+  <p>单链表只能顺着 <code>next</code> 向后走，要访问某个结点的前驱必须从头重新遍历，代价 <strong>O(n)</strong>。双链表在结点中再加一个<strong>前驱指针 prior</strong>，于是前进、后退都只需 <strong>O(1)</strong>。</p>
+  <pre class="formula">typedef struct DNode {
+    ElemType data;                 // 数据域
+    struct DNode *prior, *next;    // 前驱指针、后继指针
+} DNode, *DLinkList;</pre>
+</div>
+<div class="blk key">
+  <div class="blk__label">性质</div>
+  <p>双链表中任意结点 <code>p</code> 都满足：<code>p-&gt;next</code> 非空时，<code>p-&gt;next-&gt;prior == p</code>；<code>p-&gt;prior</code> 非空时，<code>p-&gt;prior-&gt;next == p</code>。利用这个对称性，找前驱和后继都是 O(1)。</p>
+</div>
+
+<h2>双链表的插入</h2>
+<p>在结点 <code>pre</code> 之后插入新结点 <code>p</code>，需要修改<strong>四处</strong>指针。记 <code>s</code> 为新结点：</p>
+<pre class="formula">// 在 pre 之后插入 s，四步指针修改
+s-&gt;next = pre-&gt;next;          // ① 新结点指向后继
+if (pre-&gt;next != NULL)
+    pre-&gt;next-&gt;prior = s;     // ② 后继的前驱指向新结点
+s-&gt;prior = pre;               // ③ 新结点的前驱指向 pre
+pre-&gt;next = s;                // ④ pre 的后继指向新结点</pre>
+<div class="blk warn">
+  <div class="blk__label">顺序要点</div>
+  <p>① 和 ② 都在处理「<strong>新结点与后继</strong>」的关系，必须<strong>在 ④ 之前</strong>做，否则 <code>pre-&gt;next</code> 一旦被改写成 <code>s</code>，原来的后继地址就丢了，② 会改错对象。记忆口诀：<strong>先接好新结点的两根线，再让 pre 认新结点</strong>。</p>
+  <p>此外 ② 要判断 <code>pre-&gt;next != NULL</code>——若 <code>pre</code> 是表尾结点则没有后继，不能访问空指针。</p>
+</div>
+
+<h2>双链表的删除</h2>
+<p>删除结点 <code>p</code> 的后继结点 <code>q</code>：</p>
+<pre class="formula">q = p-&gt;next;                  // q 是被删结点
+p-&gt;next = q-&gt;next;            // ① p 越过 q 指向 q 的后继
+if (q-&gt;next != NULL)
+    q-&gt;next-&gt;prior = p;       // ② 后继的前驱回指 p
+free(q);                      // 释放被删结点</pre>
+<p>对比单链表删除只需改一处指针，双链表删除要改<strong>两处</strong>（还要维护后继的 prior 指针）。这是「双向」带来的额外维护成本，换来的是 O(1) 的前驱访问。</p>
+
+<h3>三维演示：插入四步指针、删除两处指针与判空</h3>
+
+<p>拖动播放，可以逐步看清四根指针的先后顺序；随后把 ④ 提前，直观看到「后半条链断掉」的后果；再看删除时为什么必须改两处指针，最后是循环链表的成环与判空条件。</p>
+
+<div class="scene" data-scene="double-list"></div>
+
+<h2>循环链表</h2>
+<div class="blk def">
+  <div class="blk__label">循环单链表</div>
+  <p>把表尾结点的 <code>next</code> 由 NULL 改为指向<strong>头结点</strong>，就得到循环单链表。它的优势是从任意一个结点出发都能遍历整个链表。</p>
+  <p><strong>判空</strong>：<code>head-&gt;next == head</code>（不是 NULL）；<strong>判断表尾</strong>：<code>p-&gt;next == head</code>。若设<strong>尾指针 r</strong>（r 指向表尾），则 <code>r-&gt;next</code> 就是头结点，此时对表头和表尾的操作都能 O(1) 完成。</p>
+</div>
+<div class="blk def">
+  <div class="blk__label">循环双链表</div>
+  <p>在循环双链表中，头结点的 <code>prior</code> 指向<strong>表尾结点</strong>，表尾结点的 <code>next</code> 指向<strong>头结点</strong>。</p>
+  <p><strong>判空</strong>：<code>head-&gt;next == head</code>（此时 <code>head-&gt;prior == head</code> 也成立）。因为不存在空指针，插入、删除时的 <code>if (p-&gt;next != NULL)</code> 判断反而可以<strong>省去</strong>，代码更统一。</p>
+</div>
+<div class="blk memo">
+  <div class="blk__label">对比记忆</div>
+  <ul>
+    <li>单链表判空：<code>head-&gt;next == NULL</code></li>
+    <li>循环单链表判空：<code>head-&gt;next == head</code></li>
+    <li>循环双链表判空：<code>head-&gt;next == head</code>（且 <code>head-&gt;prior == head</code>）</li>
+  </ul>
+</div>
+
+<h2>静态链表</h2>
+<div class="blk def">
+  <div class="blk__label">用数组模拟指针</div>
+  <p>静态链表借助<strong>数组</strong>描述链式结构：数组的每个分量是一个结点，含 <code>data</code> 与 <code>next</code>（这里 next 是<strong>数组下标</strong>，叫<strong>游标</strong>，为 −1 时表示结束）。</p>
+  <pre class="formula">#define MaxSize 10
+typedef struct {
+    ElemType data;
+    int next;          // 游标（数组下标），-1 表示无后继
+} SLinkList[MaxSize];</pre>
+  <p>静态链表仍然保留「逻辑相邻、物理不必相邻」的链式特点，但需要预先分配一片连续空间。它主要用于<strong>不支持指针的高级语言</strong>，或需要<strong>固定容量且频繁插入删除</strong>的场景。</p>
+</div>
+
+<h2>小结与真题问法</h2>
+<div class="blk exam">
+  <div class="blk__label">本章常考</div>
+  <ul>
+    <li>写出双链表插入的<strong>四步</strong>并说明能否调换顺序（不能把 ① ② 放到 ④ 之后）；</li>
+    <li>双链表删除的两处指针修改，以及为何仍要 <code>free(q)</code>；</li>
+    <li>循环单链表 / 循环双链表的<strong>判空</strong>与找表尾条件；</li>
+    <li>「从某结点出发能否遍历整个链表」——循环链表可以，普通链表不行；</li>
+    <li>静态链表的 <code>next</code> 是<strong>游标不是指针</strong>，−1 表示结束；</li>
+    <li>算法设计题：双链表中按值查找、在给定结点前插入等，注意双向指针都要维护。</li>
+  </ul>
+</div>
+<div class="blk quote">
+  <div class="blk__label">教材原文</div>
+  <p>「在双链表中，结点有两个指针域，一个指向直接前驱，一个指向直接后继……在循环链表中，表中最后一个结点的指针域指向头结点，整个链表形成一个环。」</p>
+</div>

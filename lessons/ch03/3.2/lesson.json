@@ -1,0 +1,12 @@
+{
+  "id": "3.2",
+  "chapter": "ch03",
+  "order": 10,
+  "title": "队列的定义与实现",
+  "subtitle": "FIFO · 假溢出 · 循环队列与链队列",
+  "tags": ["高频", "动画", "代码"],
+  "difficulty": "提高",
+  "minutes": 40,
+  "exam": "队列 FIFO 与「一端入、另一端出」；顺序队列出队为何是 O(n) 及 front/rear 的改进；假溢出的定义；循环队列三个公式（空 front==rear、满 (rear+1)%MaxSize==front、队长 (rear-front+MaxSize)%MaxSize）；区分空与满的三种方法；链队列必须带头结点及出队时 rear 的修正",
+  "scenes": ["circular-queue"]
+}

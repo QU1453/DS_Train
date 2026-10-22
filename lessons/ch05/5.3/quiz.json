@@ -1,0 +1,96 @@
+{
+  "choice": [
+    {
+      "id": "q1",
+      "stem": "一棵含 <strong>n</strong> 个结点的二叉树采用二叉链表存储，其中空指针域的个数为（　）。",
+      "options": [
+        "n − 1",
+        "n",
+        "n + 1",
+        "n + 2"
+      ],
+      "answer": 2,
+      "explain": "二叉链表有 <strong>2n</strong> 个指针域，其中指向孩子的有 <strong>n − 1</strong> 个（等于树的边数），所以空指针域 = 2n − (n − 1) = <strong>n + 1</strong>。这个结果<strong>与树的形状无关</strong>，单支树和满二叉树一样。",
+      "anim": { "name": "bt-storage", "kind": "2d" }
+    },
+    {
+      "id": "q2",
+      "stem": "含 <strong>n</strong> 个结点的二叉树采用<strong>三叉链表</strong>存储，空指针域的个数为（　）。",
+      "options": [
+        "n + 1",
+        "n + 2",
+        "2n − 1",
+        "3n − 1"
+      ],
+      "answer": 1,
+      "explain": "三叉链表共 <strong>3n</strong> 个指针域：指孩子的 n − 1 个、指双亲的 n − 1 个（根没有双亲），已用 2n − 2 个，空 = 3n − (2n − 2) = <strong>n + 2</strong>。只比二叉链表多 1 个，不是多 n 个。",
+      "anim": { "name": "bt-storage", "kind": "2d" }
+    },
+    {
+      "id": "q3",
+      "stem": "一棵完全二叉树采用顺序存储，数组下标从 1 开始。某结点存放在下标 <strong>6</strong> 的位置，则它的双亲下标与右孩子下标分别是（　）。",
+      "options": [
+        "3 和 13",
+        "3 和 12",
+        "2 和 13",
+        "12 和 13"
+      ],
+      "answer": 0,
+      "explain": "双亲 = ⌊i/2⌋ = ⌊6/2⌋ = <strong>3</strong>；右孩子 = 2i + 1 = 12 + 1 = <strong>13</strong>（左孩子是 12）。注意「右孩子」对应 2i+1，别和 2i 记混。",
+      "anim": { "name": "bt-storage", "kind": "2d" }
+    },
+    {
+      "id": "q4",
+      "stem": "一棵高度为 <strong>5</strong> 的二叉树采用顺序存储（下标从 1 开始），最坏情况下需要的存储单元个数为（　）。",
+      "options": [
+        "5",
+        "16",
+        "31",
+        "32"
+      ],
+      "answer": 2,
+      "explain": "最坏情况是<strong>单支树</strong>：每层只有一个结点，但最深处结点的编号会达到 <code>2<sup>h−1</sup></code>，因此必须开满 <code>2<sup>h</sup> − 1</code> 格。h = 5 时 <strong>31</strong> 格。这也说明顺序存储对非完全树的空间浪费是按「补成满树」计算的。",
+      "anim": { "name": "bt-storage", "kind": "2d" }
+    },
+    {
+      "id": "q5",
+      "stem": "一棵含 <strong>n</strong> 个结点的完全二叉树采用顺序存储（下标从 1 开始），则编号为 <strong>i</strong> 的结点有右孩子的条件是（　）。",
+      "options": [
+        "2i ≤ n",
+        "2i + 1 ≤ n",
+        "2i − 1 ≤ n",
+        "i + 1 ≤ n"
+      ],
+      "answer": 1,
+      "explain": "右孩子编号是 2i + 1，它存在当且仅当编号不超过 n，即 <strong>2i + 1 ≤ n</strong>。若只有 2i ≤ n，则只保证有左孩子——这正是「n = 1000 时编号 500 有左无右」的判据。",
+      "anim": { "name": "bt-storage", "kind": "2d" }
+    },
+    {
+      "id": "q6",
+      "stem": "下列关于二叉树存储结构的叙述中，<strong>错误</strong>的是（　）。",
+      "options": [
+        "顺序存储中求某结点的双亲只需一次下标运算",
+        "二叉链表求某结点的双亲需要从根结点重新搜索",
+        "三叉链表求某结点的双亲只需一次解引用",
+        "二叉链表求某结点的双亲也是 O(1)"
+      ],
+      "answer": 3,
+      "explain": "二叉链表只有 <code>lchild</code> 与 <code>rchild</code>，<strong>没有指向上层的指针</strong>，所以找双亲必须从根往下搜，最坏 <strong>O(n)</strong>（平衡树上为 O(log n)），故 D 错。A、B、C 都正确：顺序存储靠 ⌊i/2⌋、三叉链表靠 <code>parent</code> 域。",
+      "anim": { "name": "bt-storage", "kind": "2d" }
+    },
+    {
+      "id": "q7",
+      "stem": "与二叉链表相比，完全二叉树采用顺序存储的主要优点是（　）。",
+      "options": [
+        "插入、删除结点更方便",
+        "不需要额外的指针空间，且可按编号随机存取",
+        "可以存任意形态的树而不浪费空间",
+        "求双亲与求孩子都不需要判断是否为空"
+      ],
+      "answer": 1,
+      "explain": "顺序存储<strong>只存数据、不存指针</strong>（存储密度 = 1），而且靠下标可以直接算到任何结点，是<strong>随机存取</strong>。A 反了——顺序存储插删要大量移动元素；C 也反了——非完全树必须补空位，浪费严重；D 错，顺序存储同样要用 <code>2i ≤ n</code> 判孩子是否存在。",
+      "anim": { "name": "bt-storage", "kind": "2d" }
+    }
+  ],
+  "code": []
+}

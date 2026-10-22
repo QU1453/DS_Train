@@ -1,0 +1,34 @@
+{
+  "id": "circular-queue-ops",
+  "title": "循环队列的入队与出队",
+  "kind": "deterministic",
+  "compare": "exact",
+  "time_limit_sec": 5.0,
+  "cases": [
+    {
+      "name": "题面样例：牺牲一个单元 + 绕回",
+      "input": "6\n11\nin 1\nin 2\nin 3\nin 4\nin 5\nin 6\nout\nout\nin 7\nout\nout\n",
+      "expected": "OK\nOK\nOK\nOK\nOK\nFULL\n1\n2\nOK\n3\n4\nfront=4, rear=0\n"
+    },
+    {
+      "name": "空队列出队：EMPTY",
+      "input": "4\n3\nout\nin 5\nout\n",
+      "expected": "EMPTY\nOK\n5\nfront=1, rear=1\n"
+    },
+    {
+      "name": "容量 3：入满后绕回",
+      "input": "3\n8\nin 1\nin 2\nin 3\nout\nin 3\nout\nout\nout\n",
+      "expected": "OK\nOK\nFULL\n1\nOK\n2\n3\nEMPTY\nfront=0, rear=0\n"
+    },
+    {
+      "name": "反复绕回：rear 跨过 0",
+      "input": "4\n9\nin 1\nin 2\nin 3\nout\nout\nin 4\nin 5\nout\nout\n",
+      "expected": "OK\nOK\nOK\n1\n2\nOK\nOK\n3\n4\nfront=0, rear=1\n"
+    },
+    {
+      "name": "队满与队空交替",
+      "input": "3\n6\nin 9\nout\nin 8\nout\nout\nout\n",
+      "expected": "OK\n9\nOK\n8\nEMPTY\nEMPTY\nfront=2, rear=2\n"
+    }
+  ]
+}

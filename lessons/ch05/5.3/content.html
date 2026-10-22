@@ -1,0 +1,114 @@
+<h2>1. 顺序存储：用下标代替指针</h2>
+
+<p>二叉树是<strong>一对多</strong>的逻辑结构，落到内存里只有两条路：要么用<strong>连续空间 + 下标关系</strong>，要么用<strong>指针</strong>。前者的依据是 5.2 的编号公式——既然完全二叉树的结点编号本身就是连续的，那么「谁是双亲、谁是孩子」根本不用存，<strong>算一下就知道</strong>。</p>
+
+<div class="blk def">
+  <div class="blk__label">顺序存储的定义</div>
+  <p>用一组<strong>地址连续</strong>的存储单元依次存放二叉树中的结点，结点的<strong>逻辑关系隐含在下标里</strong>。约定<strong>下标 1 存放根</strong>（0 号单元空着不用，这样公式才干净）。</p>
+  <p><code>结点 i 的双亲 = ⌊i/2⌋　左孩子 = 2i　右孩子 = 2i+1　层次 = ⌊log₂i⌋ + 1</code></p>
+</div>
+
+<p>注意一个容易混淆的点：这套公式是<strong>给「完全二叉树」成立的</strong>。如果在一棵普通二叉树上硬套下标，就必须先把它<strong>补成完全二叉树</strong>（把缺的位置空出来），否则算出来的 2i / 2i+1 会指到别人的孩子身上。</p>
+
+<h2>2. 二维演示：顺序存储为什么只对完全二叉树友好</h2>
+
+<p>前半段是一棵 <strong>n = 6</strong> 的完全二叉树，按编号 1–6 顺序进数组，7 号以后空着也没关系；后半段切成一棵<strong>高度 4 的单支树</strong>——它只有 4 个结点，可下标必须用到 <strong>8</strong>，于是 2⁴ − 1 = <strong>15</strong> 格里 11 格是浪费的。中间两段再换成二叉链表与三叉链表，把「指针域怎么数」看清楚。</p>
+
+<div class="anim2d" data-anim="bt-storage"></div>
+
+<div class="blk memo">
+  <div class="blk__label">看动画时盯住三件事</div>
+  <p>① <strong>下标的连续性</strong>：完全树没有洞，所以前 n 格全满；单支树有洞，空格必须留着占位。</p>
+  <p>② <strong>指针域的账</strong>：n 个结点 → 二叉链表 2n 个指针域，其中 n − 1 个指向孩子（正好 n − 1 条边），所以空 <strong>n + 1</strong> 个。</p>
+  <p>③ <strong>parent 的代价</strong>：三叉链表多一个域，空的变成 <strong>n + 2</strong> 个，换来 O(1) 找双亲。</p>
+</div>
+
+<h2>3. 二叉链表：最常用的结构</h2>
+
+<div class="blk def">
+  <div class="blk__label">二叉链表（每个结点 3 个域）</div>
+  <p><code>typedef struct BiTNode { ElemType data; struct BiTNode *lchild, *rchild; } BiTNode, *BiTree;</code></p>
+  <p>一个数据域 + 两个指针域。<strong>链表的头指针指向根结点</strong>；空树用 <code>NULL</code>（写作 ∧）表示。n 个结点共 <strong>2n</strong> 个指针域，其中 <strong>n − 1</strong> 个存放了孩子地址，剩下 <strong>n + 1</strong> 个为空。</p>
+</div>
+
+<p>这个 <strong>n + 1</strong> 不是巧合：树有 n 个结点就必然有 <strong>n − 1 条边</strong>，每条边在二叉链表里恰好占掉「一个父结点的某个指针域」。所以 2n − (n − 1) = n + 1。三个结构的空域都按这个「减法」算，只是减掉的项不同。</p>
+
+<table class="tbl">
+  <thead>
+    <tr><th>结构</th><th>每个结点域数</th><th>指针域总数</th><th>已用的指针域</th><th>空指针域</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>二叉链表</td><td>3（data + 2 指针）</td><td>2n</td><td>n − 1（指孩子）</td><td><strong>n + 1</strong></td></tr>
+    <tr><td>三叉链表</td><td>4（data + 3 指针）</td><td>3n</td><td>n − 1（指孩子）+ n − 1（指双亲）</td><td><strong>n + 2</strong></td></tr>
+    <tr><td>顺序存储</td><td>1（只有 data）</td><td>0</td><td>—</td><td>0（但可能要补空位）</td></tr>
+  </tbody>
+</table>
+
+<h2>4. 三叉链表：为「往上走」多花一个指针</h2>
+
+<p>二叉链表只能<strong>从上往下</strong>走。要找某个结点的双亲，只能从根重新往下搜一遍，最坏 <strong>O(n)</strong>；三叉链表加一个 <code>parent</code> 域，双亲就是<strong>一次解引用</strong>，O(1)。代价是每个结点多 8 字节（64 位）、空域从 n + 1 变成 n + 2。</p>
+
+<div class="blk key">
+  <div class="blk__label">三种结构怎么选（一句话版）</div>
+  <p><strong>完全二叉树 / 静态不变</strong> → 顺序存储。省指针、随机存取 O(1)、存储密度 = 1。</p>
+  <p><strong>一般二叉树 / 频繁插入删除</strong> → 二叉链表。这是王道代码题的默认结构，递归写法最自然。</p>
+  <p><strong>需要频繁求双亲 / 求路径</strong> → 三叉链表（或线索二叉树，见 5.4）。</p>
+</div>
+
+<h2>5. 三个高频考法</h2>
+
+<p>这一节的题几乎都落在这三类，套公式即可，不用画树。</p>
+
+<table class="tbl">
+  <thead>
+    <tr><th>考法</th><th>怎么算</th><th>典型问法</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>空指针域个数</td>
+      <td>二叉链表 <strong>n + 1</strong>；三叉链表 <strong>n + 2</strong></td>
+      <td>「含 n 个结点的二叉链表中共有多少个空指针域」</td>
+    </tr>
+    <tr>
+      <td>顺序存储的地址</td>
+      <td>结点 i 存在 <code>data[i]</code>；<code>sizeof(ElemType)</code> × 下标 + 基址</td>
+      <td>「数组起始地址为 X，求结点 6 的存储地址」</td>
+    </tr>
+    <tr>
+      <td>用编号反推</td>
+      <td>双亲 ⌊i/2⌋、左 2i、右 2i+1、层 ⌊log₂i⌋ + 1，<strong>超过 n 的编号不存在</strong></td>
+      <td>「n = 1000，编号 500 的结点有无右孩子」</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="blk exam">
+  <div class="blk__label">真题模板：n = 1000 的二叉链表</div>
+  <p>指针域总数 2 × 1000 = <strong>2000</strong>，其中指向孩子的有 1000 − 1 = <strong>999</strong> 个，所以空指针域 = 2000 − 999 = <strong>1001</strong>，正好是 n + 1。</p>
+  <p>换成三叉链表：3 × 1000 = 3000 个域，指孩子 999、指双亲 999，空 = 3000 − 1998 = <strong>1002</strong>，即 n + 2。</p>
+</div>
+
+<h2>6. 易错命题对照</h2>
+
+<table class="tbl">
+  <thead>
+    <tr><th>命题</th><th>正误</th><th>理由</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>顺序存储只能用一维数组表示完全二叉树</td><td>✗</td><td>任何二叉树都能顺序存，只是<strong>非完全树要补空位</strong>，浪费空间</td></tr>
+    <tr><td>n 个结点的二叉链表共有 n + 1 个空指针域</td><td>✓</td><td>2n − (n − 1) = n + 1，与树的形状无关</td></tr>
+    <tr><td>三叉链表比二叉链表多 n 个空指针域</td><td>✗</td><td>只多 <strong>1</strong> 个：n + 2 与 n + 1 只差 1，不是差 n</td></tr>
+    <tr><td>完全二叉树的顺序存储不需要判空位</td><td>✓</td><td>编号 1–n 连续无洞，<code>2i ≤ n</code> 即可判孩子是否存在</td></tr>
+    <tr><td>顺序存储求双亲不需要遍历</td><td>✓</td><td>⌊i/2⌋ 一步算出来，O(1)</td></tr>
+    <tr><td>二叉链表找双亲也是 O(1)</td><td>✗</td><td>没有 parent 域，必须从根往下搜，最坏 <strong>O(n)</strong></td></tr>
+  </tbody>
+</table>
+
+<div class="blk quote">
+  <div class="blk__label">教材原话</div>
+  <p>「二叉树的顺序存储结构就是用一组地址连续的存储单元依次自上而下、自左至右存储完全二叉树上的结点元素，即将完全二叉树上编号为 i 的结点元素存储在一维数组下标为 i − 1 的分量中。」</p>
+</div>
+
+<p>最后提醒一句：这一节的所有公式，在 <strong>5.4 线索二叉树</strong>里会再出现一次——线索化正是<strong>把 n + 1 个空指针域利用起来</strong>，让它们指向遍历时的前驱与后继。所以先把 n + 1 记住，5.4 会轻松很多。</p>
+
+<p>完成下方选择题后，进入下一节 <strong>5.4 二叉树的遍历与线索二叉树</strong>。</p>

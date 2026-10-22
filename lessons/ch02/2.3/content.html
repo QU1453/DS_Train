@@ -1,0 +1,122 @@
+<h2>2.3 顺序表的插入与删除</h2>
+
+<p>顺序表的最大代价在于：<strong>元素在物理上是紧密挨着的</strong>，一旦要在中间插入或删掉一个元素，就必须<strong>成片搬动</strong>其它元素来腾位或补位。本节是本章<strong>计算题</strong>的核心，务必把「<strong>移动次数</strong>」这把尺子彻底吃透。</p>
+
+<div class="blk memo">
+  <div class="blk__label">本文约定</div>
+  <p>为与考试一致，本节统一使用<strong>位序</strong>（从 1 开始）描述「第 i 个位置」。因此：<br>
+  插入位置 i 的合法范围是 <code>1 ≤ i ≤ n+1</code>（可以插在表尾之后）；<br>
+  删除位置 i 的合法范围是 <code>1 ≤ i ≤ n</code>（只能删已存在的元素）。</p>
+</div>
+
+<h2>1. 插入操作</h2>
+
+<p>要在顺序表的第 i 个位置插入新元素 e，必须先把<strong>第 i 个到第 n 个</strong>元素整体<strong>后移一位</strong>，腾出第 i 个位置，再写入 e。</p>
+
+<pre class="formula">bool ListInsert(SqList &amp;L, int i, ElemType e) {
+    if (i &lt; 1 || i &gt; L.length + 1) return false;   // 位序非法
+    if (L.length &gt;= MaxSize)        return false;   // 存储空间已满
+
+    for (int j = L.length; j &gt;= i; j--)             // 从后往前依次后移
+        L.data[j] = L.data[j - 1];                  // 注意下标写法
+
+    L.data[i - 1] = e;                              // 位序 i 对应下标 i-1
+    L.length++;                                     // 表长加 1
+    return true;
+}</pre>
+
+<div class="blk warn">
+  <div class="blk__label">易错点：搬移必须「从后往前」</div>
+  <p>插入时的循环是 <code>for (j = L.length; j &gt;= i; j--)</code>，即<strong>从最后一个元素开始，依次往后挪</strong>。如果反过来「从前往后」挪，就会用 <code>a[i-1]</code> 覆盖掉 <code>a[i]</code> 尚未搬走的值，<strong>后面的数据全被冲掉</strong>。方向问题是 408 的高频陷阱。</p>
+</div>
+
+<h2>2. 删除操作</h2>
+
+<p>要删除第 i 个位置的元素，先把它取出，再把<strong>第 i+1 个到第 n 个</strong>元素整体<strong>前移一位</strong>，最后表长减 1。</p>
+
+<pre class="formula">bool ListDelete(SqList &amp;L, int i, ElemType &amp;e) {
+    if (i &lt; 1 || i &gt; L.length) return false;        // 位序非法
+
+    e = L.data[i - 1];                              // 取出被删元素（带回）
+
+    for (int j = i; j &lt; L.length; j++)              // 从前往后依次前移
+        L.data[j - 1] = L.data[j];
+
+    L.length--;                                     // 表长减 1
+    return true;
+}</pre>
+
+<div class="blk warn">
+  <div class="blk__label">易错点：删除的搬移方向与插入相反</div>
+  <p>删除时循环是 <code>for (j = i; j &lt; L.length; j++)</code>，即<strong>从被删位置的下一个元素开始，依次往前挪</strong>。若方向写反（从后往前），同样会覆盖数据。口诀：<strong>插入「从后往前」腾位，删除「从前往后」补位</strong>。</p>
+</div>
+
+<div class="blk key">
+  <div class="blk__label">关键结论：两个合法范围</div>
+  <p>① <strong>插入</strong>可以插在「表尾之后」，故合法范围为 <code>1 ≤ i ≤ n+1</code>，共 <strong>n+1</strong> 个可选位置；<br>
+  ② <strong>删除</strong>只能删「已存在的元素」，故合法范围为 <code>1 ≤ i ≤ n</code>，共 <strong>n</strong> 个可选位置。<br>
+  很多判断题就是拿这两条范围做文章：如「在长度为 n 的顺序表中插入元素，位置 i 必须满足 1 ≤ i ≤ n」是<strong>错误</strong>的（应为 n+1）。</p>
+</div>
+
+<h2>3. 搬移过程三维演示</h2>
+
+<p>下面用 3D 动画完整重放一遍：先在<strong>下标 2</strong> 处插入 25（可见数据依次后移），再删除<strong>下标 2</strong> 处的元素（可见数据依次前移）。拖动进度条可逐步观察每一次搬移。</p>
+
+<div class="scene" data-scene="seq-list"></div>
+
+<h2>4. 移动次数的定量分析</h2>
+
+<p>设表长为 <strong>n</strong>，逐个位置数一数搬动的元素个数，就能得到最好、最坏与平均情况：</p>
+
+<table class="tbl">
+  <thead>
+    <tr><th>操作</th><th>位置</th><th>需移动元素个数</th><th>移动的是哪些元素</th></tr>
+  </thead>
+  <tbody>
+    <tr><td rowspan="3"><strong>插入</strong>（合法位置 i ∈ [1, n+1]）</td><td>表尾 <code>i = n+1</code>（最好）</td><td><strong>0</strong></td><td>无需移动</td></tr>
+    <tr><td>表头 <code>i = 1</code>（最坏）</td><td><strong>n</strong></td><td>把 a<sub>1</sub>…a<sub>n</sub> 全部后移</td></tr>
+    <tr><td>任意位置 <code>i</code></td><td><strong>n − i + 1</strong></td><td>把第 i…n 个元素后移</td></tr>
+    <tr><td rowspan="3"><strong>删除</strong>（合法位置 i ∈ [1, n]）</td><td>表尾 <code>i = n</code>（最好）</td><td><strong>0</strong></td><td>无需移动</td></tr>
+    <tr><td>表头 <code>i = 1</code>（最坏）</td><td><strong>n − 1</strong></td><td>把 a<sub>2</sub>…a<sub>n</sub> 全部前移</td></tr>
+    <tr><td>任意位置 <code>i</code></td><td><strong>n − i</strong></td><td>把第 i+1…n 个元素前移</td></tr>
+  </tbody>
+</table>
+
+<div class="blk key">
+  <div class="blk__label">关键结论：平均移动次数</div>
+  <p><strong>插入</strong>：共 n+1 个可选位置，假定等概率插入，移动次数分别为 <code>n, n-1, …, 1, 0</code>，平均值<br>
+  <code>Σ(n − i + 1) / (n + 1) = [n(n+1)/2] / (n+1) = n/2</code>。</p>
+  <p><strong>删除</strong>：共 n 个可选位置，假定等概率删除，移动次数分别为 <code>n-1, n-2, …, 1, 0</code>，平均值<br>
+  <code>Σ(n − i) / n = [n(n−1)/2] / n = (n−1)/2</code>。</p>
+  <p>因此：<strong>插入平均移动 n/2 个元素，删除平均移动 (n−1)/2 个元素</strong>，二者同为 <strong>O(n)</strong>。</p>
+</div>
+
+<div class="blk memo">
+  <div class="blk__label">记忆口诀：插入 n/2，删除 (n−1)/2</div>
+  <p>为什么插入是 n/2 而删除是 (n−1)/2？因为<strong>插入多了「表尾之后」这一个不用搬的位置</strong>（共 n+1 个位置），分母更大、且多了一个 0，平均下来就是 n/2；删除只有 n 个位置，最好情况是删表尾（搬 0 个），平均为 (n−1)/2。考试若问「近似值」，两者常都答 <strong>n/2</strong>。</p>
+</div>
+
+<h3>例题解答动画：n = 8、在第 3 个位置插入</h3>
+
+<p>本节最常见的计算题是「给定表长 n 与插入位置 i，问要移动多少个元素」。下面用二维演示把这道题完整走一遍：从表尾 a8 开始依次把 a8 … a3 后移一格，空出第 3 个槽位再放入新元素，最后用 <code>n − i + 1 = 8 − 3 + 1 = 6</code> 核对——正好搬了 6 次，与表格中的公式一致。</p>
+
+<div class="anim2d" data-anim="seq-insert-calc"></div>
+
+<h2>5. 本节小结与真题问法</h2>
+
+<div class="blk exam">
+  <div class="blk__label">真题典型问法</div>
+  <p>① 问「在长度为 n 的顺序表中插入一个元素，平均移动多少个元素」→ <strong>n/2</strong>。<br>
+  ② 问「删除一个元素平均移动多少个元素」→ <strong>(n−1)/2</strong>。<br>
+  ③ 问「最坏情况移动次数」→ 插入在最前（i = 1）移动 <strong>n</strong> 个；删除在最前（i = 1）移动 <strong>n−1</strong> 个。<br>
+  ④ 问「插入位置 i 的合法范围」→ <strong>1 ≤ i ≤ n+1</strong>；删除为 <strong>1 ≤ i ≤ n</strong>。<br>
+  ⑤ 问「搬移方向」→ 插入<strong>从后往前</strong>，删除<strong>从前往后</strong>；写反会覆盖数据。<br>
+  ⑥ 问「插入/删除的时间复杂度」→ 均为 <strong>O(n)</strong>（主要开销在搬移）。</p>
+</div>
+
+<div class="blk quote">
+  <div class="blk__label">教材原文（王道）</div>
+  <p>在顺序表中插入元素时，需要将第 i 个位置及其后的所有元素向后移动一个位置；删除元素时，需要将被删元素之后的所有元素向前移动一个位置。插入操作在表头进行时移动元素最多，需移动 n 个；在表尾进行时不用移动元素。插入的平均移动次数为 n/2，删除的平均移动次数为 (n−1)/2，两者时间复杂度均为 O(n)。</p>
+</div>
+
+<p>顺序表虽然能随机访问，但插入删除要成片搬移，代价不小。<strong>能不能让插入删除只动几个「指针」就行？</strong>——这就是下一节 <strong>2.4 单链表的定义与基本操作</strong>要给出的答案。</p>

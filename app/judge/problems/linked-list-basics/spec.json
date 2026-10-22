@@ -1,0 +1,38 @@
+{
+  "id": "linked-list-basics",
+  "title": "单链表：头插建表与按位操作",
+  "kind": "deterministic",
+  "compare": "tokens",
+  "cases": [
+    {
+      "name": "头插法建表（顺序逆置）",
+      "input": "3\n1 2 3\n3\nG 1\nG 3\nG 4\n",
+      "expected": "3\n1\nERROR\n3 2 1\n"
+    },
+    {
+      "name": "按位插入",
+      "input": "3\n1 2 3\n2\nI 2 9\nG 2\n",
+      "expected": "OK\n9\n3 9 2 1\n"
+    },
+    {
+      "name": "按位删除与越界删除",
+      "input": "3\n1 2 3\n2\nD 1\nD 3\n",
+      "expected": "OK\nERROR\n2 1\n"
+    },
+    {
+      "name": "空表插入元素",
+      "input": "0\n\n3\nI 1 7\nG 1\nD 1\n",
+      "expected": "OK\n7\nOK\n"
+    },
+    {
+      "name": "位置非法（0 与超长）",
+      "input": "2\n5 6\n3\nG 0\nI 4 1\nD 0\n",
+      "expected": "ERROR\nERROR\nERROR\n6 5\n"
+    },
+    {
+      "name": "插入到表尾",
+      "input": "2\n1 2\n1\nI 3 8\n",
+      "expected": "OK\n2 1 8\n"
+    }
+  ]
+}

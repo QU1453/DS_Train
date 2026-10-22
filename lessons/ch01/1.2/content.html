@@ -1,0 +1,130 @@
+<h2>1. 算法是什么</h2>
+
+<p>数据结构讲的是「数据怎么组织」，算法讲的是「<strong>数据怎么被处理</strong>」。两者缺一不可：光有结构没有算法，结构就是一堆死的存储；光有算法没有结构，算法无处落脚。王道对算法的定义是：<strong>对特定问题求解步骤的一种描述，它是指令的有限序列，其中每条指令表示一个或多个操作</strong>。</p>
+
+<div class="blk def">
+  <div class="blk__label">算法的五个特性</div>
+  <p><strong>有穷性</strong>：执行<strong>有穷步</strong>之后结束，且每一步都在有穷时间内完成。</p>
+  <p><strong>确定性</strong>：每条指令的含义明确、无二义性；相同输入必得相同输出。</p>
+  <p><strong>可行性</strong>：每一步都能通过已实现的基本运算执行有限次完成。</p>
+  <p><strong>输入</strong>：零个或多个输入。</p>
+  <p><strong>输出</strong>：<strong>一个或多个</strong>输出（没有输出的算法毫无意义）。</p>
+</div>
+
+<div class="blk warn">
+  <div class="blk__label">易错点：程序 ≠ 算法</div>
+  <p>算法必须<strong>有穷</strong>，而程序可以<strong>无穷</strong>运行——操作系统的主循环、嵌入式设备里的 <code>while(1)</code> 都是程序但不是算法。所以「算法一定是程序」错，「程序一定是算法」也错，二者是<strong>被包含</strong>关系：算法是程序的灵魂，程序是算法的实现。</p>
+</div>
+
+<p>一个「好算法」还要额外满足四条：<strong>正确性</strong>（能解决给定问题）、<strong>可读性</strong>（便于人理解交流）、<strong>健壮性</strong>（非法输入能作出反应而不是崩溃）、<strong>高效率与低存储需求</strong>——后一条就是本节真正的主角。</p>
+
+<h2>2. 评价算法的两个维度</h2>
+
+<p>效率与低存储，量化为两个指标：<strong>时间复杂度</strong> T(n) 和 <strong>空间复杂度</strong> S(n)。注意它们衡量的都不是「秒」和「字节」，而是<strong>随问题规模 n 增长的趋势</strong>。</p>
+
+<div class="blk key">
+  <div class="blk__label">关键：事前分析估算法</div>
+  <p>我们<strong>不</strong>把程序跑一遍掐秒表（那叫事后统计，受机器性能、编译器、数据分布影响），而是<strong>事前</strong>只数「基本语句执行了多少次」，并把结果写成 n 的函数。这样得到的量级与机器无关，才有比较意义。</p>
+</div>
+
+<p>具体做法分三步：找出<strong>基本语句</strong>（最深层循环内的语句，执行次数与 n 同阶）→ 求出它的<strong>频度</strong> f(n) → 取 f(n) 的<strong>数量级</strong>，记作 T(n) = O(f(n))。</p>
+
+<h2>3. 为什么只留最高阶项</h2>
+
+<p>严格算出来的 T(n) 往往带着系数和低阶项，比如 <code>T(n) = 3n² + 5n + 100</code>。但 n 一旦大起来，<strong>低阶项和系数都会被最高阶项彻底吃掉</strong>，所以大 O 记号只保留增长最快的那个项，并丢掉系数。</p>
+
+<p>下面这个演示把五条曲线画在同一张坐标系里，让 n 从 1 长到 16，你可以亲眼看着它们各自「长出来」。右侧面板同步给出代数式和 n = 8 / 16 / 32 时的真实数值——那几组数字就是「凭什么扔掉低阶项」的全部证据。</p>
+
+<div class="anim2d" data-anim="complexity-grow"></div>
+
+<div class="blk memo">
+  <div class="blk__label">看动画时盯住三个地方</div>
+  <p>① <strong>曲线生长的速度差</strong>：n² 很快冲出画面顶部，O(1) 始终贴着底。</p>
+  <p>② <strong>n 翻倍时右边三列数字怎么变</strong>：log₂n 只 +1，n 跟着 ×2，n² 直接 ×4。</p>
+  <p>③ <strong>哪条曲线被压暗</strong>：当前讲解的那条加粗、其余压到 20% 透明度，一次只讲一条，别被五条线同时干扰。</p>
+</div>
+
+<h2>4. 常见渐进复杂度的大小关系</h2>
+
+<p>按增长速度从慢到快排列（n 足够大时）：</p>
+
+<table class="tbl">
+  <thead>
+    <tr><th>量级</th><th>典型来源</th><th>n = 1024 时的相对代价</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>O(1)</strong></td><td>一次赋值、顺序表按下标取值</td><td>1</td></tr>
+    <tr><td><strong>O(log₂ n)</strong></td><td>折半查找、完全二叉树高度、<code>i *= 2</code></td><td>10</td></tr>
+    <tr><td><strong>O(n)</strong></td><td>顺序扫描、单层循环、求链表长度</td><td>1024</td></tr>
+    <tr><td><strong>O(n log₂ n)</strong></td><td>归并排序、快速排序平均、堆排序</td><td>10240</td></tr>
+    <tr><td><strong>O(n²)</strong></td><td>冒泡/选择/插入排序最坏、两层满循环</td><td>1048576</td></tr>
+    <tr><td><strong>O(n³)</strong></td><td>三重循环、朴素矩阵乘法</td><td>10 亿级</td></tr>
+    <tr><td><strong>O(2ⁿ)</strong></td><td>递归求斐波那契（未记忆化）、子集枚举</td><td>天文数字</td></tr>
+    <tr><td><strong>O(n!)</strong></td><td>全排列枚举、旅行商问题的暴力解</td><td>不可计算</td></tr>
+  </tbody>
+</table>
+
+<div class="blk exam">
+  <div class="blk__label">必背不等式</div>
+  <p><code>O(1) &lt; O(log₂ n) &lt; O(n) &lt; O(n log₂ n) &lt; O(n²) &lt; O(n³) &lt; O(2ⁿ) &lt; O(n!)</code></p>
+  <p>注意 <strong>log₂n 与 n 之间没有别的常见量级</strong>，且 <code>log₂n</code>、<code>ln n</code>、<code>lg n</code> 只差一个常数系数，统统记作 O(log n)。</p>
+</div>
+
+<h2>5. 两条运算规则</h2>
+
+<div class="blk def">
+  <div class="blk__label">加法规则（顺序执行）</div>
+  <p><code>T(n) = T₁(n) + T₂(n) = O(max(f(n), g(n)))</code></p>
+  <p>程序里两段代码<strong>先后</strong>执行，总代价取<strong>较大的那个</strong>。<code>O(n²) + O(n) = O(n²)</code>，后者被吸收。</p>
+</div>
+
+<div class="blk def">
+  <div class="blk__label">乘法规则（嵌套执行）</div>
+  <p><code>T(n) = T₁(n) × T₂(n) = O(f(n) × g(n))</code></p>
+  <p><strong>嵌套</strong>的循环直接相乘。<code>O(n) × O(n) = O(n²)</code>，这就是双层循环的由来；三层嵌套就是 O(n³)。</p>
+</div>
+
+<div class="blk memo">
+  <div class="blk__label">实战技巧：只看最深层</div>
+  <p>数循环时不必一层层算，直接找<strong>最内层语句的执行次数</strong>。下面这段是 O(n²)：</p>
+  <p><code>for (i = 0; i &lt; n; ++i)</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;for (j = 0; j &lt; n; ++j)</code><br><code>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sum += a[i][j];</code></p>
+  <p>而<code>for (i = 1; i &lt;= n; i *= 2)</code>这种「乘着走」的循环是 O(log n)，不是 O(n)——这是最高频的失分点。</p>
+</div>
+
+<h2>6. 空间复杂度</h2>
+
+<p>空间复杂度 S(n) 衡量算法<strong>额外</strong>占用的存储空间随 n 的增长趋势，<strong>不包括</strong>输入数据本身占的空间。它的写法与时间复杂度完全一致，也只看最高阶项。</p>
+
+<table class="tbl">
+  <thead>
+    <tr><th>情形</th><th>空间复杂度</th><th>例子</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>原地工作</strong>：只用了常数个辅助变量</td><td><strong>O(1)</strong></td><td>冒泡排序、选择排序、就地逆置顺序表、单链表逆置</td></tr>
+    <tr><td>开辟与 n 同阶的辅助数组</td><td><strong>O(n)</strong></td><td>归并排序的临时数组、计数排序、顺序表建表</td></tr>
+    <tr><td>递归调用的栈帧深度</td><td><strong>O(n)</strong> 或 <strong>O(log n)</strong></td><td>递归求阶乘 O(n)；快排递归栈平均 O(log n)、最坏 O(n)</td></tr>
+  </tbody>
+</table>
+
+<div class="blk warn">
+  <div class="blk__label">易错点：递归的空间不是 O(1)</div>
+  <p>递归算法每深入一层就要压一个栈帧，<strong>栈帧深度</strong>就是空间复杂度。所以「递归写起来短，但空间不省」——二分查找的递归版空间是 O(log n)，写成非递归才是 O(1)。</p>
+</div>
+
+<h2>7. 本节小结与真题问法</h2>
+
+<div class="blk exam">
+  <div class="blk__label">真题典型问法</div>
+  <p>① 问「算法的五个特性」→ 答<strong>有穷性、确定性、可行性、输入、输出</strong>（注意：<strong>正确性不属于</strong>五特性，它属于「好算法」的要求）。</p>
+  <p>② 问「某段代码的时间复杂度」→ 数最内层语句频度，只留最高阶项、丢系数。</p>
+  <p>③ 问「<code>for (i = 1; i &lt; n; i *= 2)</code> 的复杂度」→ <strong>O(log₂ n)</strong>，因为 i 呈等比增长。</p>
+  <p>④ 问「递归算法的空间复杂度」→ 看<strong>递归栈的最大深度</strong>。</p>
+  <p>⑤ 给 n 个量级排序 → 背下 <code>O(1) &lt; O(log n) &lt; O(n) &lt; O(n log n) &lt; O(n²) &lt; O(n³) &lt; O(2ⁿ) &lt; O(n!)</code>。</p>
+</div>
+
+<div class="blk quote">
+  <div class="blk__label">教材原文（王道）</div>
+  <p>一个语句的频度是指该语句在算法中被重复执行的次数。算法中所有语句的频度之和记为 T(n)，它是该算法问题规模 n 的函数，时间复杂度主要分析 T(n) 的数量级。T(n) = O(f(n)) 表示随问题规模 n 的增大，算法执行时间的增长率和 f(n) 的增长率相同。</p>
+</div>
+
+<p>完成下方选择题后，进入第 2 章 <strong>线性表</strong>。</p>

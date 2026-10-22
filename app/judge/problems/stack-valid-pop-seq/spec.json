@@ -1,0 +1,49 @@
+{
+  "id": "stack-valid-pop-seq",
+  "title": "判断合法的出栈序列",
+  "kind": "deterministic",
+  "compare": "tokens",
+  "time_limit_sec": 5.0,
+  "cases": [
+    {
+      "name": "题面样例：3 1 2 不合法",
+      "input": "3\n3 1 2\n",
+      "expected": "NO\n"
+    },
+    {
+      "name": "逆序出栈 3 2 1 合法",
+      "input": "3\n3 2 1\n",
+      "expected": "YES\n"
+    },
+    {
+      "name": "正序出栈 1 2 3 4 5 合法",
+      "input": "5\n1 2 3 4 5\n",
+      "expected": "YES\n"
+    },
+    {
+      "name": "完全逆序 4 3 2 1 合法",
+      "input": "4\n4 3 2 1\n",
+      "expected": "YES\n"
+    },
+    {
+      "name": "1 4 2 3 不合法",
+      "input": "4\n1 4 2 3\n",
+      "expected": "NO\n"
+    },
+    {
+      "name": "3 4 2 5 1 合法",
+      "input": "5\n3 4 2 5 1\n",
+      "expected": "YES\n"
+    },
+    {
+      "name": "单元素",
+      "input": "1\n1\n",
+      "expected": "YES\n"
+    },
+    {
+      "name": "2 3 1 合法",
+      "input": "3\n2 3 1\n",
+      "expected": "YES\n"
+    }
+  ]
+}

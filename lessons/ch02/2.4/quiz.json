@@ -1,0 +1,79 @@
+{
+  "choice": [
+    {
+      "id": "q1",
+      "stem": "在单链表中，逻辑上相邻的两个数据元素，其物理位置（　　）。",
+      "options": ["一定相邻", "一定不相邻", "不一定相邻", "必须由数组下标决定"],
+      "answer": 2,
+      "explain": "链式存储用一组任意的存储单元存放元素，结点间靠指针链接，因此逻辑相邻的元素物理上不一定相邻，这正是链表区别于顺序表的关键特征。"
+    },
+    {
+      "id": "q2",
+      "stem": "带头结点的单链表 L 为空表的判断条件是（　　）。",
+      "options": ["L == NULL", "L->next == NULL", "L->next == L", "L->data == NULL"],
+      "answer": 1,
+      "explain": "带头结点时头指针 L 始终指向头结点，表空表现为头结点的 next 为空，即 L->next == NULL。L == NULL 是「不带头结点」时的判空写法。"
+    },
+    {
+      "id": "q3",
+      "stem": "用头插法依次读入元素 1、2、3 建立单链表，得到的链表顺序是（　　）。",
+      "options": ["1 → 2 → 3", "3 → 2 → 1", "随机顺序", "2 → 1 → 3"],
+      "answer": 1,
+      "explain": "头插法每次都插到头结点之后，后插入的结点被挤到更前面，所以读入顺序与链表顺序正好相反：1、2、3 读入后得到 3 → 2 → 1。这一特性可用于就地逆置。"
+    },
+    {
+      "id": "q4",
+      "stem": "按位序插入时，若把「p->next = pre->next;」和「pre->next = p;」两句的先后顺序写反，会造成（　　）。",
+      "options": ["新结点丢失", "前半段链表丢失", "pre 原来的后继及其之后的整段链表丢失", "没有任何影响"],
+      "answer": 2,
+      "explain": "若先执行 pre->next = p，pre 原先后继的地址就被覆盖丢失，该结点及其后面的整条链再也无法访问。所以必须「先接后断」。",
+      "anim": {"name": "linked-ptr", "kind": "2d"}
+    },
+    {
+      "id": "q5",
+      "stem": "长度为 n 的单链表（带头结点），按位序插入元素时，位序 i 的合法范围是（　　）。",
+      "options": ["1 ≤ i ≤ n−1", "1 ≤ i ≤ n", "1 ≤ i ≤ n+1", "0 ≤ i ≤ n"],
+      "answer": 2,
+      "explain": "插入可以发生在第 1 个元素之前、任意两元素之间、以及最后一个元素之后，故位序合法范围为 1 ≤ i ≤ n+1（共 n+1 个位置）。"
+    },
+    {
+      "id": "q6",
+      "stem": "长度为 n 的单链表（带头结点），按位序删除元素时，位序 i 的合法范围是（　　）。",
+      "options": ["1 ≤ i ≤ n", "1 ≤ i ≤ n+1", "0 ≤ i ≤ n−1", "1 ≤ i ≤ n−1"],
+      "answer": 0,
+      "explain": "删除只能针对已存在的结点，表中共 n 个数据结点，位序范围为 1 ≤ i ≤ n。注意与插入范围 1..n+1 的区别。"
+    },
+    {
+      "id": "q7",
+      "stem": "单链表按位查找第 i 个元素的时间复杂度是（　　）。",
+      "options": ["O(1)", "O(log n)", "O(n)", "O(n²)"],
+      "answer": 2,
+      "explain": "链表不能随机存取，只能从头指针出发沿 next 逐个走到第 i 个结点，最坏需要走 n 步，时间复杂度为 O(n)。"
+    },
+    {
+      "id": "q8",
+      "stem": "按位序删除结点时，在修改指针之后还需要「free(q);」（或 delete q;），其主要目的是（　　）。",
+      "options": ["让链表更短", "释放被删结点占用的内存，防止内存泄漏", "把元素值清零", "便于后续按值查找"],
+      "answer": 1,
+      "explain": "被删结点虽然已从链上摘除，但其内存仍被占用。必须显式释放，否则这部分空间无法再被使用，造成内存泄漏。考试中漏写释放常被扣分。"
+    }
+  ],
+  "code": [
+    {
+      "id": "c1",
+      "title": "单链表：头插建表 + 按位查找/插入/删除",
+      "prompt": "用带头结点的单链表完成一组操作。\n\n输入格式：\n第 1 行一个整数 n，表示元素个数；\n第 2 行 n 个整数，按顺序读入并用【头插法】建表；\n第 3 行一个整数 m，表示指令条数；\n接下来 m 行，每行一条指令，三种形式：\n  G pos      查询第 pos 个元素的值\n  I pos val  在第 pos 个位置插入 val\n  D pos      删除第 pos 个元素\n\n输出格式：\n每条指令输出一行：G 指令输出查到的值；I/D 指令成功输出 OK；位序非法则输出 ERROR。\n最后一行输出操作结束后的链表序列（空格分隔，空表输出空行）。\n\n说明：位序从 1 开始；插入的合法范围为 1..n+1，删除的合法范围为 1..n（n 为当前表长）；用头插法建表时，最终序列与读入顺序相反。",
+      "pseudo_reference": "// 思路（伪代码）\n// 1. 建立头结点 head，head.next = NULL\n// 2. 头插法：依次读入每个 x，新建结点 p(x)，\n//      p.next = head.next;  head.next = p;\n// 3. 循环处理 m 条指令：\n//    G pos：从头走 pos-1 步到达第 pos 个结点；\n//           若 pos>=1 且结点存在则输出其值，否则 ERROR\n//    I pos val：若 pos 非法( <1 或 > 表长+1 )则 ERROR；\n//           否则找到第 pos-1 个结点 pre，\n//           新建结点 p(val)：p.next = pre.next; pre.next = p; 输出 OK\n//    D pos：若 pos 非法( <1 或 > 表长 )则 ERROR；\n//           否则找到第 pos-1 个结点 pre, q = pre.next;\n//           pre.next = q.next; 释放 q; 输出 OK\n// 4. 从头遍历输出最终链表",
+      "cpp_reference": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    explicit Node(long long v) : val(v), next(nullptr) {}\n};\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n;\n    if (!(cin >> n)) return 0;\n\n    Node* head = new Node(0);          // 头结点，不存数据\n    for (int i = 0; i < n; ++i) {      // 头插法：越后读入越靠前\n        long long x;\n        cin >> x;\n        Node* p = new Node(x);\n        p->next = head->next;\n        head->next = p;\n    }\n\n    auto length = [&]() {\n        int c = 0;\n        for (Node* p = head->next; p; p = p->next) ++c;\n        return c;\n    };\n\n    int m;\n    cin >> m;\n    while (m--) {\n        string op;\n        cin >> op;\n        if (op == \"G\") {               // 按位查找\n            int pos;\n            cin >> pos;\n            Node* p = head->next;\n            for (int i = 1; i < pos && p; ++i) p = p->next;\n            if (pos >= 1 && p) cout << p->val << \"\\n\";\n            else cout << \"ERROR\\n\";\n        } else if (op == \"I\") {        // 按位插入\n            int pos;\n            long long v;\n            cin >> pos >> v;\n            if (pos < 1 || pos > length() + 1) { cout << \"ERROR\\n\"; continue; }\n            Node* pre = head;\n            for (int i = 1; i < pos; ++i) pre = pre->next;\n            Node* p = new Node(v);\n            p->next = pre->next;        // 先接\n            pre->next = p;              // 后断\n            cout << \"OK\\n\";\n        } else {                        // 按位删除\n            int pos;\n            cin >> pos;\n            if (pos < 1 || pos > length()) { cout << \"ERROR\\n\"; continue; }\n            Node* pre = head;\n            for (int i = 1; i < pos; ++i) pre = pre->next;\n            Node* q = pre->next;\n            pre->next = q->next;\n            delete q;\n            cout << \"OK\\n\";\n        }\n    }\n\n    bool first = true;\n    for (Node* p = head->next; p; p = p->next) {\n        if (!first) cout << ' ';\n        cout << p->val;\n        first = false;\n    }\n    cout << \"\\n\";\n    return 0;\n}",
+      "starter_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Node {\n    long long val;\n    Node* next;\n    explicit Node(long long v) : val(v), next(nullptr) {}\n};\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n;\n    cin >> n;\n\n    Node* head = new Node(0);      // 头结点\n    // TODO: 头插法建表：读入 n 个元素，每次插到头结点之后\n    for (int i = 0; i < n; ++i) {\n        long long x;  cin >> x;\n        // ...\n    }\n\n    int m;\n    cin >> m;\n    while (m--) {\n        string op;\n        cin >> op;\n        if (op == \"G\") {           // 按位查找\n            int pos;  cin >> pos;\n            // TODO: 找到第 pos 个结点并输出其值，非法输出 ERROR\n        } else if (op == \"I\") {    // 按位插入 1..表长+1\n            int pos;  long long v;  cin >> pos >> v;\n            // TODO: 合法则先接后断插到第 pos 个位置，输出 OK，否则 ERROR\n        } else {                    // 按位删除 1..表长\n            int pos;  cin >> pos;\n            // TODO: 合法则跨过并释放第 pos 个结点，输出 OK，否则 ERROR\n        }\n    }\n\n    // TODO: 从头遍历，输出最终链表序列（空格分隔，空表输出空行）\n\n    return 0;\n}",
+      "judge_problem_id": "linked-list-basics",
+      "anim": {"name": "linked-list", "kind": "3d"},
+      "hints": [
+        "头插法：读入每个 x 后 new 一个结点 p，执行 p->next = head->next; head->next = p;，这样最终顺序与读入顺序相反。",
+        "按位查找：令 p = head->next，循环走 pos-1 步；若 pos >= 1 且 p 非空，输出 p->val，否则输出 ERROR。",
+        "按位插入：先求出当前表长 len，若 pos < 1 || pos > len+1 直接输出 ERROR；否则走到第 pos-1 个结点 pre，执行 p->next = pre->next; pre->next = p;。两步顺序不能反。",
+        "按位删除：若 pos < 1 || pos > len 输出 ERROR；否则 pre 为第 pos-1 个结点，q = pre->next，pre->next = q->next，delete q。最后遍历输出序列，空表输出一个空行。"
+      ]
+    }
+  ]
+}

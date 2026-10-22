@@ -1,0 +1,128 @@
+<h2>2.1 线性表的定义和基本操作</h2>
+
+<p>线性表是最简单、也最常用的一种数据结构，是后续栈、队列、串、树的<strong>基础</strong>。本章先讨论它的<strong>逻辑结构</strong>与<strong>抽象操作</strong>，再分别给出两种经典<strong>存储结构</strong>——顺序表与链表。</p>
+
+<h2>1. 线性表的定义</h2>
+
+<div class="blk def">
+  <div class="blk__label">定义</div>
+  <p><strong>线性表（Linear List）</strong>是具有<strong>相同数据类型</strong>的 n（n ≥ 0）个数据元素的<strong>有限序列</strong>，其中 n 称为表的<strong>长度</strong>。当 n = 0 时称为<strong>空表</strong>。</p>
+  <p>一般地，一个非空线性表可记为 <code>L = (a<sub>1</sub>, a<sub>2</sub>, …, a<sub>i</sub>, …, a<sub>n</sub>)</code>。其中 <code>a<sub>1</sub></code> 是<strong>表头元素</strong>，<code>a<sub>n</sub></code> 是<strong>表尾元素</strong>。</p>
+</div>
+
+<div class="blk warn">
+  <div class="blk__label">易错点：三个限定词一个都不能少</div>
+  <p>定义里有<strong>三个关键限定</strong>：① <strong>相同数据类型</strong>——每个元素所占空间相同，这是能按下标随机访问的前提；② <strong>有限</strong>——元素个数必须是有限的；③ <strong>序列</strong>——元素之间有<strong>次序</strong>关系，不是集合。少了任何一个描述都不严密。</p>
+</div>
+
+<h2>2. 线性表的逻辑特征</h2>
+
+<p>除表头元素外，每个元素<strong>有且仅有一个</strong>直接前驱；除表尾元素外，每个元素<strong>有且仅有一个</strong>直接后继。这就是线性表最核心的「<strong>一对一</strong>」关系。</p>
+
+<table class="tbl">
+  <thead>
+    <tr><th>元素</th><th>直接前驱</th><th>直接后继</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>a<sub>1</sub></code>（表头）</td><td>无</td><td><code>a<sub>2</sub></code></td></tr>
+    <tr><td><code>a<sub>i</sub></code>（1 &lt; i &lt; n）</td><td><code>a<sub>i-1</sub></code></td><td><code>a<sub>i+1</sub></code></td></tr>
+    <tr><td><code>a<sub>n</sub></code>（表尾）</td><td><code>a<sub>n-1</sub></code></td><td>无</td></tr>
+  </tbody>
+</table>
+
+<div class="blk key">
+  <div class="blk__label">关键结论：位序从 1 开始</div>
+  <p>线性表中元素的序号称为<strong>位序</strong>，<strong>位序从 1 开始</strong>，第 i 个元素的位序就是 i。这一点在 408 命题中非常关键：题目说「第 i 个位置」时，i 的合法范围通常是 <code>1 ≤ i ≤ n</code>；而 C/C++ 数组下标<strong>从 0 开始</strong>，二者相差 1，考试中大量陷阱都源于此换算。</p>
+</div>
+
+<div class="blk memo">
+  <div class="blk__label">概念辨析：线性表是逻辑结构</div>
+  <p><strong>线性表是一种逻辑结构</strong>，表示元素之间一对一的相邻关系，它<strong>不涉及</strong>在内存中如何存放。顺序表和链表则是<strong>存储结构</strong>（物理结构），是线性表的两种不同实现。因此「线性表一定是顺序存储的」「链表不是线性表」这两句话都是<strong>错误</strong>的。</p>
+</div>
+
+<h3>三维演示：一对一关系是怎样建立的</h3>
+
+<p>拖动场景可旋转观察，逐步播放可以看到：元素逐个放入形成一条线、表头元素没有前驱、表尾元素没有后继、位序从 1 开始，以及位序与 C 数组下标的换算关系。</p>
+
+<div class="scene" data-scene="linear-list"></div>
+
+<h2>3. 线性表的抽象数据类型定义</h2>
+
+<p>用 ADT 描述一个线性表，需要给出<strong>数据对象</strong>、<strong>数据关系</strong>与<strong>基本操作</strong>三部分：</p>
+
+<pre class="formula">ADT List {
+    数据对象：D = { a_i | a_i ∈ ElemSet, i = 1, 2, …, n, n ≥ 0 }
+    数据关系：R = { &lt;a_(i-1), a_i&gt; | a_(i-1), a_i ∈ D, i = 2, …, n }
+    基本操作：
+        InitList(&amp;L)            初始化表，构造一个空的线性表 L
+        DestroyList(&amp;L)         销毁表，释放 L 占用的内存空间
+        ListInsert(&amp;L, i, e)     在 L 的第 i 个位置插入元素 e
+        ListDelete(&amp;L, i, &amp;e)    删除 L 中第 i 个元素，并用 e 返回其值
+        LocateElem(L, e)        按值查找，返回第一个值为 e 的元素的位序
+        GetElem(L, i)           按位查找，返回 L 中第 i 个元素的值
+        ListLength(L)           求表长，返回 L 中元素个数
+        PrintList(L)            输出操作，按前后次序输出各元素的值
+        Empty(L)                判空操作，若 L 为空表返回 true，否则返回 false
+} ADT List</pre>
+
+<h2>4. 九种基本操作详解</h2>
+
+<table class="tbl">
+  <thead>
+    <tr><th>操作</th><th>功能</th><th>返回 / 影响</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>InitList(&amp;L)</code></td><td>初始化一个<strong>空表</strong></td><td>构造表，无返回值</td></tr>
+    <tr><td><code>DestroyList(&amp;L)</code></td><td>销毁表，释放其占用的内存</td><td>表不复存在</td></tr>
+    <tr><td><code>ListInsert(&amp;L, i, e)</code></td><td>在位序 i 处插入元素 e</td><td>表长 +1</td></tr>
+    <tr><td><code>ListDelete(&amp;L, i, &amp;e)</code></td><td>删除位序 i 的元素</td><td>用 e 返回被删元素，表长 −1</td></tr>
+    <tr><td><code>LocateElem(L, e)</code></td><td>按<strong>值</strong>查找第一个等于 e 的元素</td><td>返回其<strong>位序</strong>，不存在返回 0</td></tr>
+    <tr><td><code>GetElem(L, i)</code></td><td>按<strong>位</strong>查找第 i 个元素</td><td>返回该元素的值</td></tr>
+    <tr><td><code>ListLength(L)</code></td><td>求表长</td><td>返回元素个数 n</td></tr>
+    <tr><td><code>PrintList(L)</code></td><td>按前后次序输出所有元素</td><td>无返回值</td></tr>
+    <tr><td><code>Empty(L)</code></td><td>判空</td><td>空表返回 true，否则 false</td></tr>
+  </tbody>
+</table>
+
+<div class="blk warn">
+  <div class="blk__label">易错点：&amp; 与 * 的含义</div>
+  <p>参数表中的 <code>&amp;L</code>、<code>&amp;e</code> 表示<strong>引用型参数</strong>（C++ 的引用），即「传入的是实参本身」，函数内部对它的修改会<strong>带回</strong>给调用者；而没有 <code>&amp;</code> 的参数是「值传递」，改动不会影响实参。所以：</p>
+  <ul>
+    <li><code>ListInsert(&amp;L, i, e)</code> 中的 <code>L</code> 要 <code>&amp;</code>——插入会改变表本身；</li>
+    <li><code>ListDelete(&amp;L, i, &amp;e)</code> 中 <code>L</code> 与 <code>e</code> 都要 <code>&amp;</code>——表被改动，且要把删掉的值「带回」；</li>
+    <li><code>GetElem(L, i)</code>、<code>ListLength(L)</code>、<code>Empty(L)</code> <strong>不加</strong> <code>&amp;</code>——它们只读取，不修改表。</li>
+  </ul>
+</div>
+
+<div class="blk memo">
+  <div class="blk__label">记忆口诀：改表带 &amp;，带回值也带 &amp;</div>
+  <p>判断某个参数该不该加 <code>&amp;</code>，只问两句话：<strong>「表本身会不会被改变？」</strong>、<strong>「这个参数是不是用来往回带值的？」</strong> 只要有一个「是」，就必须加 <code>&amp;</code>。<code>InitList</code>、<code>DestroyList</code>、<code>ListInsert</code> 属于前一种；<code>ListDelete</code> 的后一个参数属于后一种。</p>
+</div>
+
+<h2>5. 两个易混概念：位查找 vs 值查找</h2>
+
+<div class="blk key">
+  <div class="blk__label">关键结论：GetElem 与 LocateElem 的对偶</div>
+  <p>二者互为「反操作」：</p>
+  <p>① <code>GetElem(L, i)</code> 给<strong>位序</strong>求<strong>值</strong>——「第 i 个元素是谁？」；<br>
+  ② <code>LocateElem(L, e)</code> 给<strong>值</strong>求<strong>位序</strong>——「值为 e 的元素在第几个？」。</p>
+  <p>在顺序表中，<code>GetElem</code> 可以做到 <strong>O(1)</strong>（随机访问），而 <code>LocateElem</code> 需要逐个比较，平均 <strong>O(n)</strong>；在链表中两者都退化为 <strong>O(n)</strong>。这一差异正是下一节「顺序表 vs 链表」比较的伏笔。</p>
+</div>
+
+<h2>6. 本节小结与真题问法</h2>
+
+<div class="blk exam">
+  <div class="blk__label">真题典型问法</div>
+  <p>① 问「线性表的逻辑特征」→ 除首个元素外每个元素<strong>有且仅有一个</strong>直接前驱，除末个元素外每个元素<strong>有且仅有一个</strong>直接后继。<br>
+  ② 问「线性表是逻辑结构还是存储结构」→ <strong>逻辑结构</strong>；顺序表、链表才是存储结构。<br>
+  ③ 问「第 i 个元素的位序」→ 位序<strong>从 1 开始</strong>；第 i 个位置的合法范围是 <code>1 ≤ i ≤ n</code>。<br>
+  ④ 问「哪个操作需要 &amp; 参数」→ 判断依据是「表是否被修改」或「是否要带回值」。<br>
+  ⑤ 问「哪种存储结构下 GetElem 为 O(1)」→ <strong>顺序表</strong>（随机访问）。</p>
+</div>
+
+<div class="blk quote">
+  <div class="blk__label">教材原文（王道）</div>
+  <p>线性表是具有相同数据类型的 n（n ≥ 0）个数据元素的有限序列，其中 n 为表长，当 n = 0 时线性表是一个空表。线性表是一种逻辑结构，表示元素之间一对一的相邻关系。顺序表和链表是线性表的两种存储结构。线性表中元素的位序是从 1 开始的。</p>
+</div>
+
+<p>明确了线性表「是什么、能做什么」，下一步就要讨论「<strong>怎么存</strong>」。最自然的想法是用一段连续的内存依次存放各元素，这就是下一节 <strong>2.2 顺序表的定义与实现</strong>。</p>

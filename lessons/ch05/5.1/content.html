@@ -1,0 +1,127 @@
+<h2>1. 树的定义：一个递归的说法</h2>
+
+<p>树的定义是<strong>递归</strong>的，这是它所有性质的来源：<strong>树 T 是 n（n ≥ 0）个结点的有限集</strong>。当 n = 0 时称为<strong>空树</strong>；当 n &gt; 0 时，它满足两个条件：</p>
+
+<div class="blk def">
+  <div class="blk__label">非空树的两条要求</div>
+  <p>① 有且仅有<strong>一个特定的根结点</strong>（root），它没有双亲；</p>
+  <p>② 除根以外的其余结点可分为 m（m &gt; 0）个<strong>互不相交</strong>的有限集 T₁, T₂, …, T<sub>m</sub>，其中每个子集本身又是一棵<strong>树</strong>，称为根的<strong>子树</strong>（subtree）。</p>
+</div>
+
+<p>第②条里的「<strong>互不相交</strong>」四个字是全章的根基：一个结点只能属于一棵子树，所以<strong>每个结点至多只有一个双亲</strong>；也正因为如此，树里<strong>不可能出现回路</strong>。这两点把树和「图」区分开了。</p>
+
+<div class="blk key">
+  <div class="blk__label">三个容易答错的地方</div>
+  <p><strong>① 树可以为空</strong>：n = 0 是合法情况（虽然考点里很少考空树，但答「树至少有一个结点」是错的）。</p>
+  <p><strong>② 只有一个结点的树是存在的</strong>：根既是第一个也是最后一个结点，此时没有子树。</p>
+  <p><strong>③ 树的逻辑结构是一对多的层次结构</strong>，属于<strong>非线性结构</strong>。提到「树」，说的是逻辑结构，与用数组还是链式存无关。</p>
+</div>
+
+<h2>2. 三维演示：一棵一般树的全部术语</h2>
+
+<p>下面的三维树有 <strong>8</strong> 个结点、<strong>3</strong> 层。它<strong>不是二叉树</strong>——A 有三个孩子，这正是「一般树」与「二叉树」的区别所在。拖动播放，每一步只讲清一个术语，注意左侧「第几层」标注和每个结点头顶的「度」是怎么同步变化的。</p>
+
+<div class="scene" data-scene="tree-terms"></div>
+
+<div class="blk memo">
+  <div class="blk__label">看动画时盯住四个量</div>
+  <p>① <strong>度</strong>：只数<strong>直接孩子</strong>，孙辈不算。A 三个孩子 → A 的度是 3。</p>
+  <p>② <strong>层次</strong>：根是第 <strong>1</strong> 层（不是第 0 层），往下每走一条边 +1。</p>
+  <p>③ <strong>高度</strong>：最大层次 = 3，与层数相等。</p>
+  <p>④ <strong>路径长度</strong>：A→B→E 是<strong>2 条边</strong>，所以长度是 2，不是 3（数边，不数结点）。</p>
+</div>
+
+<h2>3. 关系名词：全靠「双亲」定</h2>
+
+<p>树里所有亲戚关系都可以从「谁是双亲」这一条推出来，不要死记：</p>
+
+<table class="tbl">
+  <thead>
+    <tr><th>名词</th><th>含义</th><th>在演示那棵树里</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>双亲（父结点）</strong></td><td>该结点上一层、直接指向它的那个结点</td><td>B 的双亲是 A</td></tr>
+    <tr><td><strong>孩子（子结点）</strong></td><td>该结点下一层的直接后继</td><td>A 的孩子是 B、C、D</td></tr>
+    <tr><td><strong>兄弟</strong></td><td><strong>双亲相同</strong>的结点</td><td>B、C、D 互为兄弟</td></tr>
+    <tr><td><strong>堂兄弟</strong></td><td>双亲<strong>不同</strong>但<strong>在同一层</strong></td><td>E 与 H 是堂兄弟</td></tr>
+    <tr><td><strong>祖先</strong></td><td>从根到该结点<strong>路径上的所有结点</strong></td><td>E 的祖先是 A、B</td></tr>
+    <tr><td><strong>子孙</strong></td><td>以该结点为根的子树中的<strong>所有</strong>结点</td><td>A 的子孙是 B~H</td></tr>
+  </tbody>
+</table>
+
+<div class="blk exam">
+  <div class="blk__label">两道送分题的坑</div>
+  <p>① 问「E 的祖先有几个」——答案是 <strong>2</strong> 个（A、B），<strong>不包括 E 自己</strong>，也不包括兄弟 F、G。</p>
+  <p>② 问「D 有几个兄弟」——答案是 <strong>2</strong> 个（B、C）。<strong>兄弟只算同双亲同层的</strong>，E、F、G、H 与它不同双亲，是堂兄弟。</p>
+</div>
+
+<h2>4. 度、层次、高度与宽度</h2>
+
+<table class="tbl">
+  <thead>
+    <tr><th>概念</th><th>定义</th><th>演示中的值</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>结点的度</strong></td><td>该结点<strong>孩子（子树）的个数</strong></td><td>A=3、B=3、C=1、D=0</td></tr>
+    <tr><td><strong>树的度</strong></td><td>树中<strong>所有结点度的最大值</strong></td><td>3</td></tr>
+    <tr><td><strong>叶结点（终端结点）</strong></td><td>度为 <strong>0</strong> 的结点</td><td>E、F、G、H、D</td></tr>
+    <tr><td><strong>分支结点（非终端结点）</strong></td><td>度<strong>大于 0</strong> 的结点</td><td>A、B、C</td></tr>
+    <tr><td><strong>结点的层次</strong></td><td>根为<strong>第 1 层</strong>，其孩子为第 2 层，依次 +1</td><td>A=1、B/C/D=2、E~H=3</td></tr>
+    <tr><td><strong>树的高度（深度）</strong></td><td>树中结点的<strong>最大层次</strong></td><td>3</td></tr>
+  </tbody>
+</table>
+
+<div class="blk key">
+  <div class="blk__label">度与双亲数不是一回事</div>
+  <p>除根以外，每个结点的<strong>双亲个数恒为 1</strong>；而<strong>度可以是从 0 到很多</strong>。把「度」理解成「有几个双亲」是初学者最高频的错误——度是<strong>往下数孩子</strong>。</p>
+</div>
+
+<h2>5. 路径与路径长度</h2>
+
+<p><strong>路径</strong>是从上往下（沿双亲→孩子方向）经过的结点序列，例如 A → B → E。<strong>路径长度</strong>是路径上<strong>边的条数</strong>，所以 A→B→E 的长度是 <strong>2</strong>。树中任意两个结点之间的路径是<strong>唯一</strong>的（没有回路，就没有第二条路可走）——这一点在树与图对比题里是标准答案。</p>
+
+<p>由此可以直接推出两个恒等式，做题时几乎每套卷子都会用到：</p>
+
+<div class="blk def">
+  <div class="blk__label">两条必背恒等式</div>
+  <p>① <strong>结点数 = 所有结点的度之和 + 1</strong>。因为每条边都恰好为一个非根结点「交代」了唯一的双亲，而根没有双亲；换句话说，<strong>边数 = 度之和 = 结点数 − 1</strong>。</p>
+  <p>② <strong>n 个结点的树有 n − 1 条边</strong>。演示里 8 个结点、7 条边，度之和 3+3+1+0+0+0+0+0 = 7，正好对上。</p>
+</div>
+
+<h2>6. 有序树、无序树与森林</h2>
+
+<p><strong>有序树</strong>：结点的各子树<strong>从左到右有次序</strong>，不能互换；交换后就是<strong>另一棵树</strong>。<strong>无序树</strong>：子树之间没有次序要求，交换后仍是<strong>同一棵树</strong>。二叉树是最典型的有序树（左孩子和右孩子地位不同，不能互换）。</p>
+
+<p><strong>森林</strong>是 m（m ≥ 0）棵<strong>互不相交</strong>的树的集合。森林与树可以互相转换：把一棵树的<strong>根删掉</strong>，它的各棵子树就构成一个森林；给森林<strong>加一个共同的根</strong>，森林就变成一棵树。这个转换在第 5.5 节「树、森林与二叉树的转换」里会被反复用到。</p>
+
+<h2>7. 真假命题对照（选择题主战场）</h2>
+
+<table class="tbl">
+  <thead>
+    <tr><th>命题</th><th>判定</th><th>理由</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>树的根结点没有双亲，其余结点都有且仅有一个双亲</td><td>真</td><td>来自「子树互不相交」</td></tr>
+    <tr><td>树中任意两个结点之间的路径唯一</td><td>真</td><td>无回路</td></tr>
+    <tr><td>树的度是各结点度的平均值</td><td>假</td><td>是<strong>最大值</strong></td></tr>
+    <tr><td>度为 1 的结点可能是叶结点</td><td>假</td><td>叶结点<strong>度必为 0</strong></td></tr>
+    <tr><td>树中结点数等于所有结点度之和</td><td>假</td><td>等于度之和<strong>再加 1</strong></td></tr>
+    <tr><td>树的层次从 0 开始计数</td><td>假</td><td>王道规定根为<strong>第 1 层</strong></td></tr>
+  </tbody>
+</table>
+
+<div class="blk exam">
+  <div class="blk__label">典型问法</div>
+  <p>① 给一棵树的形状图，问「树的度 / 高度 / 叶子数 / 某结点的度」——直接数，别算。</p>
+  <p>② 给「度为 3 的结点 2 个、度为 2 的结点 1 个、叶子 6 个」，问结点总数——用 <code>n = Σ度 + 1</code> 列方程。</p>
+  <p>③ 问「n 个结点的树有多少条边」——<strong>n − 1</strong>。</p>
+  <p>④ 问「森林有 n 个结点、k 棵树，共有多少条边」——<strong>n − k</strong>（每棵树少一条）。</p>
+  <p>⑤ 判断「二叉树是树的特例」——<strong>错</strong>。二叉树的子树<strong>有左右之分且可以为空</strong>，有序树中的子树才不允许为空，两者不是简单的包含关系。</p>
+</div>
+
+<div class="blk quote">
+  <div class="blk__label">教材原文（王道）</div>
+  <p>树是一种逻辑结构，是一种分层结构。树具有以下特点：树的根结点没有前驱，除根结点外所有结点有且只有一个前驱；树中所有结点可以有零个或多个后继。显然，树是一种递归的数据结构。</p>
+</div>
+
+<p>完成下方选择题后，进入下一节 <strong>5.2 二叉树的概念与性质</strong>。</p>

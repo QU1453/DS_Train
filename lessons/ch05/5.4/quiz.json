@@ -1,0 +1,109 @@
+{
+  "choice": [
+    {
+      "id": "q1",
+      "stem": "对动画中这棵 7 个结点的完全二叉树（编号 1~7），中序遍历得到的序列是：",
+      "options": [
+        "1 2 4 5 3 6 7",
+        "4 2 5 1 6 3 7",
+        "4 5 2 6 7 3 1",
+        "1 2 3 4 5 6 7"
+      ],
+      "answer": 1,
+      "explain": "中序是 <strong>LNR</strong>：先走完左子树，再访问根，最后右子树。根 1 要先等左子树（2 及其孩子 4、5）全部走完才被访问，所以 1 排在中间：<code>4 2 5 1 6 3 7</code>。<br>对照：<code>1 2 4 5 3 6 7</code> 是先序（NLR），<code>4 5 2 6 7 3 1</code> 是后序（LRN），<code>1 2 3 4 5 6 7</code> 是层序——完全二叉树的层序恰好等于编号顺序。",
+      "anim": {"name": "bt-traverse", "kind": "3d"}
+    },
+    {
+      "id": "q2",
+      "stem": "已知某二叉树的<strong>先序序列</strong>与<strong>后序序列</strong>，能否唯一确定这棵二叉树？",
+      "options": [
+        "一定能唯一确定",
+        "一定不能唯一确定",
+        "当树中所有结点的度都是 0 或 2 时可以",
+        "当树是完全二叉树时可以"
+      ],
+      "answer": 2,
+      "explain": "先序 + 后序<strong>缺少中序</strong>，无法切开左右子树。反例：先序 <code>A B</code>、后序 <code>B A</code>，B 既可能是 A 的左孩子也可能是右孩子，两棵树给出的序列完全一样。<br>唯一例外：树中<strong>不存在单分支结点</strong>（所有结点度为 0 或 2，即真二叉树）时，先序 + 后序才能唯一确定。注意「完全二叉树」不是这个条件，完全二叉树可以有度为 1 的结点。",
+      "anim": {"name": "bt-traverse", "kind": "3d"}
+    },
+    {
+      "id": "q3",
+      "stem": "用非递归方式实现二叉树的<strong>后序遍历</strong>时，除栈之外还必须额外记录什么？",
+      "options": [
+        "每个结点的层次编号",
+        "每个结点的度",
+        "最近一次被访问的结点（用来判断右子树是否已走完）",
+        "队列中元素的个数"
+      ],
+      "answer": 2,
+      "explain": "后序是 <strong>LRN</strong>，根必须最后访问。从栈顶拿到一个结点时，程序无法直接判断「它的右子树走没走完」——如果不管三七二十一就转向右孩子，会<strong>重复入栈、死循环</strong>。<br>标准做法：沿左链入栈到 NULL 后，先看栈顶的右孩子是否为空或<strong>等于最近访问的结点 lastVisited</strong>；是则弹栈访问并更新 lastVisited，否则转向右孩子。<br>对照：中序非递归<strong>不需要</strong>这个标记，弹出即访问。",
+      "anim": {"name": "bt-traverse", "kind": "3d"}
+    },
+    {
+      "id": "q4",
+      "stem": "含 n 个结点的二叉树做中序线索化后，标志位 tag = 1 的<strong>线索</strong>一共有多少个？",
+      "options": [
+        "n − 1",
+        "n",
+        "n + 1",
+        "2n"
+      ],
+      "answer": 2,
+      "explain": "线索化的本质是<strong>把全部空指针域换成线索</strong>。由 5.3 的结论，n 个结点的二叉链表共有 <strong>n + 1 个空指针域</strong>（2n 个指针域，其中 n − 1 个指向孩子），所以线索恰好 <strong>n + 1</strong> 条，一个不剩。<br>动画里 6 个结点共 7 个空域：5 个变成结点之间的线索，2 个（首尾）指向头结点，合计仍是 7 = n + 1。",
+      "anim": {"name": "thread-tree", "kind": "2d"}
+    },
+    {
+      "id": "q5",
+      "stem": "在中序线索二叉树中，若结点 p 的 <code>rtag = 0</code>，则 p 的中序后继是：",
+      "options": [
+        "p->rchild 本身",
+        "p 的右子树中最左下的结点",
+        "p 的右子树中最右下的结点",
+        "p 的双亲结点"
+      ],
+      "answer": 1,
+      "explain": "<code>rtag = 0</code> 说明 rchild 指向的是<strong>真正的右孩子</strong>，不是线索，所以不能直接取。<br>中序是 LNR，p 访问完之后下一个该轮到<strong>右子树里最靠左</strong>的那个结点（沿 lchild 一路走到 NULL），也就是「右子树中最左下的结点」。<br>动画第 9 步：结点 A 的 rtag = 0，它的中序后继不是 rchild 里的 C，而是右子树最左下的 <strong>F</strong>。对称地，求前驱时 ltag = 0 要取<strong>左子树最右下</strong>的结点。",
+      "anim": {"name": "thread-tree", "kind": "2d"}
+    },
+    {
+      "id": "q6",
+      "stem": "对<strong>先序线索树</strong>、<strong>中序线索树</strong>、<strong>后序线索树</strong>三者比较，找「<strong>前驱</strong>」最困难的是：",
+      "options": [
+        "中序线索树",
+        "先序线索树",
+        "后序线索树",
+        "三者难度相同"
+      ],
+      "answer": 1,
+      "explain": "记忆口诀：<strong>中序两头通，先序缺前驱，后序缺后继</strong>。<br>① <strong>中序</strong>：前驱、后继都好求（tag = 1 直接取，tag = 0 走子树最边角）。<br>② <strong>先序</strong>：后继好求（有左孩子就是左孩子，否则看右孩子，都没有才看线索），但<strong>前驱难求</strong>——必须借助双亲（三叉链表）或头结点才能回头找到。<br>③ <strong>后序</strong>：前驱好求，<strong>后继难求</strong>（根结点的后继为空，其余也要靠双亲）。",
+      "anim": {"name": "thread-tree", "kind": "2d"}
+    },
+    {
+      "id": "q7",
+      "stem": "递归实现二叉树的先序遍历，递归工作栈的<strong>最大深度</strong>是（n 为结点数，h 为树高）：",
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(h)，最坏情况下退化为 O(n)",
+        "O(n²)"
+      ],
+      "answer": 2,
+      "explain": "递归的层数等于<strong>当前所在的深度</strong>，最大深度就是<strong>树高 h</strong>，所以额外空间是 O(h)。<br>当树是<strong>单支树</strong>（每个结点只有一个孩子）时，h = n，退化成 O(n)；当树尽量平衡时 h ≈ ⌊log₂n⌋ + 1，是 O(log n)。<br>对比：<strong>层序遍历</strong>用的是队列，空间取决于<strong>树的宽度 O(w)</strong>，满二叉树最宽一层约 n/2 个结点。",
+      "anim": {"name": "bt-traverse", "kind": "3d"}
+    },
+    {
+      "id": "q8",
+      "stem": "下列<strong>不能</strong>唯一确定一棵二叉树的序列组合是：",
+      "options": [
+        "先序序列 + 中序序列",
+        "后序序列 + 中序序列",
+        "层序序列 + 中序序列",
+        "先序序列 + 后序序列"
+      ],
+      "answer": 3,
+      "explain": "判断标准只有一条：<strong>有没有中序</strong>。中序的作用是「以根为界切开左右子树」，没有它就切不开。<br>① <strong>先序 + 中序</strong>：先序第 1 个是根 → 中序切开 → 递归。② <strong>后序 + 中序</strong>：后序最后 1 个是根，其余相同。③ <strong>层序 + 中序</strong>：层序第 1 个是根，切开后按层序顺序把结点分到两边。④ <strong>先序 + 后序</strong>：只能确定根，无法区分单分支结点的左右，<strong>不能唯一确定</strong>。",
+      "anim": {"name": "bt-traverse", "kind": "3d"}
+    }
+  ],
+  "code": []
+}

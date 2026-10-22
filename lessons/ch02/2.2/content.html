@@ -1,0 +1,156 @@
+<h2>2.2 顺序表的定义与实现</h2>
+
+<p>上一节明确了线性表「<strong>是什么</strong>」，这一节开始解决「<strong>怎么存</strong>」。最朴素也最快的想法是：把各元素<strong>挨着放</strong>——用一段地址连续的空间依次存放，这就是<strong>顺序表</strong>。</p>
+
+<h2>1. 顺序表的定义</h2>
+
+<div class="blk def">
+  <div class="blk__label">定义</div>
+  <p><strong>顺序表</strong>是用一组<strong>地址连续</strong>的存储单元依次存储线性表中各元素的<strong>顺序存储结构</strong>，使得逻辑上相邻的两个元素在物理位置上也相邻。</p>
+  <p>设第一个元素 <code>a<sub>1</sub></code> 的存储地址为 <code>LOC(a<sub>1</sub>)</code>（称为<strong>基地址</strong>），每个元素占 <code>sizeof(ElemType)</code> 个存储单元，则第 i 个元素的地址为：</p>
+</div>
+
+<pre class="formula">LOC(a_i) = LOC(a_1) + (i - 1) * sizeof(ElemType)        // 位序从 1 开始
+
+// 若用下标表示（下标从 0 开始）：
+LOC(a[i]) = LOC(a[0]) + i * sizeof(ElemType)</pre>
+
+<div class="blk key">
+  <div class="blk__label">关键结论：随机访问的来源</div>
+  <p>上面的公式表明：<strong>只要知道基地址和位序 i，就能在常数时间内算出该元素的地址</strong>，无需从头逐个查找。这种特性称为<strong>随机访问</strong>（随机存取），是顺序表最重要的优点。这也是「相同数据类型」这一限定的价值所在——<strong>只有每个元素等长</strong>，才能用乘法一步算出偏移量。</p>
+</div>
+
+<div class="blk memo">
+  <div class="blk__label">概念辨析：随机存取 ≠ 顺序存取</div>
+  <p><strong>随机存取</strong>：可直接算出第 i 个元素的地址，访问任意元素耗时相同（顺序表）。<br>
+  <strong>顺序存取</strong>：只能从第一个元素开始，顺着指针（链接）依次往后找第 i 个（链表）。<br>
+  408 常把「随机存取」偷换成「随机存储」，或问「链表能否随机存取」——答案是<strong>不能</strong>。</p>
+</div>
+
+<h2>2. 静态分配</h2>
+
+<p>静态分配用<strong>定长数组</strong>存放元素，另用一个变量记录当前表长：</p>
+
+<pre class="formula">#define MaxSize 50                            // 表的最大长度
+typedef struct {
+    ElemType data[MaxSize];                   // 静态的「数组」，容量固定
+    int      length;                          // 当前表长
+} SqList;                                     // 顺序表类型
+
+// 初始化：把 length 置 0 即可（数组已由编译器分配好）
+void InitList(SqList &amp;L) {
+    L.length = 0;
+}</pre>
+
+<div class="blk warn">
+  <div class="blk__label">易错点：静态分配的致命缺陷——不可扩容</div>
+  <p>静态分配的数组空间在编译时就已确定，<strong>长度与容量都无法改变</strong>：<br>
+  ① 空间开小了，元素一多就<strong>上溢</strong>（数组越界），程序崩溃；<br>
+  ② 空间开大了，用不完会造成<strong>内存浪费</strong>；<br>
+  ③ 一旦装不下，<strong>无法在原数组上就地扩容</strong>（相邻空间未必空闲），只能整体搬迁到别处，而这与「数组地址不可变」相矛盾。<br>
+  因此实际中更常用<strong>动态分配</strong>。</p>
+</div>
+
+<h2>3. 动态分配</h2>
+
+<p>动态分配不预设数组长度，而是在<strong>运行时</strong>申请一块连续空间，并用一个指针指向它：</p>
+
+<pre class="formula">#define InitSize 10                           // 初始容量
+typedef struct {
+    ElemType *data;                           // 指向动态分配数组的指针
+    int       MaxSize;                        // 当前容量
+    int       length;                         // 当前表长
+} SeqList;
+
+// 初始化：用 malloc / new 申请空间
+void InitList(SeqList &amp;L) {
+    L.data = (ElemType *)malloc(InitSize * sizeof(ElemType));
+    // 或：L.data = new ElemType[InitSize];
+    L.length  = 0;
+    L.MaxSize = InitSize;
+}
+
+// 扩容：申请更大的新空间，把旧数据搬过去，再释放旧空间
+void IncreaseSize(SeqList &amp;L, int len) {
+    ElemType *p = L.data;
+    L.data = (ElemType *)malloc((L.MaxSize + len) * sizeof(ElemType));
+    for (int i = 0; i &lt; L.length; i++)        // 搬迁已有元素
+        L.data[i] = p[i];
+    L.MaxSize = L.MaxSize + len;              // 容量增大
+    free(p);                                  // 释放旧空间（或 delete[] p）
+}</pre>
+
+<div class="blk key">
+  <div class="blk__label">关键结论：扩容的代价</div>
+  <p>动态分配可以「按需增长」，但<strong>扩容不是原地扩大</strong>，而是「<strong>申请新空间 + 搬迁全部数据 + 释放旧空间</strong>」三步。搬迁需要 <code>O(n)</code> 时间，且扩容后<strong>数据块的地址变了</strong>（这正是需要 <code>&amp;L</code> 引用参数的原因）。它仍然<strong>属于顺序存储</strong>，随机访问特性不变。</p>
+</div>
+
+<h3>三维演示：静态定长 → 上溢 → 动态扩容三步</h3>
+
+<p>拖动播放可以看到：静态数组填满后再插入会直接<strong>上溢</strong>；而 <code>IncreaseSize</code> 的真实过程是「申请更大的新空间 → 把旧数据逐个搬过去 → 释放旧空间」，搬迁前后<strong>数据块的地址变了</strong>。</p>
+
+<div class="scene" data-scene="seq-storage"></div>
+
+<h2>4. 顺序表的特点与基本操作</h2>
+
+<table class="tbl">
+  <thead>
+    <tr><th>特点</th><th>说明</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>逻辑相邻＝物理相邻</td><td>逻辑上相邻的元素，其物理存储位置也相邻</td></tr>
+    <tr><td>随机访问</td><td>按位查找 <code>GetElem</code> 为 <strong>O(1)</strong>，由地址公式直接算出</td></tr>
+    <tr><td>存储密度高</td><td>只存数据本身，不存额外的链接指针，存储密度＝1</td></tr>
+    <tr><td>插入删除代价大</td><td>平均要移动约一半元素，均为 <strong>O(n)</strong></td></tr>
+    <tr><td>需预留空间</td><td>静态分配易溢出或浪费；动态分配扩容需搬迁</td></tr>
+  </tbody>
+</table>
+
+<h2>5. 经典算法实战：删除最小值元素</h2>
+
+<p>下面是王道教材中的经典算法：从顺序表中<strong>删除最小值元素</strong>并返回其值，要求时间复杂度 <strong>O(n)</strong>。</p>
+
+<div class="blk exam">
+  <div class="blk__label">解法思路</div>
+  <p>① 用变量 <code>value</code> 记下当前最小值、<code>pos</code> 记下它的<strong>下标</strong>，从首元素开始扫描一遍，比较出最小值所在位置；<br>
+  ② 空出来的位置<strong>由最后一个元素填补</strong>（<code>L.data[pos] = L.data[L.length - 1]</code>），再把表长减 1。</p>
+  <p>因为只扫描一遍、只做一次「填补」，总时间是 <strong>O(n)</strong>；注意「搬末位元素填补」会<strong>打乱原有相对次序</strong>，这与「删除后保持原序」的做法（需移位，仍为 O(n)）不同，题目未要求保持顺序时用前者更省事。</p>
+</div>
+
+<pre class="formula">bool Del_Min(SqList &amp;L, ElemType &amp;value) {
+    if (L.length == 0) return false;              // 空表，删除失败
+    value = L.data[0];
+    int pos = 0;
+    for (int i = 1; i &lt; L.length; i++) {
+        if (L.data[i] &lt; value) {                  // 严格小于：保留首个最小值
+            value = L.data[i];
+            pos   = i;
+        }
+    }
+    L.data[pos] = L.data[L.length - 1];           // 末位元素填补空位
+    L.length--;                                   // 表长减 1
+    return true;
+}</pre>
+
+<div class="blk memo">
+  <div class="blk__label">细节提醒：为什么要「严格小于」</div>
+  <p>比较写成 <code>L.data[i] &lt; value</code>（严格小于）而不是 <code>&lt;=</code>，是为了在出现<strong>多个相同最小值</strong>时<strong>保留第一个</strong>的位置。若写成 <code>&lt;=</code>，则会记录最后一个最小值的位置——结果值相同，但被删除的<strong>位置不同</strong>，判题时输出的剩余序列也会不同。</p>
+</div>
+
+<h2>6. 本节小结与真题问法</h2>
+
+<div class="blk exam">
+  <div class="blk__label">真题典型问法</div>
+  <p>① 问「顺序表的地址计算公式」→ <code>LOC(a_i) = LOC(a_1) + (i-1)*sizeof(ElemType)</code>。<br>
+  ② 问「顺序表能否随机存取、时间复杂度」→ <strong>可以</strong>，<code>GetElem</code> 为 <strong>O(1)</strong>。<br>
+  ③ 问「静态分配与动态分配的区别」→ 静态容量编译期确定、<strong>不可扩容</strong>；动态运行期申请、<strong>可扩容但需搬迁</strong>；二者都是顺序存储。<br>
+  ④ 问「顺序表的存储密度」→ <strong>等于 1</strong>（不存额外指针）。<br>
+  ⑤ 问「动态扩容的时间复杂度」→ 需搬迁全部元素，<strong>O(n)</strong>。</p>
+</div>
+
+<div class="blk quote">
+  <div class="blk__label">教材原文（王道）</div>
+  <p>线性表的顺序存储又称顺序表。它是用一组地址连续的存储单元依次存储线性表中的数据元素，从而使得逻辑上相邻的两个元素在物理位置上也相邻。顺序表的特点是表中元素的逻辑顺序与其物理顺序相同。由于每个元素所占空间相同，故可随机存取，即通过首地址和元素序号可在时间 O(1) 内找到第 i 个元素。</p>
+</div>
+
+<p>知道了顺序表「怎么存」，接下来就要研究对它做<strong>插入与删除</strong>时到底要<strong>搬动多少元素</strong>——这正是下一节 <strong>2.3 顺序表的插入与删除</strong>（本章计算题的核心）要讨论的内容。</p>

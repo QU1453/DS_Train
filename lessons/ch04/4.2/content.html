@@ -1,0 +1,146 @@
+<h2>4.2 朴素模式匹配算法</h2>
+
+<p>上一节把 <code>Index(S, T, pos)</code> 列进了串的基本操作，但没讲它怎么实现。这一节就来补上：<strong>在主串 S 里找模式串 T 第一次出现的位置</strong>。最直接的做法叫 <strong>BF（Brute-Force，暴力 / 朴素）算法</strong>——它不需要任何技巧，把模式串当成一把"尺子"，从左到右一格一格地压在母串上比。学会它不是目的，<strong>看清它浪费了什么</strong>才是，因为 4.3 的 KMP 就是针对这个浪费点做的改造。</p>
+
+<div class="blk memo"><div class="blk__label">本文约定</div>
+<ul>
+<li>下标一律从 <strong>0</strong> 开始；<code>n = |S|</code> 主串长度，<code>m = |T|</code> 模式串长度。</li>
+<li><code>i</code> 是主串 S 上的工作指针，<code>j</code> 是模式串 T 上的工作指针，比较的是 <code>S[i]</code> 与 <code>T[j]</code>。</li>
+<li>匹配成功返回<strong>起始下标</strong>（0 起），失败返回 <strong>−1</strong>。课件若用 1 起编号，答案要整体加 1。</li>
+</ul>
+</div>
+
+<h2>1. BF 的基本思想</h2>
+
+<div class="blk def"><div class="blk__label">定义</div>
+<p>从主串 S 的下标 0、模式串 T 的下标 0 开始逐对比较：<strong>字符相等</strong>则 <code>i++</code>、<code>j++</code>，继续比下一对；<strong>字符不等</strong>则本趟作废，主串的起点<em>右移一位</em>，<code>j</code> 退回 0，重新开始一趟。直到 T 的全部字符都比完（成功），或 S 剩下的长度已经不够再放下一个 T（失败）。</p></div>
+
+<p>用一个更形象的说法：把 T 当作一把长度为 <code>m</code> 的尺子，在 S 上从左往右滑动。每滑到一个位置，就把重合的 <code>m</code> 个字符逐位比一遍；只要有一位对不上，整趟作废，尺子往右挪<strong>一格</strong>再来。</p>
+
+<h2>2. 六趟手算：S = "ababcabcacbab"，T = "abcac"</h2>
+
+<p>这是课件上的经典例子。<code>n = 13</code>、<code>m = 5</code>，答案应该是起始下标 <strong>5</strong>（即 S[5..9] = "abcac"）。下面把六趟完整走一遍：</p>
+
+<table class="tbl">
+<thead><tr><th>趟次</th><th>起点 shift</th><th>比对到哪一对</th><th>发生了什么</th><th>回溯后新 i</th></tr></thead>
+<tbody>
+<tr><td>第 1 趟</td><td>0</td><td><code>i = 2, j = 2</code></td><td>S[2]='a' 与 T[2]='c' 失配（前两位 'a','b' 已对上）</td><td>i = 2 − 2 + 1 = <strong>1</strong></td></tr>
+<tr><td>第 2 趟</td><td>1</td><td><code>i = 1, j = 0</code></td><td>S[1]='b' 与 T[0]='a' 第一位就失配</td><td>i = 1 − 0 + 1 = <strong>2</strong></td></tr>
+<tr><td>第 3 趟</td><td>2</td><td><code>i = 6, j = 4</code></td><td>S[2..5]="abca" 全对，S[6]='b' 与 T[4]='c' 失配（差最后一位）</td><td>i = 6 − 4 + 1 = <strong>3</strong></td></tr>
+<tr><td>第 4 趟</td><td>3</td><td><code>i = 3, j = 0</code></td><td>S[3]='b' 与 T[0]='a' 失配</td><td>i = 3 − 0 + 1 = <strong>4</strong></td></tr>
+<tr><td>第 5 趟</td><td>4</td><td><code>i = 4, j = 0</code></td><td>S[4]='c' 与 T[0]='a' 失配</td><td>i = 4 − 0 + 1 = <strong>5</strong></td></tr>
+<tr><td>第 6 趟</td><td>5</td><td><code>i = 10, j = 5</code></td><td>S[5..9]="abcac" 与 T 完全一致，j 走到 m = 5，<strong>匹配成功</strong></td><td>返回 i − j = 10 − 5 = <strong>5</strong></td></tr>
+</tbody>
+</table>
+
+<div class="blk key"><div class="blk__label">观察三点</div>
+<ul>
+<li>第 3 趟其实已经比对了 4 个字符，只在最后一位翻车，<strong>这 4 个成功的信息被白白扔掉了</strong>——第 4、5 趟从头再比，注定又失败。这就是 BF 的浪费。</li>
+<li>终止条件是 <code>j &gt;= m</code>（T 全部比完），此时 <code>i</code> 已经跑到 <code>起点 + m</code>，所以<strong>起点 = <code>i − j</code></strong>。</li>
+<li>失败条件是 <code>i &gt;= n</code>（S 比完了）。这时 S 里剩下的长度已不足 m，不可能再匹配。</li>
+</ul>
+</div>
+
+<h2>3. 回溯公式：i = i − j + 1，j = 0</h2>
+
+<p>失配时为什么要这样算？设本趟的起点是 <code>start</code>。因为已经成功比过 <code>j</code> 个字符，此刻 <code>i = start + j</code>，反解出 <code>start = i − j</code>。下一趟的起点要往右挪一格，即 <code>start + 1</code>，代入就得到：<strong><code>i = (i − j) + 1</code></strong>，同时 <code>j</code> 归零。</p>
+
+<p>课件给出的 5 行对照表，正是把这五次回溯列在一起（只列失配的五趟）：</p>
+
+<table class="tbl">
+<thead><tr><th>回溯后的新 i</th><th>回溯前的 i</th><th>回溯前的 j</th><th>验算 i − j + 1</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>2</td><td>2</td><td>2 − 2 + 1 = 1 ✓</td></tr>
+<tr><td>2</td><td>1</td><td>0</td><td>1 − 0 + 1 = 2 ✓</td></tr>
+<tr><td>3</td><td>6</td><td>4</td><td>6 − 4 + 1 = 3 ✓</td></tr>
+<tr><td>4</td><td>3</td><td>0</td><td>3 − 0 + 1 = 4 ✓</td></tr>
+<tr><td>5</td><td>4</td><td>0</td><td>4 − 0 + 1 = 5 ✓</td></tr>
+</tbody>
+</table>
+
+<div class="blk warn"><div class="blk__label">易错</div>
+<p>公式 <code>i = i − j + 1</code> 只能<strong>在失配的那一刻</strong>用，因为 <code>j</code> 记录的正是"这一趟已经比对了几个字符"。如果先把 <code>j</code> 清零再算，<code>i − 0 + 1</code> 就彻底错了。所以代码里顺序必须是先算 <code>i</code>、后清 <code>j</code>（或者写成一条 <code>{ i = i - j + 1; j = 0; }</code> 的复合语句）。</p>
+</div>
+
+<h2>4. BFmatching 代码</h2>
+
+<pre class="formula">int BFmatching(char s[], char t[])
+{
+    int i = 0, j = 0;
+    int n = strlen(s), m = strlen(t);
+
+    while (i &lt; n &amp;&amp; j &lt; m)                 /* 两边都没走完就继续比 */
+    {
+        if (s[i] == t[j]) { i++; j++; }    /* 匹配正确：i、j 各往前一步 */
+        else            { i = i - j + 1;   /* 匹配错误：i 回溯到本趟起点 + 1 */
+                           j = 0; }        /*           j 归零，重新比 */
+    }
+
+    if (j &gt;= m) return (i - j);            /* T 全部比完 → 返回起始下标 */
+    else        return -1;                 /* S 走完仍未成功 → 失败 */
+}</pre>
+
+<div class="blk key"><div class="blk__label">三处细节</div>
+<ul>
+<li>循环条件写成 <code>i &lt; n &amp;&amp; j &lt; m</code>，两个终止条件共用一个循环，靠事后判 <code>j &gt;= m</code> 区分成功与失败——这是这类"双指针同步推进"代码的标准写法。</li>
+<li>返回 <code>i − j</code> 而不是 <code>i − m</code>：两者在成功时相等（<code>j == m</code>），但写 <code>i − j</code> 更准确地表达了"回退 j 步就是起点"。</li>
+<li>边界：<code>m == 0</code>（空模式串）时循环一次也不进，<code>j >= m</code> 成立，返回 <code>0 − 0 = 0</code>——空串在任何串的 0 号位置都算匹配，符合数学惯例。</li>
+</ul>
+</div>
+
+<h2>5. 三维演示</h2>
+
+<p>下面的场景把主串 S 和模式串 T 摆成上下两排立方体，中间那道光柱标出<strong>当前正在比较的一对字符</strong>：绿色 = 相等，红色 = 失配，橙色 = 正在比。注意看失配瞬间上方那一排是怎么"整体后撤"的。</p>
+
+<div class="scene" data-scene="kmp" data-mode="bf"></div>
+
+<div class="blk memo"><div class="blk__label">怎么看这个动画</div>
+<ul>
+<li>左下角可以在 <strong>BF 朴素</strong> 和 <strong>KMP</strong> 之间切换。同一组 S = "ababcabcacbab"、T = "abcac"，BF 要走 <strong>6 趟</strong>，KMP 只要 <strong>3 趟</strong>——先看完 BF，再切过去对比，差异会非常直观。</li>
+<li>BF 模式下每次失配，T 只往右滑<strong>一格</strong>，而且 T 的指针回到最左端，所以你会看到大量"刚对上几个就退回去"的重复动作。</li>
+<li>切到 KMP 后，右上角会出现 <code>next</code> 数组的显示：失配时 T 会<strong>一次右移好几格</strong>，主串上的扫描指针<strong>从不后退</strong>。这就是 4.3 要讲的全部内容。</li>
+</ul>
+</div>
+
+<h2>6. 复杂度</h2>
+
+<div class="blk exam"><div class="blk__label">考点：复杂度填空</div>
+<p>BF 的<strong>最好情况</strong>是 <code>O(n)</code>——第一趟的第一位就失配、或者第一趟就整串命中，总共只比了 <code>O(n)</code> 次（严格说是 <code>m</code> 次即命中）。<strong>最坏情况</strong>是 <code>O(n × m)</code>，因为 S 上最多有 <code>n − m + 1</code> 个起点，每个起点最坏要比 <code>m</code> 次。</p></div>
+
+<p>最坏情况不是纸上谈兵，构造起来非常简单：让主串和模式串都长成高度重复的样子。</p>
+
+<pre class="formula">S = "aaaaaaaaab"      n = 10
+T = "aaab"            m = 4
+
+第 1 趟：S[0..2] = "aaa" 全对，S[3]='a' 与 T[3]='b' 失配 → 白比 4 次
+第 2 趟：S[1..3] = "aaa" 全对，S[4]='a' 与 T[3]='b' 失配 → 白比 4 次
+...
+每一趟都只差最后一位，每趟都要重比 m 次，总共约 (n-m+1)×m 次 → O(n × m)</pre>
+
+<div class="blk warn"><div class="blk__label">注意</div>
+<p>课件在这里写的是"最好情况 <strong>n</strong>、最坏情况 <strong>n×m</strong>"，指的是<strong>比较次数</strong>（不带 O 记号）。答题时看清题目问的是"次数"还是"时间复杂度"，前者填 <code>n</code> / <code>n×m</code>，后者填 <code>O(n)</code> / <code>O(n×m)</code>。</p>
+</div>
+
+<h2>7. BF 为什么慢</h2>
+
+<div class="blk key"><div class="blk__label">根本原因</div>
+<p>课件原话：<strong>在每趟匹配不成功时存在大量回溯，没有利用已经部分匹配的结果。</strong> 拆开看是两个浪费：</p>
+<ul>
+<li><strong>主串指针 i 大幅回退。</strong> 第 3 趟已经扫到 <code>i = 6</code>，失配后硬生生退回 <code>i = 3</code>，之前走过的路要重走。</li>
+<li><strong>已匹配的前缀被丢弃。</strong> 第 3 趟明明确认了 S[2..5] = "abca"，这个事实说明"T 的前 4 个字符在这里出现过"，但 BF 完全不记得，第 4、5 趟还在拿 'b'、'c' 去和 'a' 比，必然失败。</li>
+</ul>
+</div>
+
+<h2>8. 小结</h2>
+
+<div class="blk exam"><div class="blk__label">典型问法</div>
+<ul>
+<li>给定 S、T，问"共需要几趟""第几趟失配在哪个位置""最终起始下标是多少"——照着第 2 节的表格逐趟推，不要跳步。</li>
+<li>填空：失配时 <code>i</code> 回溯到 ______（<code>i − j + 1</code>），<code>j</code> 置为 ______（0）。</li>
+<li>填空：BF 最好 ______ 次比较，最坏 ______ 次比较。</li>
+<li>简答：BF 效率低的原因是什么？（大量回溯 + 没利用部分匹配结果）</li>
+<li>写代码：补全 <code>BFmatching</code>，注意返回值是 <code>i − j</code>。</li>
+</ul>
+</div>
+
+<p>BF 的两处浪费，正好对应 4.3 要回答的三个问题：<strong>主串指针 <code>i</code> 能不能干脆不后退？</strong> 如果不能退，那<strong>模式串该往右滑多远</strong>才不错过答案？这个"滑多远"<strong>只由模式串自己决定</strong>吗？如果只由 T 决定，那就可以提前算好一张表，匹配时直接查——这张表就是 <code>next</code> 数组，这套算法就是 KMP。</p>

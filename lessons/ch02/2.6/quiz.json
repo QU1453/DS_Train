@@ -1,0 +1,79 @@
+{
+  "choice": [
+    {
+      "id": "q1",
+      "stem": "顺序表按位查找第 i 个元素的时间复杂度为 O(1)，其根本原因是（　　）。",
+      "options": ["元素个数很少", "元素在内存中连续存放，可由公式直接算出地址", "已经事先排好序", "用到了指针"],
+      "answer": 1,
+      "explain": "顺序表元素连续存放，LOC(a_i) = LOC(a_1) + (i−1) × sizeof(ElemType)，可直接计算出任意元素的地址，属于随机存取，因此按位查找为 O(1)。"
+    },
+    {
+      "id": "q2",
+      "stem": "按存取方式划分，单链表属于（　　）。",
+      "options": ["随机存取结构", "顺序存取结构", "散列存取结构", "索引存取结构"],
+      "answer": 1,
+      "explain": "链表结点分散存放，只能从头指针出发沿指针逐个访问，属于顺序存取结构；顺序表才是随机存取结构。"
+    },
+    {
+      "id": "q3",
+      "stem": "关于存储密度，下列说法正确的是（　　）。",
+      "options": ["顺序表 = 1，链表 < 1", "顺序表 < 1，链表 = 1", "两者都 = 1", "两者都 < 1"],
+      "answer": 0,
+      "explain": "存储密度 = 数据本身占用空间 ÷ 结点总空间。顺序表每个位置只存数据，密度为 1；链表每个结点还要额外的指针空间，密度小于 1。"
+    },
+    {
+      "id": "q4",
+      "stem": "某应用的表长变化很大，且经常需要在表的中间位置进行插入和删除，此时宜采用（　　）。",
+      "options": ["顺序表", "链表", "静态数组", "有序顺序表"],
+      "answer": 1,
+      "explain": "频繁在中间插入删除时，顺序表平均要搬移一半元素，代价 O(n)；链表只需修改指针。表长变化大也说明链表动态申请空间更合适。",
+      "anim": {"name": "list-compare", "kind": "2d"}
+    },
+    {
+      "id": "q5",
+      "stem": "设顺序表长为 n，在表中间插入一个元素的平均时间复杂度是（　　）；若链表已定位到插入位置的前驱，则该插入操作的时间复杂度是（　　）。",
+      "options": ["O(1)，O(1)", "O(n)，O(1)", "O(n)，O(n)", "O(1)，O(n)"],
+      "answer": 1,
+      "explain": "顺序表插入平均要移动约 n/2 个元素，为 O(n)；链表在已定位前驱之后只需修改常数条指针语句，为 O(1)。注意后者的前提是「已定位前驱」。"
+    },
+    {
+      "id": "q6",
+      "stem": "将两个长度分别为 n1、n2 的有序顺序表归并为一个有序顺序表，时间复杂度为（　　）。",
+      "options": ["O(n1 × n2)", "O(n1 + n2)", "O(max(n1, n2)²)", "O(log(n1 + n2))"],
+      "answer": 1,
+      "explain": "双指针归并每个元素只被访问和放入一次，共处理 n1 + n2 个元素，故时间复杂度为 O(n1 + n2)。"
+    },
+    {
+      "id": "q7",
+      "stem": "在两个非递减有序表归并时，若希望相等元素先取第一个表的元素（结果稳定），判断条件应写作（　　）。",
+      "options": ["if (a[i] < b[j])", "if (a[i] <= b[j])", "if (a[i] > b[j])", "if (a[i] >= b[j])"],
+      "answer": 1,
+      "explain": "用 <= 时相等元素优先取表 1 的元素，归并结果对相等元素保持原有相对次序，即稳定；用 < 则相反。"
+    },
+    {
+      "id": "q8",
+      "stem": "下列关于顺序表的叙述中，<strong>错误</strong>的是（　　）。",
+      "options": ["支持随机存取", "存储密度为 1", "插入删除时需要移动元素", "插入删除只需修改指针，不需移动元素"],
+      "answer": 3,
+      "explain": "「插入删除只需修改指针、不需移动元素」是链表的特征。顺序表插入删除必须搬移元素，代价为 O(n)，所以该项错误。"
+    }
+  ],
+  "code": [
+    {
+      "id": "c1",
+      "title": "两个有序顺序表的归并",
+      "prompt": "给定两个【非递减有序】的整数序列（可视为顺序表），请用双指针算法把它们归并为一个仍【非递减有序】的序列并输出。\n\n输入格式：\n第 1 行一个整数 n1，表示第一个序列的长度；\n第 2 行 n1 个整数（非递减有序），n1 为 0 时该行可能为空；\n第 3 行一个整数 n2，表示第二个序列的长度；\n第 4 行 n2 个整数（非递减有序），n2 为 0 时该行可能为空。\n\n输出格式：\n一行，输出归并后的非递减序列，相邻整数以一个空格分隔；若两表都为空则输出一个空行。\n\n说明：要求时间复杂度 O(n1 + n2)；相等元素应保持稳定（先取第一个表的元素）。",
+      "pseudo_reference": "// 思路（伪代码）\n// 1. 读入 a[0..n1-1]、b[0..n2-1]\n// 2. 双指针 i = j = 0，结果表 c 初始为空\n// 3. while (i < n1 && j < n2):\n//      if (a[i] <= b[j]) c.push(a[i++])   // 相等先取 a，稳定\n//      else              c.push(b[j++])\n// 4. while (i < n1) c.push(a[i++])        // 收尾 a 的剩余\n//    while (j < n2) c.push(b[j++])        // 收尾 b 的剩余\n// 5. 输出 c（空格分隔，空则输出空行）",
+      "cpp_reference": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n1;\n    if (!(cin >> n1)) return 0;\n    vector<long long> a(n1);\n    for (int i = 0; i < n1; ++i) cin >> a[i];\n\n    int n2;\n    cin >> n2;\n    vector<long long> b(n2);\n    for (int i = 0; i < n2; ++i) cin >> b[i];\n\n    vector<long long> c;\n    c.reserve(n1 + n2);\n\n    int i = 0, j = 0;\n    while (i < n1 && j < n2) {\n        if (a[i] <= b[j]) c.push_back(a[i++]);   // <= 保证相等时先取表 1，结果稳定\n        else c.push_back(b[j++]);\n    }\n    while (i < n1) c.push_back(a[i++]);\n    while (j < n2) c.push_back(b[j++]);\n\n    for (size_t k = 0; k < c.size(); ++k) {\n        if (k) cout << ' ';\n        cout << c[k];\n    }\n    cout << \"\\n\";\n    return 0;\n}",
+      "starter_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n1;\n    cin >> n1;\n    vector<long long> a(n1);\n    for (int i = 0; i < n1; ++i) cin >> a[i];\n\n    int n2;\n    cin >> n2;\n    vector<long long> b(n2);\n    for (int i = 0; i < n2; ++i) cin >> b[i];\n\n    vector<long long> c;\n    int i = 0, j = 0;\n    // TODO: 双指针归并，a[i] <= b[j] 时先取 a 的元素（保证稳定）\n\n    // TODO: 收尾——把 a 与 b 的剩余元素依次放入 c（两个 while 都不能漏）\n\n    // TODO: 输出 c，元素间以空格分隔，空表输出一个空行\n\n    return 0;\n}",
+      "judge_problem_id": "sorted-list-merge",
+      "anim": {"name": "list-compare", "kind": "2d"},
+      "hints": [
+        "双指针：i 指向表 a 当前元素、j 指向表 b 当前元素，两者都未越界时循环比较。",
+        "比较时用 if (a[i] <= b[j]) 先取 a[i] 并 ++i，否则取 b[j] 并 ++j；用 <= 而不是 < 才能在相等时保持稳定。",
+        "循环结束后必须补两个收尾 while：while (i < n1) c.push_back(a[i++]); 与 while (j < n2) c.push_back(b[j++]);，否则会漏掉某表的剩余元素。",
+        "输出时注意空格分隔不要多出尾随空格，可先输出第一个元素或用一个标记变量控制；两表都为空时输出一个空行即可。"
+      ]
+    }
+  ]
+}

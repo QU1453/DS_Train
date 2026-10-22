@@ -1,0 +1,38 @@
+{
+  "id": "seq-list-insert-delete",
+  "title": "顺序表按位插入与删除",
+  "kind": "deterministic",
+  "compare": "tokens",
+  "cases": [
+    {
+      "name": "中间插入后中间删除",
+      "input": "5\n1 2 3 4 5\n3 99\n5\n",
+      "expected": "1 2 99 3 4 5\n1 2 99 3 5\n"
+    },
+    {
+      "name": "插入到表尾后删除表头",
+      "input": "3\n7 8 9\n4 10\n1\n",
+      "expected": "7 8 9 10\n8 9 10\n"
+    },
+    {
+      "name": "插入到表头后删除表尾",
+      "input": "3\n7 8 9\n1 6\n4\n",
+      "expected": "6 7 8 9\n6 7 8\n"
+    },
+    {
+      "name": "插入位置非法（i>n+1）",
+      "input": "3\n1 2 3\n5 9\n2\n",
+      "expected": "ERROR\n1 3\n"
+    },
+    {
+      "name": "删除位置非法（j>n）",
+      "input": "2\n4 5\n2 6\n9\n",
+      "expected": "4 6 5\nERROR\n"
+    },
+    {
+      "name": "空表插入（合法）再删除",
+      "input": "0\n\n1 42\n1\n",
+      "expected": "42\n"
+    }
+  ]
+}

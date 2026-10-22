@@ -1,0 +1,218 @@
+<h2>3.2 队列的定义与实现</h2>
+
+<p>栈解决了「后进先出」，但计算机里大量场景要求<strong>先来先服务</strong>：主机往打印机送数据、作业排队、缓冲区暂存……课件用打印机引入这个需求：主机输出数据的速度远快于打印速度，直接送就打不出来，于是设置一个<strong>打印数据缓冲区</strong>——主机依次写入，打印机按<strong>先进先出</strong>原则依次取出。</p>
+
+<div class="blk memo">
+  <div class="blk__label">本文约定</div>
+  <p>队列中<strong>允许插入</strong>（入队）的一端称<strong>队尾（rear）</strong>，<strong>允许删除</strong>（出队）的一端称<strong>队头（front）</strong>。<br>
+  本节顺序队列统一采用「<strong>front 指向队头元素、rear 指向队尾元素的下一格</strong>」的约定（即 rear 是「下一个可写入位置」），这与循环队列牺牲一个单元判满的写法配套；链队列则<strong>带有头结点</strong>。</p>
+</div>
+
+<h2>1. 逻辑结构：先进先出的受限线性表</h2>
+
+<p>队列的定义：<strong>只允许在一端进行插入操作、而在另一端进行删除操作的线性表</strong>。若队列为 <code>(a<sub>1</sub>, a<sub>2</sub>, …, a<sub>n</sub>)</code>，则 <code>a<sub>1</sub></code> 是队头元素、<code>a<sub>n</sub></code> 是队尾元素，出队顺序必然是 <code>a<sub>1</sub>, a<sub>2</sub>, …, a<sub>n</sub></code>。</p>
+
+<ul>
+  <li>操作特性：<strong>先进先出（First In First Out，FIFO）</strong>。</li>
+  <li>入队只在队尾，出队只在队头——<strong>中间元素不能进出</strong>。</li>
+  <li>与栈一样，队列也只是「操作受限」，逻辑结构仍是线性表。</li>
+</ul>
+
+<div class="blk exam">
+  <div class="blk__label">2009 年考研 单选第 1 题（答案 B）</div>
+  <p>为解决计算机与打印机之间速度不匹配的问题，通常设置一个打印数据缓冲区，主机将要输出的数据<strong>依次写入</strong>该缓冲区，而打印机则<strong>依次从该缓冲区中取出</strong>数据。该缓冲区的逻辑结构应该是（　）。　A. 栈　B. 队列　C. 树　D. 图<br>
+  解析：「先写入的先被取出」，正是<strong>先进先出</strong>，故选 <strong>B 队列</strong>。这类题的判据只有一个：<strong>看取用顺序与写入顺序是否一致</strong>——一致就是队列，相反就是栈。</p>
+</div>
+
+<h2>2. 顺序队列：从 O(n) 出队到 O(1)</h2>
+
+<p>最初的顺序队列要求「队列元素必须存储在数组的前 n 个单元」，于是：</p>
+
+<ul>
+  <li><strong>入队</strong>：直接写 <code>data[n]</code>，时间性能 <strong>O(1)</strong>。</li>
+  <li><strong>出队</strong>：删掉 <code>data[0]</code> 后，必须把后面所有元素<strong>整体前移一位</strong>，时间性能 <strong>O(n)</strong>。</li>
+</ul>
+
+<p>改进思路（课件原话）：<strong>放宽「队列的所有元素必须存储在数组的前 n 个单元」这一条件，只要求队列的元素存储在数组中连续的位置</strong>，并<strong>设置队头、队尾两个指示</strong>。这样出队只需让 front 后移一格，不必搬移任何元素，<strong>出队也变成 O(1)</strong>。</p>
+
+<div class="blk key">
+  <div class="blk__label">关键结论：front / rear 的含义与代价</div>
+  <p>入队：<code>data[rear] = x; rear = rear + 1;</code>　出队：<code>x = data[front]; front = front + 1;</code><br>
+  两个操作都是<strong>常数时间 O(1)</strong>，代价是<strong>两个指针只会单调后移、永不回退</strong>——这直接引出了下面的「假溢出」。</p>
+</div>
+
+<h2>3. 假溢出：顺序队列的死结</h2>
+
+<p>继续入队会出现什么情况？当 rear 顶到数组末端时，即使数组<strong>低端还空着一大片</strong>，也无法再入队了。课件的定义（原文）：</p>
+
+<div class="blk def">
+  <div class="blk__label">定义：假溢出</div>
+  <p><strong>当元素被插入到数组中下标最大的位置上之后，队列的空间就用尽了，尽管此时数组的低端还有空闲空间，这种现象叫做假溢出。</strong></p>
+</div>
+
+<div class="blk warn">
+  <div class="blk__label">易错点：假溢出不是「真满」</div>
+  <p>假溢出的本质是<strong>指针单向移动</strong>造成的空间无法复用，而不是数组真的存满了元素。判断依据：<code>rear == MaxSize</code> 但 <code>front &gt; 0</code>，即<strong>数组前端有洞</strong>。解决办法不是扩容，而是<strong>让下标能绕回去</strong>——循环队列。</p>
+</div>
+
+<h2>4. 循环队列：用取模让数组「转圈」</h2>
+
+<p>解决假溢出的办法：<strong>将存储队列的数组头尾相接</strong>。数组本身当然没有物理的环，但可以<strong>用软件方法（求模运算）实现</strong>：<code>rear = (rear + 1) % MaxSize</code>，例如下标 4 再进一步就回到 0：<code>(4 + 1) mod 5 = 0</code>。</p>
+
+<h2>5. 队空与队满的二义性</h2>
+
+<p>引入取模后立刻出问题：队空时 <code>front == rear</code>；而队满时，队尾指针再加 1 就会从后面<strong>追上</strong>队头，同样得到 <code>front == rear</code>。<strong>空与满的判定条件出现二义性</strong>。课件给了三种区分方法：</p>
+
+<table class="tbl">
+  <thead>
+    <tr><th>方法</th><th>做法</th><th>代价</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>方法一（最常用）</strong></td><td>修改队满条件，<strong>浪费一个元素空间</strong>：队满条件为 <code>(rear + 1) % MaxSize == front</code></td><td>容量降为 <code>MaxSize − 1</code></td></tr>
+    <tr><td>方法二</td><td>设置一个布尔变量 <code>flag</code>：<code>flag == false</code> 时为空，<code>flag == true</code> 时为满</td><td>多一个变量，逻辑要随入队/出队同步维护</td></tr>
+    <tr><td>方法三</td><td>使用计数器记录元素个数 <code>num</code>：<code>num == 0</code> 队空，<code>num == MaxSize</code> 队满</td><td>多一个计数器，但最直观</td></tr>
+  </tbody>
+</table>
+
+<div class="blk key">
+  <div class="blk__label">关键结论：循环队列三个公式（必背）</div>
+  <p>① <strong>队空</strong>：<code>front == rear</code><br>
+  ② <strong>队满</strong>（牺牲一个单元）：<code>(rear + 1) % MaxSize == front</code><br>
+  ③ <strong>队长（元素个数）</strong>：<code>(rear - front + MaxSize) % MaxSize</code><br>
+  三个公式全部依赖取模，<strong>任何一处漏了取模都会在「绕回」时算错</strong>。</p>
+</div>
+
+<h2>6. 循环队列的三维演示</h2>
+
+<p>下面把 <code>MaxSize = 6</code> 的循环队列摆成一个圆环：依次入队 a～e 触发<strong>队满</strong>判定，出队两个腾出前端，再入队 f——请盯住 <code>rear = (5+1) % 6 = 0</code> 这一步，<strong>rear 折回数组开头</strong>，这在普通顺序队列里就是「假溢出」的报错现场。</p>
+
+<div class="scene" data-scene="circular-queue"></div>
+
+<h2>7. 循环队列的实现</h2>
+
+<pre class="formula">template &lt;class T, int MaxSize&gt;      // 定义类模板 SeqQueue
+class SeqQueue {
+    T   data[MaxSize];               // 存放队列元素的数组
+    int front, rear;                 // 队头和队尾指针
+public:
+    SeqQueue();                      // 构造函数：front = rear = 0，置空队
+    void EnQueue(T x);               // 将元素 x 入队
+    T    DeQueue();                  // 将队头元素出队
+    T    GetQueue();                 // 取队头元素（并不删除）
+    bool Empty();                    // 判断队列是否为空
+};
+
+// 入队：先判满（牺牲一个单元），再写入，最后 rear 取模后移
+template &lt;class T, int MaxSize&gt;
+void SeqQueue&lt;T, MaxSize&gt; :: EnQueue(T x) {
+    if ((rear + 1) % MaxSize == front) { cerr &lt;&lt; "上溢"; exit(1); }
+    data[rear] = x;
+    rear = (rear + 1) % MaxSize;
+}
+
+// 出队：先判空，再取值，最后 front 取模后移
+template &lt;class T, int MaxSize&gt;
+T SeqQueue&lt;T, MaxSize&gt; :: DeQueue() {
+    if (front == rear) { cerr &lt;&lt; "下溢"; exit(1); }
+    T x = data[front];
+    front = (front + 1) % MaxSize;
+    return x;
+}</pre>
+
+<div class="blk warn">
+  <div class="blk__label">易错点：rear 指向的是「下一格」</div>
+  <p>在本实现中 <code>rear</code> <strong>不是队尾元素的下标，而是队尾元素的下一格</strong>（下一个可写入位置）。所以：<br>
+  ① 队尾元素是 <code>data[(rear - 1 + MaxSize) % MaxSize]</code>，不是 <code>data[rear]</code>；<br>
+  ② 队满时数组里<strong>确实还有一格空着</strong>，实际最多存 <code>MaxSize − 1</code> 个元素；<br>
+  ③ <strong>空队列也有「MaxSize 个空单元」</strong>，不能靠「数据格数」判断空满，只能靠上面三个公式。</p>
+</div>
+
+<h2>8. 链队列：带「头结点」的链表</h2>
+
+<p>改造单链表实现队列：<strong>队头指针即链表的头指针</strong>，队尾指针指向终端结点。注意两点与链栈截然不同：<strong>①链队列要带头结点</strong>（有了头结点，空队列与非空队列的入队/出队处理才一致）；<strong>②front 指向头结点，而不是第一个数据结点</strong>。</p>
+
+<pre class="formula">template &lt;class T&gt;
+class LinkQueue {
+    Node&lt;T&gt; *front, *rear;    // 分别指向头结点和终端结点
+public:
+    LinkQueue();             // 构造一个空的链队列
+    void EnQueue(T x);
+    T    DeQueue();
+    T    GetQueue();
+    bool Empty();
+};
+
+// 构造函数：申请头结点，front 与 rear 同时指向它
+LinkQueue&lt;T&gt; :: LinkQueue() {
+    s = new Node&lt;T&gt;;
+    s-&gt;next = NULL;
+    front = rear = s;        // 空链队列：front == rear
+}
+
+// 入队：插在链尾，再让 rear 跟上
+template &lt;class T&gt;
+void LinkQueue&lt;T&gt; :: EnQueue(T x) {
+    s = new Node&lt;T&gt;;
+    s-&gt;data = x;
+    s-&gt;next = NULL;
+    rear-&gt;next = s;          // 挂到队尾之后
+    rear = s;                // rear 指向新的终端结点
+}
+
+// 出队：摘掉头结点之后的第一个结点
+template &lt;class T&gt;
+T LinkQueue&lt;T&gt; :: DeQueue() {
+    if (rear == front) { cerr &lt;&lt; "下溢"; exit(1); }
+    p = front-&gt;next;
+    x = p-&gt;data;
+    front-&gt;next = p-&gt;next;
+    if (p-&gt;next == NULL) rear = front;   // 只剩一个元素时，出队后队尾指针要回到头结点
+    delete p;
+    return x;
+}</pre>
+
+<div class="blk warn">
+  <div class="blk__label">易错点：出队必须修正 rear</div>
+  <p>若队列中<strong>只有一个元素</strong>，出队后队列变空，此时 <code>rear</code> 仍指向被删掉的那个结点（悬空指针）。必须补一句 <code>if (p-&gt;next == NULL) rear = front;</code>，让 rear 回到头结点，恢复「空队列 front == rear」的状态。漏掉这一句，下一次入队就会写到已释放的内存上——<strong>这是链队列代码题最常见的扣分点</strong>。</p>
+</div>
+
+<h2>9. 循环队列与链队列的比较</h2>
+
+<table class="tbl">
+  <thead>
+    <tr><th>比较项</th><th>循环队列（顺序）</th><th>链队列</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>时间性能</td><td>入队/出队均 <strong>O(1)</strong></td><td>入队/出队均 <strong>O(1)</strong></td></tr>
+    <tr><td>空间性能</td><td>必须<strong>预先确定固定长度</strong>，有元素个数限制；牺牲一个单元</td><td><strong>没有队列满的问题</strong>（除非内存耗尽），但每个元素多一个指针域，有<strong>结构性开销</strong></td></tr>
+    <tr><td>是否带头结点</td><td>无（用 front/rear 下标）</td><td><strong>带头结点</strong></td></tr>
+    <tr><td>空/满判断</td><td>靠三个取模公式</td><td>空：<code>front == rear</code>；满：不存在</td></tr>
+  </tbody>
+</table>
+
+<div class="blk memo">
+  <div class="blk__label">记忆口诀：栈不带头、队列带头</div>
+  <p>链栈以<strong>链头为栈顶、无头结点</strong>（栈的操作永远在链头，空栈即 top == NULL）；链队列<strong>必须带头结点</strong>（否则空队列时 rear 无处可指，入队要特判）。这一对差异是选择题与代码题的高频陷阱。</p>
+</div>
+
+<h2>10. 本节小结</h2>
+
+<div class="blk exam">
+  <div class="blk__label">典型问法</div>
+  <p>① 「打印缓冲区 / 作业调度队列的逻辑结构」→ <strong>队列</strong>（先进先出）。<br>
+  ② 「顺序队列出队的时间复杂度」→ 不设 front 时是 <strong>O(n)</strong>（要搬移），设了 front 后是 <strong>O(1)</strong>。<br>
+  ③ 「什么是假溢出」→ 元素插到下标最大处后空间就用尽，尽管数组低端还有空闲。<br>
+  ④ 「循环队列判满」→ <code>(rear + 1) % MaxSize == front</code>；<strong>队长</strong> → <code>(rear - front + MaxSize) % MaxSize</code>。<br>
+  ⑤ 「循环队列最大能存多少元素」→ <code>MaxSize − 1</code>（牺牲一个单元）。<br>
+  ⑥ 「链队列出队后为什么要改 rear」→ 出队的是<strong>最后一个元素</strong>时，rear 会悬空，须 <code>rear = front</code>。</p>
+</div>
+
+<div class="blk quote">
+  <div class="blk__label">课件原文</div>
+  <p>队列：只允许在一端进行插入操作，而另一端进行删除操作的线性表。队列的操作特性：先进先出。<br>
+  假溢出：当元素被插入到数组中下标最大的位置上之后，队列的空间就用尽了，尽管此时数组的低端还有空闲空间，这种现象叫做假溢出。<br>
+  循环队列：将存储队列的数组头尾相接。不存在物理的循环结构，但可用软件方法实现。求模：（4＋1）mod 5 = 0。<br>
+  队空、队满的判定条件出现二义性。方法一：修改队满条件，浪费一个元素空间。方法二：设置布尔变量 flag。方法三：使用计数器记录元素个数。</p>
+</div>
+
+<p>栈和队列本身只是「受限的线性表」，真正的价值在于<strong>用它们去解题</strong>：递归、括号匹配、表达式求值、进制转换……下一节 <strong>3.3 栈和队列的应用</strong> 把这些经典应用一次讲透。</p>

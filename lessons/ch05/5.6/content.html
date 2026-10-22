@@ -1,0 +1,201 @@
+<h2>1. 二叉排序树的定义：一条规矩定生死</h2>
+
+<p>前面讲的中序遍历、线索二叉树，只是换着法子「走一遍」。从这里开始，二叉树要开始<strong>干活</strong>了——用它来<strong>查找</strong>。而查找能快，全靠树上加一条<strong>有序</strong>的约束。</p>
+
+<div class="blk def">
+  <div class="blk__label">二叉排序树（BST，又叫二叉搜索树、二叉查找树）</div>
+  <p>要么是空树，要么满足三条：</p>
+  <p><strong>①</strong> 若左子树非空，则左子树上<strong>所有</strong>结点的关键字<strong>都小于</strong>根结点；</p>
+  <p><strong>②</strong> 若右子树非空，则右子树上<strong>所有</strong>结点的关键字<strong>都大于</strong>根结点；</p>
+  <p><strong>③</strong> 左、右子树本身也各是一棵二叉排序树。</p>
+  <p>结构定义：<code>typedef struct BSTNode { int key; struct BSTNode *lchild, *rchild; } BSTNode, *BSTree;</code></p>
+</div>
+
+<p>注意①说的是<strong>整个左子树</strong>，不是「左孩子」。这是最容易丢分的地方：下面这棵树<strong>不是</strong> BST，因为 25 虽然小于 30（它的父结点），却大于根 20，落在了不对的一侧。</p>
+
+<table class="tbl">
+  <thead>
+    <tr><th>树形</th><th>检查过程</th><th>是否 BST</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>根 20，右孩子 30，30 的左孩子 25</td><td>25 落在根的右子树里，且 25 &lt; 30 —— 左右两侧都没越界</td><td>✔ 是</td></tr>
+    <tr><td>根 20，左孩子 15，15 的右孩子 25</td><td>25 比 15 大（符合「右孩子更大」），但 25 &gt; 20，已经越过了根，落在根的<strong>左</strong>子树里</td><td>✘ 不是</td></tr>
+  </tbody>
+</table>
+
+<p>把定义翻译成一句<strong>能用的话</strong>，就是本节最有价值的推论：</p>
+
+<div class="blk key">
+  <div class="blk__label">推论：中序遍历一定递增</div>
+  <p>对二叉排序树做<strong>中序遍历</strong>，得到的序列<strong>严格单调递增</strong>；反过来，若一棵二叉树的中序序列递增，它就是 BST。</p>
+  <p>这条推论两个方向都好使：<strong>判是不是 BST</strong>——中序遍历看是否递增；<strong>判删除/插入有没有搞坏</strong>——删完再中序一遍。动画第 2、6、11 步都是在用它。</p>
+</div>
+
+<h2>2. 二维演示：查找、插入、删除一次看完</h2>
+
+<p>动画里的树有 8 个结点（含后插入的 45），左半边固定不动，方便你对照「谁动过」。第 4、5 步藏着本节最漂亮的一个观察：<strong>查找失败的那个空位，正好就是插入位置</strong>。</p>
+
+<div class="anim2d" data-anim="bst-ops"></div>
+
+<div class="blk memo">
+  <div class="blk__label">看动画时盯住三件事</div>
+  <p>① <strong>查找 45 停在「空」上</strong>：虚线圆圈不是多余的画法，它表示「走到空指针 → 查找失败」，而插入就是在这个空位上挂结点。</p>
+  <p>② <strong>删除 50 时根变成了 45</strong>：不是把 50 挪走，而是把<strong>中序前驱 45 的内容复制到根</strong>，再去删原来那个 45 结点。结点位置没变，变的只是关键字。</p>
+  <p>③ <strong>最后一步整棵树塌成一条斜链</strong>：有序序列 20、30、40…逐个插入，BST 会退化成单支树，查找从 O(log n) 掉回 O(n)——这就是本节后半部分要解决的平衡问题。</p>
+</div>
+
+<h2>3. 查找：每比较一次砍掉一整棵子树</h2>
+
+<p>查找从根出发，走一条从根到叶的单一路径，<strong>不走回头路、不遍历整棵树</strong>。</p>
+
+<div class="blk def">
+  <div class="blk__label">查找算法（非递归，考试写这个）</div>
+  <p><code>while (T &amp;&amp; key != T-&gt;key) T = (key &lt; T-&gt;key) ? T-&gt;lchild : T-&gt;rchild;</code></p>
+  <p>循环结束时 <code>T</code> 要么指向命中结点，要么为 <code>NULL</code>（查找失败）。</p>
+  <p><strong>比较次数 ≤ 树高 h</strong>，所以时间复杂度是 <strong>O(h)</strong>；树越矮越快，与结点总数 n 没有直接关系。</p>
+</div>
+
+<p>做题算<strong>平均查找长度 ASL</strong>，只数「比较了几次」，也就是结点所在的<strong>层号</strong>。以动画里那 8 个结点为例：</p>
+
+<table class="tbl">
+  <thead>
+    <tr><th>层号（= 比较次数）</th><th>该层结点</th><th>个数</th><th>贡献</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>50</td><td>1</td><td>1 × 1 = 1</td></tr>
+    <tr><td>2</td><td>30、70</td><td>2</td><td>2 × 2 = 4</td></tr>
+    <tr><td>3</td><td>20、40、60、80</td><td>4</td><td>3 × 4 = 12</td></tr>
+    <tr><td>4</td><td>45</td><td>1</td><td>4 × 1 = 4</td></tr>
+    <tr><td colspan="3"><strong>ASL<sub>成功</sub> = (1 + 4 + 12 + 4) / 8</strong></td><td><strong>≈ 2.63</strong></td></tr>
+  </tbody>
+</table>
+
+<div class="blk warn">
+  <div class="blk__label">失败 ASL 要换成「外部结点」</div>
+  <p>查找失败时停下来的位置是空指针。n 个结点的树共有 <strong>n + 1</strong> 个空指针，把它们当成 <strong>n + 1 个外部（失败）结点</strong>，比较次数 = <strong>该空指针的父结点层号 + 1</strong>，再除以 n + 1。</p>
+  <p>上例：n + 1 = 9 个空指针，其中 7 个在第 4 层、2 个在第 5 层，ASL<sub>失败</sub> = (7 × 4 + 2 × 5) / 9 = 38 / 9 ≈ <strong>4.22</strong>。分母是 <strong>n + 1</strong>，别写成 n。</p>
+</div>
+
+<h2>4. 插入与构造：空位即插入位，顺序决定树形</h2>
+
+<p>插入就是<strong>先查找、后挂上</strong>：查找成功说明关键字已存在，<strong>不重复插入</strong>（考试默认集合无重复关键字）；查找失败，则把新结点挂在那个空指针上。<strong>所以新插入的结点一定是叶子</strong>，O(h) 完成。</p>
+
+<div class="blk key">
+  <div class="blk__label">构造同一集合的 BST 可以有很多棵</div>
+  <p>给一组关键字，按<strong>不同的插入顺序</strong>建 BST，得到的树形通常不同，ASL 也不同。</p>
+  <p>例：{1, 2, 3}。顺序 1、2、3 插入 → 一条右斜链，ASL = (1 + 2 + 3) / 3 = <strong>2</strong>；顺序 2、1、3 插入 → 2 当根，1 左 3 右，ASL = (1 + 2 + 2) / 3 ≈ <strong>1.67</strong>。</p>
+  <p>推论：<strong>插入顺序有序 → 必定退化成单支树</strong>，此时 h = n，查找退化为顺序查找 O(n)。</p>
+</div>
+
+<h2>5. 删除：三种情形，两个孩子看前驱</h2>
+
+<p>删除比插入麻烦，因为删完<strong>必须仍然满足 BST 性质</strong>。按被删结点 p 的孩子数分三种情形。</p>
+
+<table class="tbl">
+  <thead>
+    <tr><th>情形</th><th>做法</th><th>要点</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>① p 是<strong>叶子</strong></td><td>直接删掉</td><td>最简单，父结点对应指针置空</td></tr>
+    <tr><td>② p <strong>只有一个孩子</strong></td><td>让这个孩子<strong>顶替</strong> p 的位置</td><td>孩子要挂到 p 的父结点上，不是挂到 p 上</td></tr>
+    <tr><td>③ p <strong>有两个孩子</strong></td><td>用<strong>中序前驱</strong>（左子树中最大者）<strong>或中序后继</strong>（右子树中最小者）<strong>替换 p 的关键字</strong>，再删掉那个前驱/后继结点</td><td>前驱/后继本身必是「最多只有一个孩子」的结点，于是回到情形 ①②</td></tr>
+  </tbody>
+</table>
+
+<div class="blk def">
+  <div class="blk__label">为什么前驱一定好用</div>
+  <p><strong>中序前驱</strong> = 左子树里一路<strong>向右走到底</strong>的那个结点，即左子树的最大值。它是「左子树中最大的」，比左子树其他所有结点都大、又比右子树所有结点都小，<strong>放到根的位置上正好接得住</strong>。</p>
+  <p>而「一路向右到底」意味着<strong>它没有右孩子</strong>，最多只有左孩子——所以替换之后删它，只会落到情形 ① 或 ②。</p>
+</div>
+
+<div class="blk warn">
+  <div class="blk__label">两个常见的错误说法</div>
+  <p>✘「删除有两个孩子的结点，树的高度一定减 1」——用前驱替换后高度通常<strong>不变</strong>。</p>
+  <p>✘「删除后 ASL 一定变小」——删除<strong>可能让 ASL 变大</strong>，因为被顶上来的结点层号变了。</p>
+</div>
+
+<h2>6. 为什么要平衡：从单支树到 AVL</h2>
+
+<p>BST 的所有操作都是 O(h)，而 h 完全被<strong>插入顺序</strong>摆布：最好 ⌈log₂(n+1)⌉，最坏 n。为了让 h 稳定在 log n 量级，就得让树<strong>别往一边歪</strong>。</p>
+
+<div class="blk def">
+  <div class="blk__label">平衡二叉树（AVL 树）</div>
+  <p><strong>平衡因子</strong>：<code>BF(结点) = 左子树高度 − 右子树高度</code>（空树高度记 0）。</p>
+  <p>AVL 树：树中<strong>每个结点</strong>的 <code>|BF| ≤ 1</code>，即 BF 只能是 <strong>−1、0、1</strong>。BF = ±2 就叫失衡，必须旋转。</p>
+  <p>它不是「左右结点数差不多」，而是<strong>逐结点卡高度差</strong>——比「完全二叉树」宽松得多，所以既能保持 O(log n)，又不必频繁重构。</p>
+</div>
+
+<p>AVL 的结点数下限是常考递推：高度为 h 的 AVL 树<strong>最少</strong>要多少个结点？让根的两棵子树各自「最瘦但仍合法」，就是 h−1 层和 h−2 层。</p>
+
+<div class="blk key">
+  <div class="blk__label">最少结点数递推</div>
+  <p><code>N(h) = N(h−1) + N(h−2) + 1</code>，且 <code>N(0) = 0</code>、<code>N(1) = 1</code>。</p>
+  <p>依次得 N(2) = 2，N(3) = 4，N(4) = 7，N(5) = 12，N(6) = 20，N(7) = 33，N(8) = 54。</p>
+  <p>用途：题目问「含 20 个结点的 AVL 树最高多少层」——找满足 <code>N(h) ≤ 20</code> 的最大 h：N(6) = 20 ≤ 20 &lt; N(7) = 33，所以最高 <strong>6 层</strong>。查表反推比背公式可靠。</p>
+</div>
+
+<p>顺带一句常考的对比：<strong>折半查找的判定树就是一棵平衡的二叉排序树</strong>（任一结点左右子树高度差不超过 1），所以折半查找才稳定在 O(log n)：<strong>平衡 BST 的查找过程 = 折半查找</strong>。</p>
+
+<h2>7. 二维演示：四种旋转，名字和方向正好相反</h2>
+
+<p>插入后从新结点<strong>往上</strong>找，第一个 <code>|BF| = 2</code> 的结点为根的子树叫<strong>最小不平衡子树</strong>——只需把它转正，整棵树就恢复平衡，上面的结点一个都不用动。看它的<strong>形状</strong>分四种：</p>
+
+<div class="anim2d" data-anim="avl-rotate"></div>
+
+<div class="blk warn">
+  <div class="blk__label">本节最坑的一点：名字说的是位置，不是方向</div>
+  <p><strong>LL 型要「右旋」</strong>，<strong>RR 型要「左旋」</strong>。名字描述的是<strong>新结点插在哪</strong>（左孩子的左子树 / 右孩子的右子树），旋转方向恰好相反。</p>
+  <p>记法：<strong>哪边重，就往反方向掰</strong>——左边重了（BF = +2）就得往右掰，把左边的孩子提上来。</p>
+</div>
+
+<table class="tbl">
+  <thead>
+    <tr><th>类型</th><th>新结点插在</th><th>操作</th><th>旋转后的根</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>LL</strong></td><td>失衡结点的<strong>左孩子的左子树</strong></td><td><strong>右单旋转</strong>一次</td><td>原来的<strong>左孩子</strong></td></tr>
+    <tr><td><strong>RR</strong></td><td>失衡结点的<strong>右孩子的右子树</strong></td><td><strong>左单旋转</strong>一次</td><td>原来的<strong>右孩子</strong></td></tr>
+    <tr><td><strong>LR</strong></td><td>失衡结点的<strong>左孩子的右子树</strong></td><td>先对<strong>左孩子左旋</strong>（变 LL）→ 再对<strong>根右旋</strong></td><td>原来的<strong>孙子</strong>（左孩子的右孩子）</td></tr>
+    <tr><td><strong>RL</strong></td><td>失衡结点的<strong>右孩子的左子树</strong></td><td>先对<strong>右孩子右旋</strong>（变 RR）→ 再对<strong>根左旋</strong></td><td>原来的<strong>孙子</strong>（右孩子的左孩子）</td></tr>
+  </tbody>
+</table>
+
+<div class="blk memo">
+  <div class="blk__label">三条能省很多计算的性质</div>
+  <p>① <strong>旋转不改变中序</strong>：旋转只是把斜链掰正，结点的中序次序不变，所以 BST 性质自动保住——动画第 10 步四种情形转完都是 20 / 10 / 30 这同一个形状。</p>
+  <p>② <strong>旋转后子树高度恢复到插入前</strong>：所以插入最多做<strong>一次</strong>调整（单旋或双旋），上面的祖先不用再管。</p>
+  <p>③ <strong>删除可能要修很多次</strong>：删掉结点会让高度真的降低，失衡可能一路往上冒，最坏 O(log n) 次旋转。</p>
+</div>
+
+<div class="blk key">
+  <div class="blk__label">复杂度小结</div>
+  <p>AVL 树高度 h = O(log n)（精确上界约 1.44 log₂n），<strong>查找、插入、删除全部 O(log n)</strong>，代价是每次改结构都要维护 BF 或高度信息。</p>
+</div>
+
+<h2>8. 易错命题对照</h2>
+
+<table class="tbl">
+  <thead>
+    <tr><th>命题</th><th>对错</th><th>依据</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>BST 的中序遍历序列一定递增</td><td>✔</td><td>定义直接推出，反之也成立</td></tr>
+    <tr><td>BST 中任意结点的左孩子都小于它，所以是 BST</td><td>✘</td><td>要管<strong>整棵</strong>左子树，不只看孩子</td></tr>
+    <tr><td>插入的新结点一定成为叶子</td><td>✔</td><td>挂在查找失败的空指针上</td></tr>
+    <tr><td>同一组关键字，插入顺序不同，建出的 BST 一定不同</td><td>✘</td><td>「一定」太满，个别顺序可得到同一棵树</td></tr>
+    <tr><td>删除有两个孩子的结点，可用中序后继替换</td><td>✔</td><td>前驱、后继都可以，看实现</td></tr>
+    <tr><td>AVL 树任一结点左右子树结点数之差 ≤ 1</td><td>✘</td><td>约束的是<strong>高度</strong>差，不是结点数差</td></tr>
+    <tr><td>AVL 树插入后最多一次旋转即可恢复平衡</td><td>✔</td><td>旋转后子树高度回到插入前，祖先 BF 不变</td></tr>
+    <tr><td>LL 型失衡应做左旋</td><td>✘</td><td>LL 做<strong>右</strong>旋，名字与方向相反</td></tr>
+    <tr><td>AVL 树的查找、插入、删除都是 O(log n)</td><td>✔</td><td>h = O(log n)</td></tr>
+  </tbody>
+</table>
+
+<div class="blk exam">
+  <div class="blk__label">必背三条</div>
+  <p><strong>①</strong> BST：左子树全小、右子树全大，<strong>中序递增</strong>；查找/插入/删除均为 <strong>O(h)</strong>。</p>
+  <p><strong>②</strong> 删除两孩子结点：用<strong>中序前驱（左子树最大）</strong>或<strong>中序后继（右子树最小）</strong>替换内容。</p>
+  <p><strong>③</strong> AVL：<code>|BF| ≤ 1</code>；<strong>LL 右旋、RR 左旋、LR 先左后右、RL 先右后左</strong>；最少结点数 <code>N(h) = N(h−1) + N(h−2) + 1</code>。</p>
+</div>
+
+<p>完成下方选择题后，进入下一节 <strong>5.7 哈夫曼树与哈夫曼编码</strong>。</p>

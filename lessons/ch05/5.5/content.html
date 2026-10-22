@@ -1,0 +1,144 @@
+<h2>1. 孩子兄弟表示法：两个指针装下任意多个孩子</h2>
+
+<p>前面几节讲的都是<strong>二叉树</strong>——每个结点最多两个孩子，所以 <code>lchild / rchild</code> 两个指针刚好够用。可<strong>一般树</strong>不给这个面子：一个结点可以有任意多个孩子，孩子数不定，就没法定长结构。</p>
+
+<div class="blk def">
+  <div class="blk__label">孩子兄弟表示法（又叫二叉链表表示法）</div>
+  <p><code>typedef struct CSNode { ElemType data; struct CSNode *firstchild, *nextsibling; } CSNode, *CSTree;</code></p>
+  <p>两个指针<strong>不装孩子数量，装两种关系</strong>：<code>firstchild</code> 指向<strong>第一个孩子</strong>，<code>nextsibling</code> 指向<strong>下一个兄弟</strong>。于是一个结点「往下」只连一条边，其余孩子全部走「往右」的兄弟链。</p>
+  <p>口诀只有一句：<strong>左指针指第一个孩子，右指针指下一个兄弟</strong>（俗称「左孩子右兄弟」）。</p>
+</div>
+
+<p>这样一来，任何一棵一般树都能<strong>原封不动地塞进二叉链表</strong>——结构完全一样，只是指针的<strong>含义换了</strong>。<strong>「树转二叉树」根本不是换存储，只是换一种画法去理解同一份数据</strong>，这一点想通了，本节所有规则都不用背。</p>
+
+<p>顺带把 5.3 的「空域账」再算一遍：n 个结点共 2n 个指针域，树有 n − 1 条边，每条边由「某个父结点的某个指针」指向子结点，恰好用掉 n − 1 个（根没有指针指向它），所以空指针域 = 2n − (n − 1) = <strong>n + 1</strong>，与二叉链表完全一致。</p>
+
+<h2>2. 二维演示：一棵树、一个森林怎么变成二叉树</h2>
+
+<p>左半边是<strong>一般树</strong>：A 有三个孩子 B、C、D，B 又有两个孩子 E、F。右半边是转换后的<strong>二叉树</strong>——注意连线有两种颜色：<strong style="color:#0A66C2">蓝色是左孩子（firstchild）</strong>，<strong style="color:#B26A00">橙色是右孩子（nextsibling，也就是原来的兄弟）</strong>。看到第 9 步会出现一个虚线框 T2，那是「森林」的第二棵树要接的位置。</p>
+
+<div class="anim2d" data-anim="tree-forest"></div>
+
+<div class="blk memo">
+  <div class="blk__label">看动画时盯住三件事</div>
+  <p>① <strong>兄弟变右链</strong>：B、C、D 三个兄弟，在二叉树里是 B →右→ C →右→ D 的一条链，而不是三个并排的兄弟。</p>
+  <p>② <strong>F 是谁的右孩子</strong>：F 在二叉树里是 <strong>E 的右孩子</strong>，不是 B 的右孩子。因为 F 是 E 的<strong>弟弟</strong>，兄弟关系挂在「前一个兄弟」的右指针上。</p>
+  <p>③ <strong>根没有右孩子</strong>：A 没有兄弟，所以转换后 A 的右指针为空 —— 这是「一棵树」的标志。森林才会让根长出右孩子。</p>
+</div>
+
+<h2>3. 树 → 二叉树：加线、抹线、旋转</h2>
+
+<p>教材给的三步操作是「画图版」的算法，本质就是把「左孩子右兄弟」执行一遍。考试写过程就按这三步走。</p>
+
+<div class="blk def">
+  <div class="blk__label">三步转换法</div>
+  <p><strong>① 加线</strong>：在所有<strong>相邻兄弟</strong>之间加一条连线。</p>
+  <p><strong>② 抹线</strong>：对每个结点，<strong>只保留它与第一个孩子的连线</strong>，抹掉它与其他孩子的连线。</p>
+  <p><strong>③ 旋转</strong>：以根结点为轴，把整棵树<strong>顺时针旋转约 45°</strong>，让原来的「层」变成「左右」，横平竖直整理成二叉树。</p>
+  <p>结果：原来往下的父子边成了<strong>左指针</strong>，原来往右的兄弟边成了<strong>右指针</strong>。</p>
+</div>
+
+<p>转完之后，两棵树里的「同一个结点」关系怎么对应？这张表左列是原树里的说法，右列是二叉树里的说法，一一对应、不多不少。</p>
+
+<table class="tbl">
+  <thead>
+    <tr><th>在原树 T 中的关系</th><th>在转换后二叉树 B 中的关系</th><th>说明</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>根结点</td><td>根结点</td><td>不变，且 <strong>B 的根一定没有右孩子</strong></td></tr>
+    <tr><td>x 的第一个孩子</td><td>x 的<strong>左孩子</strong></td><td>对应 <code>firstchild</code></td></tr>
+    <tr><td>x 的下一个兄弟</td><td>x 的<strong>右孩子</strong></td><td>对应 <code>nextsibling</code></td></tr>
+    <tr><td>x 的其余孩子</td><td>x 左孩子的<strong>右链</strong>上的结点</td><td>不走左指针，全走右指针</td></tr>
+    <tr><td>x 的双亲</td><td>没有直接指针</td><td>要用只能沿左指针回溯，O(h)</td></tr>
+  </tbody>
+</table>
+
+<h2>4. 森林 → 二叉树：把各棵树的根串成右链</h2>
+
+<p>森林是<strong>若干棵互不相交的树</strong>。既然「兄弟」在二叉树里表现为右指针，那「第 k 棵树的根」与「第 k+1 棵树的根」本来就可以看成<strong>兄弟</strong>——照这个思路接上去即可。</p>
+
+<div class="blk def">
+  <div class="blk__label">森林转二叉树的做法</div>
+  <p><strong>①</strong> 先把森林里<strong>每一棵树</strong>各自转成二叉树（此时每棵的根都没有右孩子）。</p>
+  <p><strong>②</strong> 从第二棵树开始，依次把<strong>后一棵树的根作为前一棵树根的右孩子</strong>。</p>
+  <p>结果：森林里<strong>有几棵树，二叉树根的右链上就有几个结点</strong>。</p>
+</div>
+
+<p>反过来读这句话就是<strong>判据</strong>：拿到一棵二叉树，看它的根<strong>有没有右孩子</strong>。没有右孩子，说明它来自<strong>一棵树</strong>；有右孩子，说明它来自<strong>森林</strong>，把右链一节一节拆开，每一节就是一棵树。</p>
+
+<div class="blk key">
+  <div class="blk__label">一个必须记住的特例</div>
+  <p>森林只有<strong>一棵树</strong>时，「森林的先序遍历」和「树的先根遍历」序列完全相同；「森林的后序遍历」和「树的后根遍历」也完全相同。所以做题时看到「森林」二字不要慌，先数它是几棵树。</p>
+</div>
+
+<h2>5. 遍历的对应关系：先根↔先序，后根↔中序</h2>
+
+<p>转换只换画法不换数据，所以遍历序列必然能对上。四条对应关系是本节最高频的考点，<strong>必须背成条件反射</strong>。</p>
+
+<table class="tbl">
+  <thead>
+    <tr><th>树 / 森林的遍历</th><th>对应二叉树的遍历</th><th>序列示例（本节动画里的树）</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>树的<strong>先根</strong>遍历</td><td>二叉树的<strong>先序</strong>遍历</td><td><code>A B E F C D</code></td></tr>
+    <tr><td>树的<strong>后根</strong>遍历</td><td>二叉树的<strong>中序</strong>遍历</td><td><code>E F B C D A</code></td></tr>
+    <tr><td>森林的<strong>先序</strong>遍历</td><td>二叉树的<strong>先序</strong>遍历</td><td>各树先根序列依次拼接</td></tr>
+    <tr><td>森林的<strong>后序</strong>（中根）遍历</td><td>二叉树的<strong>中序</strong>遍历</td><td>各树后根序列依次拼接</td></tr>
+    <tr><td>（无对应）</td><td>二叉树的<strong>后序</strong>遍历</td><td>树的遍历里没有与之对应的项</td></tr>
+  </tbody>
+</table>
+
+<p>为什么「后根」偏偏对上「中序」，而不是后序？因为根 A 的<strong>左子树</strong>里装的正是<strong>A 的全部孩子及其后代</strong>（第一个孩子在左，其余兄弟挂在第一个孩子的右链上）。中序遍历的顺序是「左子树 → 根 → 右子树」，而 A 没有右子树，所以走完左子树（所有孩子后代）再访问 A，恰好就是<strong>后根</strong>的定义。而「后序」是「左 → 右 → 根」，它并不在意根在最后，它在意的访问次序与树的遍历对不上，所以<strong>二叉树的后序遍历在树里找不到对应物</strong>。</p>
+
+<div class="blk warn">
+  <div class="blk__label">三个最常见的错</div>
+  <p>① 把「树的后根遍历」写成对应「二叉树的后序遍历」——<strong>错</strong>，对应的是<strong>中序</strong>。</p>
+  <p>② 认为「森林转二叉树后根还有右孩子」——森林转完根<strong>有</strong>右孩子（右链），「一棵树」转完根<strong>没有</strong>右孩子，别记反。</p>
+  <p>③ 把 F 画成 B 的右孩子——F 是 E 的弟弟，只能是 <strong>E 的右孩子</strong>。</p>
+</div>
+
+<h2>6. 反向：二叉树 → 树 / 森林</h2>
+
+<p>反向转换就是把三步操作倒过来做，但考场上更省事的办法是<strong>直接读指针含义</strong>：从根开始，把每个结点的<strong>左孩子</strong>解释成「第一个孩子」，把每个结点的<strong>右孩子</strong>解释成「下一个兄弟」，然后按这两条关系把线重新连一遍就是原树。</p>
+
+<div class="blk def">
+  <div class="blk__label">反向还原的三步</div>
+  <p><strong>① 加线</strong>：若结点 x 是其双亲 y 的<strong>左孩子</strong>，则把 x 的<strong>右孩子</strong>、右孩子的右孩子……（整条右链）都连到 y 上，作为 y 的孩子。</p>
+  <p><strong>② 抹线</strong>：抹掉所有结点到其<strong>右孩子</strong>的连线（兄弟关系在树里不用画线）。</p>
+  <p><strong>③ 旋转</strong>：整理成层次结构。</p>
+  <p>判据：<strong>根无右孩子 → 还原成一棵树</strong>；<strong>根有右孩子 → 还原成森林</strong>，根的右链上每个结点分别是各棵树的根。</p>
+</div>
+
+<div class="blk key">
+  <div class="blk__label">「树的棵数」怎么数</div>
+  <p>二叉树还原成森林时，<strong>树的棵数 = 根结点出发沿右指针走能经过的结点总数</strong>（含根自己）。等价说法：<strong>右链长度</strong>。一棵树时右链长度就是 1。</p>
+</div>
+
+<h2>7. 易错命题对照</h2>
+
+<p>这一节的题量不大，但几乎每道都埋了「先根/后根 ↔ 先序/中序」的错位陷阱，把下面这张表当字典查。</p>
+
+<table class="tbl">
+  <thead>
+    <tr><th>命题</th><th>判断</th><th>理由</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>树转成的二叉树，根结点没有右孩子</td><td>✔</td><td>根没有兄弟，<code>nextsibling</code> 为空</td></tr>
+    <tr><td>森林转成的二叉树，根结点没有右孩子</td><td>✘</td><td>其余树的根挂在右链上</td></tr>
+    <tr><td>树的先根遍历序列 = 二叉树先序序列</td><td>✔</td><td>先根 = 根 → 孩子，先序 = 根 → 左 → 右</td></tr>
+    <tr><td>树的后根遍历序列 = 二叉树后序序列</td><td>✘</td><td>对应的是<strong>中序</strong></td></tr>
+    <tr><td>森林的先序遍历序列 = 二叉树先序序列</td><td>✔</td><td>各树先根拼接，右链顺序天然满足</td></tr>
+    <tr><td>二叉树的后序遍历对应某种树的遍历</td><td>✘</td><td>树的遍历里没有对应项</td></tr>
+    <tr><td>由二叉树还原时，根有右孩子则原结构是森林</td><td>✔</td><td>右链 = 各棵树根</td></tr>
+    <tr><td>孩子兄弟表示法中，n 个结点的空指针域为 n + 1</td><td>✔</td><td>2n − (n − 1)</td></tr>
+  </tbody>
+</table>
+
+<div class="blk exam">
+  <div class="blk__label">必背三条</div>
+  <p><strong>①</strong> 左孩子 = 第一个孩子，右孩子 = 下一个兄弟；<strong>一棵树转出来根无右孩子，森林转出来根有右孩子</strong>。</p>
+  <p><strong>②</strong> 树的先根 = 二叉树先序；树的<strong>后根 = 二叉树中序</strong>；森林先序 = 先序，森林后序 = 中序；<strong>二叉树后序无对应</strong>。</p>
+  <p><strong>③</strong> 反向判据只看根的右指针：<strong>空 → 一棵树；不空 → 森林，右链结点数 = 树的棵数</strong>。</p>
+</div>
+
+<p>完成下方选择题后，进入下一节 <strong>5.6 二叉排序树与平衡二叉树</strong>。</p>

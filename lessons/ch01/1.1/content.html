@@ -1,0 +1,134 @@
+<h2>1. 从「数据」到「数据项」：五个必须分清的层次</h2>
+
+<p>绪论的第一道坎不是算法，而是<strong>名词</strong>。王道对「数据结构」的定义是：<strong>相互之间存在一种或多种特定关系的数据元素的集合</strong>。请注意定义里有两半——「<strong>数据元素的集合</strong>」和「<strong>元素之间的关系</strong>」，后者才是这门课真正研究的东西。</p>
+
+<div class="blk def">
+  <div class="blk__label">由大到小：数据 → 数据对象 → 数据元素 → 数据项</div>
+  <p><strong>数据</strong>：信息的载体，是描述客观事物的符号集合（能输入计算机并被程序处理的符号总称），如整数、字符串、图像、声音。</p>
+  <p><strong>数据对象</strong>：具有<strong>相同性质</strong>的数据元素的集合，是数据的一个子集，如「全体学生」。</p>
+  <p><strong>数据元素</strong>：数据的基本单位，通常<strong>作为一个整体</strong>考虑和处理，如「一个学生记录」。</p>
+  <p><strong>数据项</strong>：构成数据元素的<strong>不可分割的最小单位</strong>，如「学号」「姓名」「性别」。</p>
+</div>
+
+<div class="blk memo">
+  <div class="blk__label">一句话记住层次</div>
+  <p><strong>数据项 → 数据元素 → 数据对象</strong>，是「<strong>组成 → 同类汇集</strong>」的关系。一个学生 = 4 个数据项；一个班 = 40 个数据元素（也就是一个数据对象）。考试常把「数据元素」和「数据项」互换来挖坑：<strong>不可分割</strong>的是数据项，<strong>基本单位</strong>的是数据元素。</p>
+</div>
+
+<h2>2. 逻辑结构：四种关系</h2>
+
+<p>逻辑结构描述的是<strong>数据元素之间的逻辑关系</strong>，它与计算机无关、与内存布局无关，是「<strong>纸上画的图</strong>」。按关系的复杂程度，只有四种：</p>
+
+<div class="anim2d" data-anim="ds-logic"></div>
+
+<div class="blk key">
+  <div class="blk__label">判断只看关系，不看形状</div>
+  <p><strong>集合</strong>：元素之间无关系。　<strong>线性</strong>：一对一。　<strong>树形</strong>：一对多。　<strong>网状（图）</strong>：多对多。</p>
+  <p>四者的包含关系要记牢：<strong>集合 ⊃ 线性 ⊃ 树 ⊃ 图</strong>的复杂程度是递增的，反过来看，树是图的特例（无环有根）、线性是树的特例（每个结点至多一个孩子）、集合是线性的特例（去掉全部关系）。</p>
+</div>
+
+<h2>3. 存储结构：逻辑关系在内存里怎么落地</h2>
+
+<p>逻辑结构是「想」，存储结构（物理结构）是「落」。<strong>存储结构是逻辑结构在计算机中的表示（又称映像）</strong>，它必须做两件事：存下元素的值，以及<strong>存下元素之间的关系</strong>。后者才是关键——关系怎么表示，决定了是哪种存储结构。</p>
+
+<table class="tbl">
+  <thead>
+    <tr><th>存储方式</th><th>关系怎么表示</th><th>特点</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>顺序存储</strong></td>
+      <td>用<strong>物理位置的相邻</strong>表示逻辑上的相邻</td>
+      <td>逻辑相邻 = 物理相邻；支持随机存取；插入删除要移动大量元素；需连续空间</td>
+    </tr>
+    <tr>
+      <td><strong>链式存储</strong></td>
+      <td>用<strong>指针</strong>表示逻辑关系，结点可散落各处</td>
+      <td>逻辑相邻 ≠ 物理相邻；只能顺序存取；插入删除只需改指针；可利用碎片空间</td>
+    </tr>
+    <tr>
+      <td><strong>索引存储</strong></td>
+      <td>另建<strong>索引表</strong>（关键字 → 地址）</td>
+      <td>检索快；索引表本身要占额外空间，增删时需维护索引</td>
+    </tr>
+    <tr>
+      <td><strong>散列存储</strong></td>
+      <td>由<strong>关键字直接算出地址</strong>（哈希函数）</td>
+      <td>查找最快，理想情况 O(1)；要处理冲突，且不支持顺序访问</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="blk warn">
+  <div class="blk__label">最高频的一句话：逻辑结构独立于存储结构</div>
+  <p>同一个<strong>线性</strong>逻辑结构，既可以顺序存储（顺序表），也可以链式存储（链表）；反之，<strong>顺序存储不只用于线性结构</strong>——完全二叉树、堆也是顺序存储的树。</p>
+  <p>所以「<strong>顺序存储一定是线性结构</strong>」「<strong>链式存储一定是非线性结构</strong>」这两句话都是<strong>错的</strong>。存储结构影响的是「<strong>运算好不好做、快不快</strong>」，而不是「<strong>它是什么逻辑结构</strong>」。</p>
+</div>
+
+<h2>4. 数据运算：结构上能做的事</h2>
+
+<p>运算定义在<strong>逻辑结构</strong>上，但<strong>实现</strong>要落到具体存储结构。同一组运算，换个存储方式，写法与效率就完全不同——这正是第 2 章要反复对比「顺序表 vs 链表」的原因。</p>
+
+<div class="blk def">
+  <div class="blk__label">常见运算五类</div>
+  <p><strong>建立与销毁</strong>（init / destroy）、<strong>判空与求长度</strong>、<strong>查找与取值</strong>（按位 / 按值）、<strong>插入与删除</strong>、<strong>遍历与排序</strong>。</p>
+</div>
+
+<div class="blk memo">
+  <div class="blk__label">数据结构的三要素</div>
+  <p><strong>逻辑结构 + 存储结构 + 数据运算</strong>。判断「两个数据结构是否相同」，看的是这三要素是否都相同，而不只是名字像不像。</p>
+</div>
+
+<h2>5. 数据类型与抽象数据类型</h2>
+
+<table class="tbl">
+  <thead>
+    <tr><th>概念</th><th>含义</th><th>举例</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>数据类型</strong></td>
+      <td>值的集合 + 定义在这组值上的<strong>一组操作</strong>的总称</td>
+      <td>C 的 <code>int</code>：取值范围 + 加减乘除、取模等运算</td>
+    </tr>
+    <tr>
+      <td><strong>原子类型</strong></td>
+      <td>值<strong>不可再分</strong>的数据类型</td>
+      <td><code>int</code>、<code>char</code>、<code>double</code></td>
+    </tr>
+    <tr>
+      <td><strong>结构类型</strong></td>
+      <td>值可以再分解为若干成分的数据类型</td>
+      <td><code>struct</code>、数组</td>
+    </tr>
+    <tr>
+      <td><strong>抽象数据类型 ADT</strong></td>
+      <td>一个<strong>数学模型</strong> + 定义在该模型上的一组操作，<strong>只关心逻辑特性、与实现无关</strong></td>
+      <td>「栈」：只规定 push/pop/判空，不管用数组还是链表实现</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="blk key">
+  <div class="blk__label">ADT 的三要素与两个特征</div>
+  <p>三要素：<strong>数据对象、数据关系、基本操作</strong>。</p>
+  <p>两个特征：<strong>抽象</strong>（忽略实现细节，只描述逻辑特性）、<strong>封装</strong>（内部实现对外不可见，外部只能通过操作访问）。ADT 与「具体实现」完全解耦，所以同一个 ADT 可以有顺序栈、链栈两种实现。</p>
+</div>
+
+<h2>6. 本节小结与真题问法</h2>
+
+<div class="blk exam">
+  <div class="blk__label">真题典型问法</div>
+  <p>① 问「数据元素与数据项的关系」→ 数据元素由若干<strong>数据项</strong>组成，数据项不可再分。</p>
+  <p>② 问「逻辑结构与存储结构的关系」→ <strong>逻辑结构独立于存储结构</strong>，同一逻辑结构可有多种存储实现。</p>
+  <p>③ 给说法判断对错，常错在：说「顺序存储一定是线性结构」／说「链式存储一定是非线性结构」／把「数据项」说成基本单位。</p>
+  <p>④ 问「抽象数据类型的特征」→ <strong>抽象</strong>与<strong>封装</strong>，与具体实现无关。</p>
+  <p>⑤ 问「数据结构的三要素」→ <strong>逻辑结构、存储结构、数据运算</strong>。</p>
+</div>
+
+<div class="blk quote">
+  <div class="blk__label">教材原文（王道）</div>
+  <p>数据结构包括三方面的内容：逻辑结构、存储结构和数据的运算。数据的逻辑结构和存储结构是密不可分的两个方面，一个算法的设计取决于所选定的逻辑结构，而算法的实现依赖于所采用的存储结构。</p>
+</div>
+
+<p>完成下方选择题后，进入下一节 <strong>1.2 算法和算法评价</strong>。</p>

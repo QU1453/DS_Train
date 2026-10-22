@@ -1,0 +1,119 @@
+{
+  "choice": [
+    {
+      "id": "q1",
+      "stem": "递归调用时，系统为每次调用建立的工作栈中，保存的内容是（　）。",
+      "options": [
+        "值参、局部变量和返回地址",
+        "只有返回地址",
+        "只有局部变量",
+        "整个函数的源代码"
+      ],
+      "answer": 0,
+      "explain": "课件原文：工作栈的结构包括<strong>值参、局部变量和返回地址</strong>。递归调用前压栈、调用结束后出栈，靠这三样恢复调用前的现场，故选 A。"
+    },
+    {
+      "id": "q2",
+      "stem": "对后缀表达式求值时，每遇到一个运算符需要从栈中连续弹出两个操作数，则<strong>先弹出</strong>的那个操作数是（　）。",
+      "options": [
+        "左操作数",
+        "右操作数",
+        "两个操作数中较大的那个",
+        "无所谓，减法除法可交换"
+      ],
+      "answer": 1,
+      "explain": "后缀表达式中运算符紧跟在它要计算的两个操作数之后，所以<strong>后进栈的是右操作数、先弹出</strong>，故选 B。若弄反，<code>1 2 3 + -</code> 会被算成 <code>5-1=4</code> 而不是正确的 <code>1-5=-4</code>。"
+    },
+    {
+      "id": "q3",
+      "stem": "采用算符优先法对中缀表达式求值，需要的工作栈个数是（　）。",
+      "options": [
+        "1 个",
+        "2 个",
+        "3 个",
+        "不需要栈"
+      ],
+      "answer": 1,
+      "explain": "需要<strong>两个</strong>工作栈：<code>OPTR</code> 寄存运算符、<code>OPND</code> 寄存操作数或运算结果，故选 B。"
+    },
+    {
+      "id": "q4",
+      "stem": "在算符优先法中，表达式起始符 <code>@</code> 的作用是（　）。",
+      "options": [
+        "表示表达式的第一个操作数",
+        "作为运算符栈的<strong>栈底元素</strong>，同时充当求值结束的标志",
+        "用来分隔两个相邻的操作数",
+        "表示优先级最高的运算符"
+      ],
+      "answer": 1,
+      "explain": "<code>@</code> 先被压入 OPTR 作为<strong>栈底元素</strong>，避免栈空时取栈顶越界；当扫描到表达式末尾的 <code>@</code> 且 OPTR 栈顶也是 <code>@</code> 时，表中 <code>[@][@] = =</code>，求值结束，故选 B。"
+    },
+    {
+      "id": "q5",
+      "stem": "算符优先法的优先级表中，若 OPTR 栈顶运算符是 <code>＋</code>、当前读入的运算符是 <code>×</code>，则应执行的操作是（　）。",
+      "options": [
+        "弹出 <code>＋</code> 并计算",
+        "让 <code>×</code> 直接入栈",
+        "报错，运算符不合法",
+        "把 <code>＋</code> 弹出丢弃"
+      ],
+      "answer": 1,
+      "explain": "查表 <code>[＋][×] = &lt;</code>，表示栈顶优先级<strong>低</strong>于当前运算符，因此<strong>让当前运算符 <code>×</code> 入栈</strong>，等它右边的操作数先算完，故选 B。（<code>&gt;</code> 才是「弹栈并计算」。）"
+    },
+    {
+      "id": "q6",
+      "stem": "算符优先法扫描到右括号 <code>)</code> 时，正确的处理是（　）。",
+      "options": [
+        "把 <code>)</code> 压入 OPTR 栈",
+        "直接丢弃 <code>)</code>，继续扫描",
+        "连续弹出 OPTR 栈顶运算符并计算，直到遇到 <code>(</code> 为止，再把 <code>(</code> 弹出丢弃",
+        "结束整个求值过程"
+      ],
+      "answer": 2,
+      "explain": "表中 <code>)</code> 那一列全是 <code>&gt;</code>，意味着要<strong>一路弹栈计算</strong>，直到把配对的 <code>(</code> 弹出来扔掉；<code>(</code> 本身不是运算符，不参与计算，故选 C。"
+    },
+    {
+      "id": "q7",
+      "stem": "中缀表达式 <code>1 - (2 + 3)</code> 对应的<strong>后缀</strong>表达式是（　）。",
+      "options": [
+        "1 2 3 + -",
+        "- 1 + 2 3",
+        "1 2 + 3 -",
+        "1 - 2 3 +"
+      ],
+      "answer": 0,
+      "explain": "先把 <code>2 + 3</code> 写成后缀 <code>2 3 +</code>，再用 <code>1</code> 与它做减法，得 <code>1 2 3 + -</code>，故选 A。选项 B 是<strong>前缀</strong>表达式（运算符在操作数之前，求值时从右至左扫描）。",
+      "anim": {"name": "expr-eval", "kind": "3d"}
+    },
+    {
+      "id": "q8",
+      "stem": "把十进制整数 <strong>231</strong> 转换为八进制，结果为（　）。",
+      "options": [
+        "743",
+        "347",
+        "11100111",
+        "E7"
+      ],
+      "answer": 1,
+      "explain": "「除基取余」得到余数依次为 7、4、3（从低位到高位），<strong>压栈后弹出即逆序</strong>，输出 <code>347</code>，故选 B。验算 <code>3×64 + 4×8 + 7 = 192 + 32 + 7 = 231</code> ✔。选项中 <code>11100111</code> 是二进制、<code>E7</code> 是十六进制。"
+    }
+  ],
+  "code": [
+    {
+      "id": "c1",
+      "title": "后缀表达式求值",
+      "prompt": "<p>给定一个合法的<strong>后缀（逆波兰）表达式</strong>，请用栈求出它的值。</p><p>请从标准输入读入数据，把结果输出到标准输出。</p><p><strong>输入格式</strong></p><ul><li>一行，包含若干个以单个空格分隔的 token，token 分为两类：<strong>整数</strong>（非负，绝对值不超过 10<sup>6</sup>）或<strong>运算符</strong>（<code>+</code>、<code>-</code>、<code>*</code>、<code>/</code>）。</li><li>保证表达式合法：任意时刻栈中元素个数足够弹出，除数不为 0，除法按 C++ 整数除法（向零截断）。</li></ul><p><strong>输出格式</strong></p><ul><li>一行，一个整数，表示表达式的值。</li></ul><p><strong>样例</strong></p><ul><li>输入 <code>1 2 3 + -</code>，输出 <code>-4</code>（先算 <code>2+3=5</code>，再算 <code>1-5=-4</code>）。</li><li>输入 <code>(3+4)*2</code> 的后缀 <code>3 4 + 2 *</code>，输出 <code>14</code>。</li></ul><p><strong>提示</strong></p><ul><li>遇操作数<strong>入栈</strong>；遇运算符<strong>连续弹出两个</strong>，<strong>先弹出的是右操作数</strong>，用 <code>stack&lt;long long&gt;</code> 存中间结果。</li></ul>",
+      "pseudo_reference": "// 思路：栈 + 一次线性扫描，O(n)\n\n创建一个空栈 st\n循环读入每个 token：\n    若 token 是运算符 op：\n        b ← 弹出栈顶      // 注意：先弹出的是右操作数\n        a ← 弹出栈顶\n        若 op == '+'：压入 a + b\n        若 op == '-'：压入 a - b\n        若 op == '*'：压入 a * b\n        若 op == '/'：压入 a / b\n    否则（token 是整数 x）：\n        压入 x\n循环结束后，栈中唯一的元素就是答案，输出它",
+      "cpp_reference": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    stack<long long> st;\n    string tok;\n    while (cin >> tok) {\n        if (tok.size() == 1 && (tok[0] == '+' || tok[0] == '-' ||\n                                tok[0] == '*' || tok[0] == '/')) {\n            long long b = st.top(); st.pop();   // 先弹出：右操作数\n            long long a = st.top(); st.pop();   // 后弹出：左操作数\n            long long r = 0;\n            switch (tok[0]) {\n                case '+': r = a + b; break;\n                case '-': r = a - b; break;\n                case '*': r = a * b; break;\n                case '/': r = a / b; break;\n            }\n            st.push(r);\n        } else {\n            st.push(stoll(tok));\n        }\n    }\n\n    cout << st.top() << \"\\n\";\n    return 0;\n}",
+      "starter_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    stack<long long> st;\n    string tok;\n    while (cin >> tok) {\n        // TODO: 判断 tok 是不是运算符（注意：只有长度为 1 时才是单字符运算符，\n        //       否则像 \"12\" 这样的多位数会被误判）。\n        if (/* TODO: tok 是运算符 */) {\n            // TODO: 连续弹出两个操作数。先弹出的是右操作数 b，后弹出的是左操作数 a，\n            //       千万别写反（减法、除法不可交换）。\n            long long b, a, r;\n            // TODO: 按 tok[0] 计算 a 与 b 的运算结果 r\n            // TODO: 把 r 压回栈中\n        } else {\n            // TODO: tok 是整数，用 stoll 转换后压栈\n        }\n    }\n\n    // TODO: 输出栈中唯一的元素（答案）\n\n    return 0;\n}",
+      "judge_problem_id": "postfix-eval",
+      "anim": {"name": "expr-eval", "kind": "3d"},
+      "hints": [
+        "先弹出的是右操作数：b = st.top(); st.pop(); a = st.top(); st.pop(); 然后算 a op b。写成 b op a 会让 1 2 3 + - 得 4 而不是 -4。",
+        "判断运算符前先看 tok.size() == 1，否则多位数 \"12\" 里的 '2' 可能被误判，负号也不会混进来。",
+        "用 long long 存中间结果，10^6 量级相乘在极端用例下会超出 int。",
+        "扫描结束时栈中只剩一个元素，直接输出 st.top() 即可，不需要再弹。"
+      ]
+    }
+  ]
+}

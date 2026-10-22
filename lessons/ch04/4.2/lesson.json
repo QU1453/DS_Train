@@ -1,0 +1,12 @@
+{
+  "id": "4.2",
+  "chapter": "ch04",
+  "order": 15,
+  "title": "朴素模式匹配算法",
+  "subtitle": "BF 暴力匹配 · 回溯公式 i = i − j + 1 · 六趟手算 · 复杂度",
+  "tags": ["高频", "动画", "代码"],
+  "difficulty": "基础",
+  "minutes": 38,
+  "exam": "BF 基本思想（逐位对齐、失配即回溯）；失配时 i = i − j + 1、j = 0 的推导与套用；S=\"ababcabcacbab\"、T=\"abcac\" 的六趟过程与最终起始下标 5；BFmatching 的循环条件与 return i − j；最好 O(n)、最坏 O(n × m) 的复杂度填空；BF 低效的根源是「失配后丢弃已匹配的部分信息」",
+  "scenes": ["kmp"]
+}

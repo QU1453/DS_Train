@@ -1,0 +1,144 @@
+<h2>1. 二叉树的定义：它不等于「度为 2 的树」</h2>
+
+<p><strong>二叉树</strong>是 n（n ≥ 0）个结点的有限集，它或者是<strong>空二叉树</strong>，或者由一个<strong>根结点</strong>和两棵<strong>互不相交</strong>的、分别称为根结点的<strong>左子树</strong>和<strong>右子树</strong>的二叉树组成。</p>
+
+<div class="blk key">
+  <div class="blk__label">与「度为 2 的树」的四点区别（年年考）</div>
+  <p><strong>① 二叉树可以为空</strong>（n = 0）；而「度为 2 的树」至少有一个结点，不能为空。</p>
+  <p><strong>② 二叉树的左右子树<u>有序</u></strong>，交换后是另一棵二叉树；度为 2 的树是<u>无序</u>的，交换后还是同一棵。</p>
+  <p><strong>③ 二叉树允许某个结点只有一个孩子</strong>（度为 1）；「度为 2 的树」要求每个结点的度只能是 2 或 0。</p>
+  <p><strong>④ 二叉树不是树的特例</strong>，二者是两种不同的逻辑结构 —— 真题原话：「二叉树是树的特殊情形」是<strong>错</strong>的。</p>
+</div>
+
+<p>由此可以立刻推出一个高频结论：<strong>度为 1 的结点在二叉树里是合法的、常见的</strong>，看到题目写「二叉树每个结点都有两棵子树」，直接判错。</p>
+
+<h2>2. 二维演示：五种基本形态与「满 / 完全」的界线</h2>
+
+<p>二叉树总共只有<strong>五种基本形态</strong>，其中三格里有虚线圈——那不是画错，而是「这一边可以空着」。后半段把<strong>满二叉树</strong>和<strong>完全二叉树</strong>并排放在一起，重点看第 5 步那个反例：<strong>编号 6 有结点而 5 空着</strong>，中间出现洞，就不再是完全二叉树。</p>
+
+<div class="anim2d" data-anim="bt-shapes"></div>
+
+<div class="blk memo">
+  <div class="blk__label">两个判定的唯一标准</div>
+  <p><strong>判「满」看数</strong>：高度 h 的二叉树，结点数是否恰为 2<sup>h</sup> − 1。是就是满二叉树。</p>
+  <p><strong>判「完全」看洞</strong>：把结点按层序从 1 编号，编号必须<strong>连续到 n 不断档</strong>。断档 → 不是完全二叉树。</p>
+  <p>两者关系：<strong>满二叉树一定是完全二叉树，完全二叉树不一定是满二叉树</strong>（少一个结点就够了）。</p>
+</div>
+
+<h2>3. 完全二叉树为什么这么重要</h2>
+
+<p>因为只有它能<strong>用一维数组从下标 1 开始连续存储</strong>，不浪费任何位置，也不需要指针。第 i 个结点的双亲、左右孩子都能靠整数除法/乘法<strong>当场算出来</strong>：</p>
+
+<table class="tbl">
+  <thead>
+    <tr><th>要找谁</th><th>公式（编号从 1 开始，n 为总结点数）</th><th>以 n = 6 为例</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>双亲</td><td>i &gt; 1 时：⌊i / 2⌋</td><td>i = 6 → 双亲 3</td></tr>
+    <tr><td>左孩子</td><td>若 2i ≤ n：2i</td><td>i = 3 → 左孩子 6</td></tr>
+    <tr><td>右孩子</td><td>若 2i + 1 ≤ n：2i + 1</td><td>i = 3 → 2·3 + 1 = 7 &gt; 6，<strong>没有</strong>右孩子</td></tr>
+    <tr><td>所在层次</td><td>⌊log<sub>2</sub> i⌋ + 1</td><td>i = 6 → ⌊2.58⌋ + 1 = 3</td></tr>
+    <tr><td>是否有孩子</td><td>2i ≤ n 才有左孩子</td><td>i = 4 → 8 &gt; 6，4 是<strong>叶结点</strong></td></tr>
+  </tbody>
+</table>
+
+<div class="blk exam">
+  <div class="blk__label">这组公式的直接考点</div>
+  <p>给一棵有 1000 个结点的完全二叉树，问「编号 500 的结点有没有右孩子」：2 × 500 + 1 = 1001 &gt; 1000，所以<strong>没有右孩子</strong>，只有左孩子 1000。</p>
+  <p>问「编号 1000 的结点的双亲编号」：⌊1000 / 2⌋ = <strong>500</strong>，而且是右孩子（因为 1000 = 2 × 500）。</p>
+</div>
+
+<h2>4. 五条性质总表</h2>
+
+<table class="tbl">
+  <thead>
+    <tr><th>编号</th><th>内容</th><th>注意</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>性质 1</td><td>第 i 层至多 2<sup>i−1</sup> 个结点</td><td>根是第 <strong>1</strong> 层；是「最多」不是「恰有」</td></tr>
+    <tr><td>性质 2</td><td>高度 h 至多 2<sup>h</sup> − 1 个结点</td><td>性质 1 逐层求和的结果</td></tr>
+    <tr><td>性质 3</td><td><strong>n<sub>0</sub> = n<sub>2</sub> + 1</strong></td><td>对<strong>任意</strong>二叉树成立，与 n<sub>1</sub> 无关</td></tr>
+    <tr><td>性质 4</td><td>n 个结点的完全二叉树，h = ⌊log<sub>2</sub> n⌋ + 1</td><td>也等于 ⌈log<sub>2</sub>(n+1)⌉</td></tr>
+    <tr><td>性质 5</td><td>完全二叉树编号：⌊i/2⌋、2i、2i+1</td><td>必须<strong>从 1 开始</strong>编号；从 0 开始公式全变</td></tr>
+  </tbody>
+</table>
+
+<h2>5. 二维演示：五条性质是怎么来的</h2>
+
+<p>性质不能背结论，要能当场推。前半段用一棵三层满二叉树加一层虚位，说明「每层翻倍」怎么变成 2<sup>i−1</sup>、怎么加出 2<sup>h</sup> − 1；后半段换一棵树<strong>按度给结点上色</strong>，用<strong>两条路数边数</strong>推出 n<sub>0</sub> = n<sub>2</sub> + 1。</p>
+
+<div class="anim2d" data-anim="bt-prop"></div>
+
+<div class="blk def">
+  <div class="blk__label">性质 3 的证明（两步，务必会写）</div>
+  <p><strong>路径一（按树数边）</strong>：n 个结点的树有 n − 1 条边，因为除根外每个结点恰好一条入边。</p>
+  <p><strong>路径二（按度数边）</strong>：度 2 的结点贡献 2 条、度 1 贡献 1 条、叶子贡献 0 条，故边数 = n<sub>1</sub> + 2n<sub>2</sub>。</p>
+  <p>两式相等：n<sub>0</sub> + n<sub>1</sub> + n<sub>2</sub> − 1 = n<sub>1</sub> + 2n<sub>2</sub>，消去 n<sub>1</sub> 得 <strong>n<sub>0</sub> = n<sub>2</sub> + 1</strong>。</p>
+</div>
+
+<h2>6. 四类计算模板（照着套就行）</h2>
+
+<table class="tbl">
+  <thead>
+    <tr><th>题目长相</th><th>用的式子</th><th>例题</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>已知叶子数，求度为 2 的结点数</td>
+      <td>n<sub>2</sub> = n<sub>0</sub> − 1</td>
+      <td>叶结点 124 个 → 度为 2 的结点 123 个</td>
+    </tr>
+    <tr>
+      <td>三种度都给了，求总结点数</td>
+      <td>n = n<sub>0</sub> + n<sub>1</sub> + n<sub>2</sub>，且 n<sub>0</sub> = n<sub>2</sub> + 1</td>
+      <td>n<sub>2</sub> = 10、n<sub>1</sub> = 5 → n<sub>0</sub> = 11，n = 26</td>
+    </tr>
+    <tr>
+      <td>完全二叉树给了 n，求叶结点 / 高度 / 度 1 结点数</td>
+      <td>n<sub>0</sub> = ⌈n/2⌉，h = ⌊log<sub>2</sub> n⌋ + 1，n<sub>1</sub> = n 偶 ? 1 : 0</td>
+      <td>n = 1000 → n<sub>0</sub> = 500、n<sub>1</sub> = 1、n<sub>2</sub> = 499、h = 10</td>
+    </tr>
+    <tr>
+      <td>完全二叉树给 h，求结点数的取值<strong>范围</strong></td>
+      <td>2<sup>h−1</sup> ≤ n ≤ 2<sup>h</sup> − 1</td>
+      <td>h = 10 → 512 ≤ n ≤ 1023</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="blk exam">
+  <div class="blk__label">真题精算：n = 1000 的完全二叉树</div>
+  <p><strong>高度</strong>：2<sup>9</sup> − 1 = 511 &lt; 1000 ≤ 1023 = 2<sup>10</sup> − 1，所以 h = <strong>10</strong>（也可直接 ⌊log<sub>2</sub> 1000⌋ + 1 = 9 + 1）。</p>
+  <p><strong>叶结点</strong>：n 为偶数 → n<sub>1</sub> = 1；由 1000 = n<sub>0</sub> + 1 + (n<sub>0</sub> − 1) 得 n<sub>0</sub> = <strong>500</strong>。</p>
+  <p><strong>校验</strong>：500 + 1 + 499 = 1000，且 500 = 499 + 1，两条都成立。</p>
+</div>
+
+<div class="blk key">
+  <div class="blk__label">反过来问：124 个叶结点的完全二叉树最多几个结点</div>
+  <p>n<sub>0</sub> = 124 → 若 n 为偶数，n<sub>1</sub> = 1、n<sub>2</sub> = 123，n = 248；若 n 为奇数，n<sub>1</sub> = 0、n<sub>2</sub> = 123，n = 247。</p>
+  <p>题目问「最多」，取 <strong>248</strong>。这类题一定先分清 n 的奇偶，再决定 n<sub>1</sub> 取 0 还是 1。</p>
+</div>
+
+<h2>7. 易错命题对照</h2>
+
+<table class="tbl">
+  <thead>
+    <tr><th>命题</th><th>判</th><th>理由</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>二叉树中每个结点都有两棵子树</td><td><strong>错</strong></td><td>叶子度 0、单分支结点度 1 都合法</td></tr>
+    <tr><td>度为 2 的树就是二叉树</td><td><strong>错</strong></td><td>二叉树有序、可空；度为 2 的树无序、非空</td></tr>
+    <tr><td>二叉树是树的特殊情况</td><td><strong>错</strong></td><td>两种不同的逻辑结构，不是包含关系</td></tr>
+    <tr><td>完全二叉树中不存在度为 1 的结点</td><td><strong>错</strong></td><td>n 为偶数时恰有 1 个度 1 的结点</td></tr>
+    <tr><td>满二叉树一定是完全二叉树</td><td><strong>对</strong></td><td>每层填满 → 编号自然连续</td></tr>
+    <tr><td>二叉树第 i 层恰有 2<sup>i−1</sup> 个结点</td><td><strong>错</strong></td><td>是「至多」，只有满二叉树才取等号</td></tr>
+    <tr><td>n<sub>0</sub> = n<sub>1</sub> + 1</td><td><strong>错</strong></td><td>是 n<sub>0</sub> = n<sub>2</sub> + 1，别记串号</td></tr>
+  </tbody>
+</table>
+
+<div class="blk quote">
+  <div class="blk__label">王道原文</div>
+  <p>「二叉树是有序树，即使树中结点只有一棵子树，也要区分它是左子树还是右子树。」</p>
+</div>
+
+<p>完成下方选择题后，进入下一节 <strong>5.3 二叉树的存储结构</strong>。</p>

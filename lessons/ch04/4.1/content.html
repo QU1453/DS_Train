@@ -1,0 +1,250 @@
+<h2>4.1 串的定义和基本操作</h2>
+
+<p>课件用四个问题开场：<strong>查毒程序</strong>要在一整块文件内容里搜索病毒特征码，<strong>搜索引擎</strong>要在海量网页中找出含关键词的页面，<strong>Office 的查找功能</strong>要在文档里定位一段文字，<strong>作业相似度检测</strong>要比对两份代码片段的重复率。这四件事本质上是同一个动作——<strong>在一个长串里找一个短串</strong>。这就是「串」这一章要解决的问题，而它真正的核心算法只有一个：<strong>模式匹配</strong>（4.2、4.3 两节）。</p>
+
+<div class="blk memo">
+  <div class="blk__label">本文约定</div>
+  <p>串中字符下标从 <strong>0</strong> 开始计；串的<strong>长度不含</strong>结尾的 <code>'\0'</code>；描述「子串的位置」时按课件的定义用<strong>从 1 开始的序号</strong>，而写代码返回的是<strong>从 0 开始的下标</strong>——两种口径相差 1，做题时先看清题目问的是哪一种。</p>
+</div>
+
+<h2>1. 串是什么</h2>
+
+<div class="blk def">
+  <div class="blk__label">定义：串（String）</div>
+  <p><strong>由零个或多个字符组成的有限序列</strong>，记作 <code>S = "a1 a2 … an"</code>（n ≥ 0）。其中每个分量是单个字符，n 称为<strong>串的长度</strong>；n = 0 时称为<strong>空串</strong>。</p>
+</div>
+
+<p>串是<strong>内容受限的线性表</strong>：逻辑结构仍是线性表（除首尾外每个字符有唯一前驱和后继），只是额外规定<strong>每个元素必须是单个字符</strong>。正因为元素类型被限制成字符，「两个串是否相等」才成为一个有意义的问题——一般线性表不谈「相等」，而串可以逐字符比较大小与相等。</p>
+
+<table class="tbl">
+  <thead>
+    <tr><th>术语</th><th>含义</th><th>以 S = "hello" 为例</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>空串</td><td>长度为 0 的串，写作 <code>""</code></td><td><code>""</code>，长度 0</td></tr>
+    <tr><td>空格串</td><td>由一个或多个<strong>空格</strong>组成的串</td><td><code>"  "</code>，长度 2</td></tr>
+    <tr><td>子串</td><td>串中<strong>任意连续</strong>字符组成的子序列</td><td><code>"ell"</code>、<code>"llo"</code></td></tr>
+    <tr><td>主串</td><td>包含子串的那个串</td><td><code>"hello"</code></td></tr>
+    <tr><td>模式串</td><td>模式匹配中被查找的那个短串</td><td>见 4.2 的 <code>T</code></td></tr>
+    <tr><td>子串的位置</td><td>子串的<strong>第一个字符</strong>在主串中的序号</td><td><code>"ell"</code> 的位置是 2</td></tr>
+  </tbody>
+</table>
+
+<div class="blk warn">
+  <div class="blk__label">易错点一：空串不是空格串</div>
+  <p>空串 <code>""</code> 的长度是 <strong>0</strong>，里面什么也没有；空格串 <code>"  "</code> 的长度是 <strong>2</strong>，里面确实存了两个空格字符。两者在任何存储结构下的表示都不同，选择题常拿它们互换来挖坑。</p>
+</div>
+
+<div class="blk warn">
+  <div class="blk__label">易错点二：子串必须连续</div>
+  <p>S = "hello" 中 <code>"hlo"</code> <strong>不是</strong>子串，因为字符不连续——那叫子序列。另一个高频结论：长度为 n 的串，<strong>非空子串共 n(n+1)/2 个</strong>（含自身），若把空串也算上则是 <strong>n(n+1)/2 + 1</strong> 个。以 n = 5 为例：15 个非空子串，加空串共 16 个。</p>
+</div>
+
+<div class="blk exam">
+  <div class="blk__label">两个串相等的充要条件（课件原文）</div>
+  <p><strong>如果两个串的长度相等且对应字符都相等，则两个串相等。</strong> 两个条件缺一不可：<code>"abc"</code> 与 <code>"abc "</code> 长度不同，不相等；<code>"abc"</code> 与 <code>"abd"</code> 长度相同但第 3 个字符不同，也不相等。</p>
+</div>
+
+<h3>二维演示：逐字符看清空串、空格串与子串</h3>
+
+<p>下面用 <code>S = "datastructure"</code>（13 个字符）把本节三个易错点一次性演完：先逐格标出位序 1～13，再把连续的 <code>struct</code> 框成子串（位序 5 起），最后并排对比<strong>空串</strong>（长度 0）与<strong>空格串</strong>（长度 3），末尾给出「两个串相等」的判定条件。</p>
+
+<div class="anim2d" data-anim="string-basic"></div>
+
+<h2>2. 串的存储结构</h2>
+
+<h3>2.1 顺序串：三种表示长度的方法</h3>
+
+<p>顺序串<strong>用数组存储串中的字符序列</strong>，于是立刻遇到一个问题：<strong>如何表示串的长度？</strong>课件给了三种方案，各有代价。</p>
+
+<table class="tbl">
+  <thead>
+    <tr><th>方案</th><th>做法</th><th>代价 / 局限</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>① 用一个变量存长度</td>
+      <td>数组存字符，另设 <code>length</code> 变量记录长度</td>
+      <td>多占一个整型空间；求长度 <strong>O(1)</strong>，最常用</td>
+    </tr>
+    <tr>
+      <td>② 串尾加终结符 <code>'\0'</code></td>
+      <td>在串末尾存一个不会在串中出现的特殊字符（空字符 NULL）</td>
+      <td>C 语言风格；求长度需<strong>从头扫到 '\0'</strong>，为 O(n)，且<strong>串中不能含 '\0'</strong></td>
+    </tr>
+    <tr>
+      <td>③ 0 号单元存长度</td>
+      <td>数组 0 号单元放长度，串值从 1 号单元开始存</td>
+      <td>求长度 O(1)、不占额外变量；但<strong>字符下标从 1 起</strong>，与「下标 0 起」的算法不一致，容易差 1</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="blk key">
+  <div class="blk__label">关键结论：方案 ③ 的隐藏代价</div>
+  <p>方案 ③ 把长度塞进 <code>data[0]</code>，代价是<strong>所有字符整体右移一格</strong>：第 1 个字符在 <code>data[1]</code>、第 i 个在 <code>data[i]</code>。因此凡是「第 i 个字符」的公式都要从 <code>data[i]</code> 改成 <code>data[i]</code>（1 基），循环起点也要从 0 改成 1。本课程后面的代码统一采用<strong>方案 ①/C 风格</strong>，即下标 0 起、长度单独记。</p>
+</div>
+
+<h3>2.2 链接串：压缩与非压缩</h3>
+
+<p>链接串<strong>用链接存储结构存储串</strong>，课件把它分为两种形式：</p>
+
+<ul>
+  <li><strong>非压缩形式</strong>：每个结点只存<strong>一个字符</strong>。结构简单，但每个字符都要配一个指针域，<strong>存储密度极低</strong>。</li>
+  <li><strong>压缩形式</strong>：每个结点存<strong>多个字符</strong>（一个数组），指针域被多个字符分摊，<strong>存储密度提高</strong>；代价是插入、删除一个字符可能引起结点内部的元素搬移与结点分裂。</li>
+</ul>
+
+<div class="blk def">
+  <div class="blk__label">存储密度</div>
+  <p><strong>存储密度 = 数据元素本身占用的存储量 ÷ 整个结点结构占用的存储量。</strong> 非压缩链接串每个结点存 1 个字符（1 字节）+ 1 个指针（4 或 8 字节），存储密度不足 1/5；压缩形式每结点存 k 个字符，存储密度约为 <code>k / (k + 指针)</code>，k 越大越接近 1。</p>
+</div>
+
+<div class="blk memo">
+  <div class="blk__label">为什么串很少用链表</div>
+  <p>串的基本操作几乎都是<strong>整段扫描</strong>（比较、匹配、求子串），而不是单点插删。<strong>顺序存储的随机访问 + 连续内存的缓存友好性</strong>在这种访问模式下优势极大，所以实际实现（包括 <code>std::string</code>）都用顺序存储。链表在串上只在「频繁插入删除的文本编辑器」这类场景才出现。</p>
+</div>
+
+<h2>3. 串的基本操作</h2>
+
+<table class="tbl">
+  <thead>
+    <tr><th>操作</th><th>含义</th><th>时间复杂度</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>StrAssign(&amp;T, chars)</code></td><td>赋值：把 chars 赋给 T</td><td>O(n)</td></tr>
+    <tr><td><code>StrCopy(&amp;T, S)</code></td><td>复制：由串 S 复制得 T</td><td>O(n)</td></tr>
+    <tr><td><code>StrEmpty(S)</code></td><td>判空：空串返回 true</td><td>O(1)</td></tr>
+    <tr><td><code>StrCompare(S, T)</code></td><td>比较：按字典序逐字符比，S &gt; T 返回正、相等返回 0、S &lt; T 返回负</td><td>O(min(n, m))</td></tr>
+    <tr><td><code>StrLength(S)</code></td><td>求串长</td><td>O(1) 或 O(n)，取决于长度表示法</td></tr>
+    <tr><td><code>SubString(&amp;Sub, S, pos, len)</code></td><td>求子串：用 Sub 返回 S 中第 pos 个字符起、长 len 的子串</td><td>O(len)</td></tr>
+    <tr><td><code>Concat(&amp;T, S1, S2)</code></td><td>串连接：用 T 返回 S1 与 S2 拼接成的新串</td><td>O(n + m)</td></tr>
+    <tr><td><code>Index(S, T)</code></td><td>定位：返回子串 T 在主串 S 中<strong>首次出现的位置</strong>，不存在返回 0</td><td>O(n × m)，即模式匹配</td></tr>
+    <tr><td><code>ClearString(&amp;S)</code> / <code>DestroyString(&amp;S)</code></td><td>清空 / 销毁串</td><td>O(1)</td></tr>
+  </tbody>
+</table>
+
+<div class="blk key">
+  <div class="blk__label">最小操作子集（考研常问）</div>
+  <p>串的<strong>最小操作子集</strong>是：<strong>串赋值 StrAssign、串比较 StrCompare、求串长 StrLength、串连接 Concat、求子串 SubString</strong>。这五个操作不能用其他操作代替，反过来「求子串位置 Index」「清空」「销毁」等都可以由它们组合实现。其中 <code>Index</code> 就是本章的核心问题——模式匹配。</p>
+</div>
+
+<h2>4. 算法题一：颠倒单词在串中的出现顺序</h2>
+
+<div class="blk quote">
+  <div class="blk__label">课件原题</div>
+  <p>编写一个函数来颠倒单词在字符串里的出现顺序。例如把字符串 <code>"Do or do not, there is no try. "</code> 转换为 <code>"try. no is there not, do or Do"</code>。假设所有单词都以空格为分隔符，<strong>标点符号也当做字母来对待</strong>。请对设计思路做出解释，并对解决方案的执行效率进行评估。</p>
+</div>
+
+<p>最直接的想法是从尾向头逐个取单词、依次追加到结果串——需要 O(n) 的额外空间。更好的做法是<strong>两次翻转</strong>，可以<strong>原地</strong>完成：</p>
+
+<ol>
+  <li>把<strong>整个串</strong>翻转一次。这样单词的<strong>先后顺序</strong>反了，但每个单词自己也被翻反了。</li>
+  <li>再把<strong>每个单词内部</strong>各自翻转一次，单词恢复原样，而顺序保持反的。</li>
+</ol>
+
+<pre class="formula">// 反转 s[lo..hi]
+void Reverse(char s[], int lo, int hi) {
+    while (lo &lt; hi) {
+        char t = s[lo];  s[lo] = s[hi];  s[hi] = t;
+        lo++;  hi--;
+    }
+}
+
+void ReverseWords(char s[]) {
+    int n = strlen(s);
+    Reverse(s, 0, n - 1);              // 第 1 步：整体翻转
+    int i = 0;
+    while (i &lt; n) {
+        while (i &lt; n &amp;&amp; s[i] == ' ') i++;   // 跳过分隔空格
+        int j = i;
+        while (j &lt; n &amp;&amp; s[j] != ' ') j++;   // 定位单词 s[i..j-1]
+        Reverse(s, i, j - 1);               // 第 2 步：单词内部翻回来
+        i = j;
+    }
+}</pre>
+
+<p>以 "Do or do not" 为例：整体翻转得 <code>"ton od ro oD"</code>，再逐词翻转得 <code>"not do or Do"</code>——顺序颠倒、单词完好。</p>
+
+<div class="blk key">
+  <div class="blk__label">效率评估</div>
+  <p>整体翻转扫描 n 次，逐词翻转合计再扫描 n 次，总计 <strong>约 2n 次交换，时间 O(n)</strong>；只用 <code>t</code>、<code>i</code>、<code>j</code> 三个临时变量，<strong>额外空间 O(1)</strong>。这比「从尾向头取词 + 拼接」的 O(n) 空间方案更优。</p>
+</div>
+
+<div class="blk warn">
+  <div class="blk__label">两个边界</div>
+  <p>① 题目说<strong>标点当字母</strong>，所以 <code>"try."</code> 是一个整体，不能按标点切分；② 若串中有<strong>连续多个空格</strong>，第 2 步的「跳过分隔空格」循环会把它们整体跳过——翻转后这些空格仍留在原顺序位置上，不影响结果，但不能假设「恰好一个空格」。</p>
+</div>
+
+<h2>5. 算法题二：删除特定字符</h2>
+
+<div class="blk quote">
+  <div class="blk__label">课件原题</div>
+  <p>编写一个高效率的函数来删除字符串里的给定字符，调用模型为 <code>void RemoveChars(char str[], char remove[]);</code>。注意 <code>remove</code> 中的所有字符都必须从 <code>str</code> 中删除干净。例如 str 是 <code>"Battle of the Vowels: Hawaii vs. Grozny"</code>、remove 是 <code>"aeiou"</code>，函数应把 str 变为 <code>"Bttl f th Vwls: Hw vs. Grzny"</code>。请对设计思路做出解释，并对解决方案的执行效率进行评估。</p>
+</div>
+
+<p>朴素做法是「对 str 的每个字符，都在 remove 里线性查一遍」——时间 <strong>O(n × m)</strong>。高效做法的关键是<strong>用空间换掉内层循环</strong>：字符只有 256 种取值，可以开一个 256 个布尔量的<b>删除标记表</b>，先扫一遍 remove 建表，再扫一遍 str 原地压缩。</p>
+
+<pre class="formula">void RemoveChars(char str[], char remove[]) {
+    bool del[256] = {false};
+    for (int i = 0; remove[i] != '\0'; i++)
+        del[(unsigned char)remove[i]] = true;      // ① 建表 O(m)
+
+    int k = 0;                                     // k 是「写指针」
+    for (int i = 0; str[i] != '\0'; i++)           // ② 双指针原地压缩 O(n)
+        if (!del[(unsigned char)str[i]])
+            str[k++] = str[i];                     // 保留的字符前移
+    str[k] = '\0';                                 // ③ 补上新的结束符
+}</pre>
+
+<div class="blk key">
+  <div class="blk__label">为什么要用 unsigned char 强制转换</div>
+  <p>ASCII 字符本身是 0~127，但 <code>char</code> 在多数编译器上是<strong>有符号</strong>的，中文、UTF-8 高位字节会被解释成负数，直接用作下标就是<strong>数组越界</strong>。转成 <code>unsigned char</code> 后取值范围固定为 0~255，正好覆盖 256 个单元。</p>
+</div>
+
+<div class="blk memo">
+  <div class="blk__label">效率对比</div>
+  <p>朴素法：外层 n 次 × 内层 m 次 = <strong>O(n × m)</strong>。建表法：建表 m 次 + 扫描 n 次 = <strong>O(n + m)</strong>，且 256 个 bool 只占 256 字节，是常数空间。当 m 较大（比如要删掉 20 个元音与标点）时提速非常明显——这就是「哈希思想」的最简形态。注意 <code>k</code> 永远不超过 <code>i</code>，所以<strong>原地压缩不会覆盖还没读到的字符</strong>。</p>
+</div>
+
+<h2>6. ASCII 与字符比较</h2>
+
+<p>串的比较本质上是<strong>字符的比较</strong>，而字符比较靠的是它的编码值。课件特别标出了 <code>a = 97</code>，需要记住的关键数字如下：</p>
+
+<table class="tbl">
+  <thead>
+    <tr><th>字符</th><th>ASCII</th><th>用途</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>'0'</code> ~ <code>'9'</code></td><td>48 ~ 57</td><td>数字字符连续，<code>'5' - '0' = 5</code></td></tr>
+    <tr><td><code>'A'</code> ~ <code>'Z'</code></td><td>65 ~ 90</td><td>大写字母连续</td></tr>
+    <tr><td><code>'a'</code> ~ <code>'z'</code></td><td>97 ~ 122</td><td>小写字母连续；大小写相差 <strong>32</strong></td></tr>
+    <tr><td><code>' '</code>（空格）</td><td>32</td><td>最小的可见分隔符</td></tr>
+    <tr><td><code>'\0'</code></td><td>0</td><td>串结束标志，比任何可见字符都小</td></tr>
+  </tbody>
+</table>
+
+<div class="blk memo">
+  <div class="blk__label">字典序的三条判定规则</div>
+  <p>比较串 S 与 T：① 从第 1 个字符开始逐对比较，<strong>遇到第一对不同字符</strong>时，该字符 ASCII 大的串更大；② 若一直比到其中一个串结束都相同，则<strong>较长的串更大</strong>；③ 长度与字符全部相同才<strong>相等</strong>。例：<code>"abc" &lt; "abd"</code>、<code>"ab" &lt; "abc"</code>、<code>"Z" &lt; "a"</code>（90 &lt; 97，<strong>大写字母全部小于小写字母</strong>）。</p>
+</div>
+
+<h2>7. 小结与作业</h2>
+
+<div class="blk exam">
+  <div class="blk__label">本节典型问法</div>
+  <ul>
+    <li>串与线性表的关系 —— 串是<strong>内容受限</strong>的线性表，元素只能是字符。</li>
+    <li>空串与空格串 —— 长度分别是 <strong>0</strong> 与<strong>空格个数</strong>。</li>
+    <li>长度为 n 的串的子串个数 —— 非空 <strong>n(n+1)/2</strong>，含空串再加 <strong>1</strong>。</li>
+    <li>顺序串表示长度的三种方法 —— 变量 / <code>'\0'</code> 结尾 / 0 号单元，各自的代价见 2.1 的表。</li>
+    <li>串的最小操作子集 —— 赋值、比较、求长、连接、求子串，共 <strong>5</strong> 个。</li>
+    <li>一次比较两个串是否相等，最少需要比较（　）次 —— <strong>长度不等时 1 次即可判定不相等</strong>，长度相等时需比到首个不同字符或串尾。</li>
+  </ul>
+</div>
+
+<div class="blk quote">
+  <div class="blk__label">作业（课件原文）</div>
+  <p><strong>请完成第 4 章习题中的 4.7 和 4.8。</strong> 另外把本节两道算法题（颠倒单词、删除字符）在判题区各写一遍，注意题目要求「对执行效率进行评估」，即代码之外还要能说清时间与空间复杂度。</p>
+</div>
+
+<p>串的存储与基本操作到此为止。接下来进入本章唯一的核心算法：<strong>在主串中查找模式串</strong>。4.2 先看最朴素的暴力做法，再看它到底浪费了什么。</p>

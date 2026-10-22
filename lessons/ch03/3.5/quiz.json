@@ -1,0 +1,119 @@
+{
+  "choice": [
+    {
+      "id": "q1",
+      "stem": "（课件 Class Quiz）一个栈的进栈序列是 a，b，c，d，e，则<strong>不可能</strong>得到的栈输出序列是（　）。",
+      "options": [
+        "edcba",
+        "dceab",
+        "abcde",
+        "decba"
+      ],
+      "answer": 1,
+      "explain": "<code>dceab</code> 中 <code>a</code> 排在 <code>b</code> 之前，但 a 比 b 早进栈：a 出栈时 b 必然已在栈中并被压在 a 之下，想先出 a 就必须先出 b，矛盾，故选 B。<code>edcba</code>（全逆序）、<code>abcde</code>（边进边出）、<code>decba</code> 均可模拟得到。"
+    },
+    {
+      "id": "q2",
+      "stem": "（2010 统考）若元素 a, b, c, d, e, f 依次进栈，允许进栈、退栈操作交替进行，但<strong>不允许连续三次进行退栈</strong>工作，则不可能得到的出栈序列是（　）。",
+      "options": [
+        "dcebfa",
+        "cbdaef",
+        "bcaefd",
+        "afedcb"
+      ],
+      "answer": 3,
+      "explain": "快速判据：序列中若出现<strong>长度 ≥ 3 的连续逆序子序列</strong>，就必然需要连续退栈 3 次以上，故不可能。<code>afedcb</code> 的后 5 位 <code>fedcb</code> 是长度 5 的连续逆序，故选 D。其余三项的最长连续逆序长度都是 2。",
+      "anim": {"name": "stack-seq", "kind": "3d"}
+    },
+    {
+      "id": "q3",
+      "stem": "（2011 统考）元素 a, b, c, d, e 依次进入初始为空的栈中，若元素进栈后可停留、可出栈，直到所有元素都出栈，则在所有可能的出栈序列中，以元素 <strong>d</strong> 开头的序列个数是（　）。",
+      "options": [
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "answer": 1,
+      "explain": "d 第一个出栈，意味着 a、b、c 已在栈内且 e 尚未进栈。此后 e 只有「马上进马上出」和「留到最后」两种安排，栈内 a、b、c 因受「c 在 b 前、b 在 a 前」的约束只能贡献 2 种排列，枚举得 <code>decba / dceba / dcbea / dcbae</code> 共 <strong>4</strong> 种，故选 B。"
+    },
+    {
+      "id": "q4",
+      "stem": "（2009 统考）设栈 S 和队列 Q 初始均为空，元素 a, b, c, d, e, f, g 依次进入栈 S，每个元素出栈后立即进入队列 Q，且 7 个元素<strong>出队</strong>顺序为 <code>b d c f e a g</code>，则栈 S 的<strong>容量至少</strong>是（　）。",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": 2,
+      "explain": "出队顺序 = 出栈顺序。模拟：压 a、b 弹 b（栈 <code>{a}</code>）→ 压 c、d 弹 d（栈 <code>{a,c,d}</code>，<strong>峰值 3</strong>）→ 弹 c → 压 e、f 弹 f → 弹 e、弹 a → 压 g 弹 g。峰值深度为 <strong>3</strong>，故选 C。"
+    },
+    {
+      "id": "q5",
+      "stem": "循环队列的数组容量 <code>MaxSize = 50</code>，采用「牺牲一个单元」的方法区分队空与队满，则队列中最多能存放的元素个数是（　）。",
+      "options": [
+        "48",
+        "49",
+        "50",
+        "51"
+      ],
+      "answer": 1,
+      "explain": "必须空出一格作为「满」的标记，因此实际可用单元为 <code>MaxSize − 1 = 49</code>，选 B。若改用 <code>flag</code> 或 <code>num</code> 计数法，才能存满 50 个。"
+    },
+    {
+      "id": "q6",
+      "stem": "<code>8</code> 阶三对角矩阵（非零元素满足 <code>|i − j| ≤ 1</code>）按行优先压缩存储，需要的一维数组长度为（　）。",
+      "options": [
+        "22",
+        "24",
+        "16",
+        "15"
+      ],
+      "answer": 0,
+      "explain": "三对角矩阵长度为 <code>3n − 2</code>（中间各行 3 个、首末行各 2 个），代入 <code>n = 8</code> 得 <code>24 − 2 = 22</code>，故选 A。"
+    },
+    {
+      "id": "q7",
+      "stem": "对称矩阵按行优先、只存下三角（含主对角线）压入一维数组，下标从 0 开始，则 <code>a[2][7]</code> 对应的一维下标是（　）。",
+      "options": [
+        "9",
+        "23",
+        "30",
+        "37"
+      ],
+      "answer": 2,
+      "explain": "<code>i = 2 &lt; j = 7</code> 落在上三角，先利用对称性交换为 <code>a[7][2]</code>，再代公式 <code>k = 7×8/2 + 2 = 28 + 2 = 30</code>，故选 C。若忘掉交换、直接代 <code>2×3/2 + 7 = 10</code>，得到的 10 是错误答案（选项里放了 <code>9</code> 这类干扰值正是提醒你分清起点）。"
+    },
+    {
+      "id": "q8",
+      "stem": "用两个栈 <code>in</code> 与 <code>out</code> 实现一个队列，入队一律压入 <code>in</code>，出队时若 <code>out</code> 为空则把 <code>in</code> 全部倒入 <code>out</code> 再弹。该方案每个元素的<strong>均摊</strong>时间复杂度为（　）。",
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n²)"
+      ],
+      "answer": 0,
+      "explain": "每个元素最多被搬运两次（进 <code>in</code> 一次、进 <code>out</code> 一次），总操作数与元素个数成正比，<strong>均摊 O(1)</strong>，故选 A。虽然单次出队最坏可能是 O(n)，但摊到每次操作上仍是常数。"
+    }
+  ],
+  "code": [
+    {
+      "id": "c1",
+      "title": "用两个栈实现一个队列",
+      "prompt": "<p>请<strong>只用两个栈</strong>（<code>stack&lt;long long&gt; in</code> 与 <code>stack&lt;long long&gt; out</code>）实现一个队列，并支持 <code>push</code> 与 <code>pop</code> 两种操作。</p><p>请从标准输入读入数据，把结果输出到标准输出。</p><p><strong>输入格式</strong></p><ul><li>第 1 行：一个整数 <code>q</code>，表示操作个数（<code>1 ≤ q ≤ 200000</code>）；</li><li>接下来 <code>q</code> 行，每行为 <code>push x</code>（把整数 <code>x</code> 入队，<code>|x| ≤ 10<sup>9</sup></code>）或 <code>pop</code>（出队一个元素）。</li></ul><p><strong>输出格式</strong></p><ul><li>对每个 <code>pop</code> 操作输出一行：成功则输出出队的元素，队列为空则输出 <code>EMPTY</code>。</li></ul><p><strong>样例</strong></p><ul><li>输入：<code>9</code> / <code>push 1</code> / <code>push 2</code> / <code>push 3</code> / <code>pop</code> / <code>pop</code> / <code>push 4</code> / <code>pop</code> / <code>pop</code> / <code>pop</code></li><li>输出：<code>1</code> / <code>2</code> / <code>3</code> / <code>4</code> / <code>EMPTY</code>（逐行）</li></ul><p><strong>要求</strong></p><ul><li>必须遵守「<strong>只有 <code>out</code> 为空时才能把 <code>in</code> 倒过去</strong>」这一条，否则会打乱 <code>out</code> 中已有元素的顺序；</li><li><code>q</code> 最大到 200000，务必保证均摊 O(1)，不能每次 <code>pop</code> 都无条件倒栈。</li></ul>",
+      "pseudo_reference": "// 思路：in 负责入队，out 负责出队；反两次 = 正序\n\n两个栈 in、out\n重复 q 次，读入操作 op：\n    若 op == \"push\"：\n        读入 x；in.push(x)\n    否则（op == \"pop\"）：\n        若 out 为空：\n            当 in 非空：out.push(in.top()); in.pop()\n        若 out 仍为空：输出 \"EMPTY\"\n        否则：输出 out.top()，然后 out.pop()",
+      "cpp_reference": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int q;\n    if (!(cin >> q)) return 0;\n\n    stack<long long> in, out;\n\n    while (q--) {\n        string op;\n        cin >> op;\n        if (op == \"push\") {\n            long long x;\n            cin >> x;\n            in.push(x);\n        } else {\n            if (out.empty()) {\n                while (!in.empty()) {\n                    out.push(in.top());\n                    in.pop();\n                }\n            }\n            if (out.empty()) {\n                cout << \"EMPTY\\n\";\n            } else {\n                cout << out.top() << \"\\n\";\n                out.pop();\n            }\n        }\n    }\n    return 0;\n}",
+      "starter_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int q;\n    cin >> q;\n\n    stack<long long> in, out;\n\n    while (q--) {\n        string op;\n        cin >> op;\n        if (op == \"push\") {\n            long long x;\n            cin >> x;\n            // TODO: 入队就是压入 in\n\n        } else {\n            // TODO: 只有当 out 为空时，才把 in 里的元素逐个弹出并压入 out\n\n            // TODO: 若倒完之后 out 仍为空，输出 EMPTY；\n            //       否则输出 out 的栈顶元素，并把它弹出\n\n        }\n    }\n    return 0;\n}",
+      "judge_problem_id": "two-stacks-queue",
+      "anim": {"name": "stack-queue", "kind": "3d"},
+      "hints": [
+        "两个栈的分工是固定的：in 只管入队，out 只管出队。不要把 push 也往 out 里放。",
+        "倾倒（把 in 全部搬到 out）必须加条件 if (out.empty())，否则会把 out 里尚未出队的元素顺序彻底打乱。",
+        "判断队空要用「倒完之后 out 是否仍为空」，而不是用 in 是否为空 —— 元素可能正躺在 out 里。",
+        "q 最大 200000，若每次 pop 都无条件倒栈会退化成 O(n²)，务必只在 out 为空时倒。"
+      ]
+    }
+  ]
+}

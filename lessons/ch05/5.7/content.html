@@ -1,0 +1,339 @@
+<h2>1. 换一种用法：用树来压缩</h2>
+
+<p>前六节都在把树当<strong>查找结构</strong>用。这一节换用途——把树当<strong>编码器</strong>：给定若干字符和它们的出现次数，设计一套 0/1 编码，让整篇电文的总位数<strong>最少</strong>。</p>
+
+<p>定长编码把每个字符看成一模一样重：4 个字符就各给 2 位。可一段电文里某些字符出现几千次、某些只出现几次，让它们位数相同显然是浪费。<strong>高频用短码、低频用长码</strong>，这就是不等长编码。但不等长会带来新麻烦：解码时会串位。</p>
+
+<div class="blk def">
+  <div class="blk__label">前缀编码（prefix code）</div>
+  <p>任何一个编码<strong>都不是</strong>另一个编码的前缀。例：<code>{0, 10, 110, 111}</code> 是前缀码；<code>{0, 01, 11}</code> 不是——<code>0</code> 是 <code>01</code> 的前缀，收到 <code>011</code> 时分不清是 <code>0|11</code> 还是 <code>01|1</code>。</p>
+  <p>前缀码<strong>不需要分隔符</strong>就能唯一解码，这是它被采用的全部理由。</p>
+  <p>而只要把<strong>所有字符都放在二叉树的叶子上</strong>，从根到叶的路径（左走记 0、右走记 1）天然就是前缀码：一个叶子不可能是另一个叶子的祖先。于是「设计最优编码」就变成了「造一棵合适的二叉树」。</p>
+</div>
+
+<div class="html-fig">
+  <div class="html-fig__hd">
+    <span class="html-fig__no">Fig 1</span>
+    <span class="html-fig__tt">前缀码 = 所有字符都落在叶子上</span>
+    <span class="html-fig__as">左走记 0 · 右走记 1</span>
+  </div>
+  <div class="html-fig__bd">
+    <div class="fig-cols fig-cols--l">
+      <div>
+        <div class="fig-pane__h"><span class="dot dot--ok"></span>前缀码 {0, 10, 110, 111}</div>
+        <svg viewBox="36 8 306 240" role="img" aria-label="四个字符全部位于叶子的二叉树">
+          <path class="fg-e" d="M160 26 L58 86"/>
+          <path class="fg-e" d="M160 26 L252 86"/>
+          <path class="fg-e" d="M252 86 L152 148"/>
+          <path class="fg-e" d="M252 86 L296 148"/>
+          <path class="fg-e" d="M296 148 L252 208"/>
+          <path class="fg-e" d="M296 148 L322 208"/>
+          <text class="fg-t--dim" x="102" y="50" text-anchor="middle">0</text>
+          <text class="fg-t--dim" x="214" y="50" text-anchor="middle">1</text>
+          <circle class="fg-n fg-n--in" cx="160" cy="26" r="10"/>
+          <text class="fg-t--m" x="160" y="30" text-anchor="middle">18</text>
+          <circle class="fg-n fg-n--in" cx="252" cy="86" r="10"/>
+          <text class="fg-t--m" x="252" y="90" text-anchor="middle">11</text>
+          <circle class="fg-n fg-n--in" cx="296" cy="148" r="10"/>
+          <text class="fg-t--m" x="296" y="152" text-anchor="middle">6</text>
+          <circle class="fg-n fg-n--leaf" cx="58" cy="86" r="13"/>
+          <text class="fg-t--b" x="58" y="90" text-anchor="middle">a</text>
+          <text class="fg-t--ok" x="58" y="119" text-anchor="middle">0</text>
+          <circle class="fg-n fg-n--leaf" cx="152" cy="148" r="13"/>
+          <text class="fg-t--b" x="152" y="152" text-anchor="middle">b</text>
+          <text class="fg-t--ok" x="152" y="181" text-anchor="middle">10</text>
+          <circle class="fg-n fg-n--leaf" cx="252" cy="208" r="12"/>
+          <text class="fg-t--b" x="252" y="212" text-anchor="middle">c</text>
+          <text class="fg-t--ok" x="252" y="239" text-anchor="middle">110</text>
+          <circle class="fg-n fg-n--leaf" cx="322" cy="208" r="12"/>
+          <text class="fg-t--b" x="322" y="212" text-anchor="middle">d</text>
+          <text class="fg-t--ok" x="322" y="239" text-anchor="middle">111</text>
+        </svg>
+      </div>
+      <div>
+        <div class="fig-pane__h"><span class="dot dot--err"></span>非前缀码 {0, 01, 11}</div>
+        <svg viewBox="0 0 260 190" role="img" aria-label="字符落在内部结点导致歧义的二叉树">
+          <path class="fg-e--err" d="M104 26 L52 84"/>
+          <path class="fg-e--err" d="M52 84 L104 144"/>
+          <path class="fg-e" d="M104 26 L176 84"/>
+          <path class="fg-e" d="M176 84 L220 144"/>
+          <text class="fg-t--dim" x="66" y="52" text-anchor="middle">0</text>
+          <text class="fg-t--dim" x="152" y="52" text-anchor="middle">1</text>
+          <circle class="fg-n" cx="104" cy="26" r="9"/>
+          <circle class="fg-n fg-n--err" cx="52" cy="84" r="12"/>
+          <text class="fg-t--err" x="52" y="88" text-anchor="middle">0</text>
+          <circle class="fg-n fg-n--ghost" cx="176" cy="84" r="9"/>
+          <circle class="fg-n" cx="104" cy="144" r="13"/>
+          <text class="fg-t" x="104" y="148" text-anchor="middle">01</text>
+          <circle class="fg-n" cx="220" cy="144" r="13"/>
+          <text class="fg-t" x="220" y="148" text-anchor="middle">11</text>
+          <text class="fg-t--err" x="130" y="177" text-anchor="middle">0 占了 01 的祖先位</text>
+        </svg>
+      </div>
+    </div>
+    <div class="fig-lg">
+      <span class="is-ok"><b>叶子</b> 互不为祖先 → 唯一解码</span>
+      <span class="is-bad"><b>内部结点</b> 挂了字符 → 收到 <b>011</b> 分不清 <b>0|11</b> 还是 <b>01|1</b></span>
+    </div>
+    <div class="fig-note fig-note--ok">
+      <span class="fig-note__k">要点</span>
+      <span>左图任意两片叶子都不在同一条根→叶路径上，所以读到哪片叶子都可以立刻收码；右图 <b>0</b> 与 <b>01</b> 共用一段路径，收码时机被推迟，就是歧义的来源。</span>
+    </div>
+  </div>
+</div>
+
+<h2>2. 带权路径长度 WPL：给一棵树算「贵不贵」</h2>
+
+<p>字符的出现次数叫<strong>权值</strong>；<strong>路径长度</strong>是根到该叶子的边数（层号 − 1）；两者相乘是该叶子的代价。全树所有叶子的代价之和，就是这棵树的 <strong>WPL</strong>（带权路径长度）。</p>
+
+<div class="anim2d" data-anim-html="huffman-wpl"></div>
+
+<div class="blk key">
+  <div class="blk__label">WPL 的两条算法，结果必须相等</div>
+  <p><strong>叶子法</strong>（定义）：Σ 每个叶子的 权值 × 路径长度，即 <code>7×1 + 5×2 + 2×3 + 4×3 = 35</code>。</p>
+  <p><strong>结点法</strong>（速算）：<strong>所有非叶结点的权值之和</strong>，即 <code>6 + 11 + 18 = 35</code>。</p>
+</div>
+
+<div class="html-fig">
+  <div class="html-fig__hd">
+    <span class="html-fig__no">Fig 2</span>
+    <span class="html-fig__tt">同一棵树，两种记法都得 35</span>
+    <span class="html-fig__as">叶子法 ≡ 结点法</span>
+  </div>
+  <div class="html-fig__bd">
+    <div class="fig-cols fig-cols--l">
+      <div>
+        <div class="fig-pane__h"><span class="dot dot--ok"></span>叶子权 7 / 5 / 2 / 4</div>
+        <svg viewBox="6 8 330 212" role="img" aria-label="标有叶子权值与层数的哈夫曼树">
+          <path class="fg-e" d="M160 24 L58 80"/>
+          <path class="fg-e" d="M160 24 L252 80"/>
+          <path class="fg-e" d="M252 80 L152 134"/>
+          <path class="fg-e" d="M252 80 L296 134"/>
+          <path class="fg-e" d="M296 134 L252 188"/>
+          <path class="fg-e" d="M296 134 L322 188"/>
+          <circle class="fg-n fg-n--in" cx="160" cy="24" r="10"/>
+          <text class="fg-t--m" x="160" y="28" text-anchor="middle">18</text>
+          <circle class="fg-n fg-n--in" cx="252" cy="80" r="10"/>
+          <text class="fg-t--m" x="252" y="84" text-anchor="middle">11</text>
+          <circle class="fg-n fg-n--in" cx="296" cy="134" r="10"/>
+          <text class="fg-t--m" x="296" y="138" text-anchor="middle">6</text>
+          <circle class="fg-n fg-n--leaf" cx="58" cy="80" r="13"/>
+          <text class="fg-t--b" x="58" y="84" text-anchor="middle">a</text>
+          <text class="fg-t--key" x="58" y="110" text-anchor="middle">7</text>
+          <circle class="fg-n fg-n--leaf" cx="152" cy="134" r="13"/>
+          <text class="fg-t--b" x="152" y="138" text-anchor="middle">b</text>
+          <text class="fg-t--key" x="152" y="164" text-anchor="middle">5</text>
+          <circle class="fg-n fg-n--leaf" cx="252" cy="188" r="12"/>
+          <text class="fg-t--b" x="252" y="192" text-anchor="middle">c</text>
+          <text class="fg-t--key" x="252" y="217" text-anchor="middle">2</text>
+          <circle class="fg-n fg-n--leaf" cx="322" cy="188" r="12"/>
+          <text class="fg-t--b" x="322" y="192" text-anchor="middle">d</text>
+          <text class="fg-t--key" x="322" y="217" text-anchor="middle">4</text>
+          <text class="fg-t--dim" x="16" y="84" text-anchor="middle">×1</text>
+          <text class="fg-t--dim" x="16" y="138" text-anchor="middle">×2</text>
+          <text class="fg-t--dim" x="16" y="192" text-anchor="middle">×3</text>
+        </svg>
+      </div>
+      <div>
+        <div class="fig-band">
+          <div class="fig-band__lb">叶子法 · Σ 权 × 层数</div>
+          <div class="fig-eq">
+            <div class="fig-eq__r"><span>7 × 1</span><i>7</i></div>
+            <div class="fig-eq__r"><span>5 × 2</span><i>10</i></div>
+            <div class="fig-eq__r"><span>2 × 3</span><i>6</i></div>
+            <div class="fig-eq__r"><span>4 × 3</span><i>12</i></div>
+            <div class="fig-eq__s"><span class="c-ok">WPL = 35</span></div>
+          </div>
+        </div>
+        <div class="fig-band">
+          <div class="fig-band__lb">结点法 · Σ 非叶结点权</div>
+          <div class="fig-eq">
+            <div class="fig-eq__r"><span>6</span><i>2 + 4</i></div>
+            <div class="fig-eq__r"><span>11</span><i>5 + 6</i></div>
+            <div class="fig-eq__r"><span>18</span><i>7 + 11</i></div>
+            <div class="fig-eq__s"><span class="c-key">WPL = 35</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="fig-note fig-note--ok">
+      <span class="fig-note__k">要点</span>
+      <span>每个叶子每被合并一次（每往上走一层），它的权值就被<strong>加进一次</strong>新结点——所以 Σ 叶子权×层数 必然等于 Σ 非叶结点权。<strong>左边是定义（必须会写），右边是验算捷径（算得快）。</strong></span>
+    </div>
+  </div>
+</div>
+
+<h2>3. 哈夫曼树：把 WPL 压到最小的那棵</h2>
+
+<p>同一组权值能造出很多棵二叉树，WPL 各不相同。其中 WPL <strong>最小</strong>的那些，叫哈夫曼树（最优二叉树）。要造出它，规则只有一句，但必须严格执行。</p>
+
+<div class="blk def">
+  <div class="blk__label">哈夫曼算法（贪心）</div>
+  <p><strong>①</strong> 把 n 个权值各看成一棵只有一个结点的树，组成<strong>森林</strong> F。</p>
+  <p><strong>②</strong> 从 F 中选出<strong>权值最小的两棵</strong>树 x、y，造一个新结点 z，令 <code>z.weight = x.weight + y.weight</code>，把 x、y 分别作为 z 的左、右子树。</p>
+  <p><strong>③</strong> 从 F 中<strong>删去</strong> x、y，把 z <strong>加入</strong> F。</p>
+  <p><strong>④</strong> 重复 ②③，直到 F 中<strong>只剩一棵树</strong>，它就是哈夫曼树。</p>
+</div>
+
+<p>注意 ② 里「最小<strong>两棵</strong>」——刚合并出来的新树要<strong>放回森林参与下一轮比较</strong>，这是最容易做错的地方。如果只在原始权值里两两配对，那只是「把权值排成层」，不是哈夫曼树。</p>
+
+<h2>4. 二维演示：一轮一轮把森林合并成一棵树</h2>
+
+<p>下方动画：左边是<strong>森林</strong>，右边是<strong>正在长出来的树</strong>，右上角数字是<strong>非叶结点权值和</strong>。</p>
+
+<div class="anim2d" data-anim="huffman-build"></div>
+
+<div class="blk memo">
+  <div class="blk__label">看动画时盯住三件事</div>
+  <p>① <strong>新结点 6 一定要回到森林里</strong>（第 3 步）：森林从 {2,4,5,7} 变成 {5,6,7}，6 和 5 一起等着被比较。第二轮取的是 5 和 6，而不是 5 和 7 ——新树有权值，就有资格竞争。</p>
+  <p>② <strong>右上角的数只增不减</strong>：6 → 17 → 35。它只统计「新造出来的内部结点」，所以你不用真的去数每个叶子走了几层，把 6、11、18 加起来就是 WPL。</p>
+  <p>③ <strong>最后看形状</strong>（第 8 步）：权值最大的 a(7) 直接挂在根下，只走 1 步；权值最小的 c(2) 被压到最底层，要走 3 步。<strong>权值越大越靠近根</strong>，这正是 WPL 最小的直观原因——贵的少走路，便宜的多走路。</p>
+</div>
+
+<h2>5. 从树读出编码：左 0 右 1</h2>
+
+<p>规定<strong>左分支记 0、右分支记 1</strong>，从根走到叶子，路上遇到的 0/1 依次拼起来，就是这个字符的编码。因为字符全在叶子上，得到的必定是<strong>前缀码</strong>。</p>
+
+<table class="tbl">
+  <thead>
+    <tr><th>字符</th><th>权值（出现次数）</th><th>路径长度</th><th>编码</th><th>贡献 权值 × 路长</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>a</td><td>7</td><td>1</td><td><code>0</code></td><td>7 × 1 = 7</td></tr>
+    <tr><td>b</td><td>5</td><td>2</td><td><code>10</code></td><td>5 × 2 = 10</td></tr>
+    <tr><td>c</td><td>2</td><td>3</td><td><code>110</code></td><td>2 × 3 = 6</td></tr>
+    <tr><td>d</td><td>4</td><td>3</td><td><code>111</code></td><td>4 × 3 = 12</td></tr>
+    <tr><td colspan="2"><strong>合计</strong></td><td>—</td><td>—</td><td><strong>WPL = 35</strong></td></tr>
+  </tbody>
+</table>
+
+<div class="blk key">
+  <div class="blk__label">平均码长 = WPL ÷ 权值总和</div>
+  <p><strong>平均码长</strong>（每个字符平均占几位）<code>= WPL / Σ权值 = 35 / 18 ≈ 1.94</code> 位。</p>
+  <p>对比定长编码：4 个字符至少要 <code>⌈log₂4⌉ = 2</code> 位，总位数 <code>2 × 18 = 36</code>，而哈夫曼只要 <strong>35</strong>——省 1 位。字符种类越多、频率差越大，哈夫曼的优势越明显（这也是它被用在压缩算法里的原因）。</p>
+  <p>注意分母是<strong>权值总和</strong>，不是字符个数；若题目给的是频率（小数或百分比），结果就是「平均每字符多少位」的期望值。</p>
+</div>
+
+<p>下方动画把编码与解码各走一遍：<strong>顶上是位带、光标沿树走、右边是编码表</strong>。</p>
+
+<div class="anim2d" data-anim="huffman-code"></div>
+
+<p>解码反过来走：从根开始，读到 0 往左、读到 1 往右，<strong>一碰到叶子就输出一个字符并立刻回到根</strong>。例如收到 <code>0110111</code>，按上表这样切：<code>0 | 110 | 111</code> → <strong>a c d</strong>。全程不需要任何分隔符，也不可能切出第二种解释，这就是前缀码的价值。</p>
+
+<h2>6. 四条高频性质</h2>
+
+<div class="blk warn">
+  <div class="blk__label">「不唯一」到底不唯一在哪</div>
+  <p><strong>哈夫曼树不唯一</strong>：一是左右子树可交换（左 0 右 1 跟着换）；二是森林中出现<strong>权值相同</strong>的树时，选哪棵先合并都合法，形状会不同。</p>
+  <p>但<strong>WPL 是唯一的</strong>——不同的合法哈夫曼树，算出来的 WPL 一定相等。所以题目问「WPL 是否唯一」答<strong>是</strong>，问「哈夫曼树/编码是否唯一」答<strong>否</strong>。</p>
+</div>
+
+<div class="anim2d" data-anim-html="huffman-prop"></div>
+
+<div class="blk memo">
+  <div class="blk__label">另外两条常考</div>
+  <p>权值最小的<strong>两个</strong>叶子一定是<strong>兄弟</strong>，且落在最深一层——它们必然是第一轮被合并的那两个。任一字符的编码长度 <strong>≤ n − 1</strong>（最坏形状是一条半斜链）。</p>
+</div>
+
+<h2>7. 推广：k 叉哈夫曼树要补「虚叶」</h2>
+
+<p>考题有时要求构造 <strong>k 叉</strong>最优树（如三进制编码）。规则不变：<strong>每次从森林里取 k 棵最小的合并成一棵</strong>。但严格 k 叉树要求「每个内部结点正好 k 个孩子」，最后一次凑不满 k 个就白干了。</p>
+
+<div class="anim2d" data-anim-html="huffman-kary"></div>
+
+<div class="blk key">
+  <div class="blk__label">一句话记牢</div>
+  <p>先补<strong>虚叶</strong>把叶子数凑成「1 + (k−1) 的倍数」，再放心合并：<code>r = (n − 1) mod (k − 1)</code>，r ≠ 0 就补 <code>(k − 1) − r</code> 个<strong>权为 0</strong> 的虚叶。</p>
+</div>
+
+<div class="html-fig">
+  <div class="html-fig__hd">
+    <span class="html-fig__no">Fig 3</span>
+    <span class="html-fig__tt">补 1 个虚叶，3 叉树才长得满</span>
+    <span class="html-fig__as">k = 3 · n = 4 → n′ = 5</span>
+  </div>
+  <div class="html-fig__bd">
+    <div class="fig-cols fig-cols--r">
+      <div>
+        <div class="fig-pane__h"><span class="dot dot--ok"></span>补完后的 3 叉树</div>
+        <svg viewBox="0 0 280 176" role="img" aria-label="补一个虚叶后的三叉哈夫曼树">
+          <path class="fg-e" d="M140 24 L44 88"/>
+          <path class="fg-e" d="M140 24 L140 88"/>
+          <path class="fg-e" d="M140 24 L240 88"/>
+          <path class="fg-e" d="M140 88 L88 152"/>
+          <path class="fg-e" d="M140 88 L140 152"/>
+          <path class="fg-e" d="M140 88 L194 152"/>
+          <circle class="fg-n fg-n--in" cx="140" cy="24" r="11"/>
+          <text class="fg-t--m" x="140" y="28" text-anchor="middle">18</text>
+          <circle class="fg-n fg-n--in" cx="140" cy="88" r="11"/>
+          <text class="fg-t--m" x="140" y="92" text-anchor="middle">6</text>
+          <circle class="fg-n fg-n--leaf" cx="44" cy="88" r="13"/>
+          <text class="fg-t--b" x="44" y="92" text-anchor="middle">5</text>
+          <circle class="fg-n fg-n--leaf" cx="240" cy="88" r="13"/>
+          <text class="fg-t--b" x="240" y="92" text-anchor="middle">7</text>
+          <circle class="fg-n fg-n--ghost" cx="88" cy="152" r="13"/>
+          <text class="fg-t--dim" x="88" y="156" text-anchor="middle">0</text>
+          <circle class="fg-n fg-n--leaf" cx="140" cy="152" r="13"/>
+          <text class="fg-t--b" x="140" y="156" text-anchor="middle">2</text>
+          <circle class="fg-n fg-n--leaf" cx="194" cy="152" r="13"/>
+          <text class="fg-t--b" x="194" y="156" text-anchor="middle">4</text>
+        </svg>
+      </div>
+      <div>
+        <div class="fig-band">
+          <div class="fig-band__lb">先算要不要补</div>
+          <div class="fig-eq">
+            <div class="fig-eq__r"><span>n = 4 · k = 3</span><i>k−1 = 2</i></div>
+            <div class="fig-eq__r"><span>r = (4−1) mod 2</span><i>1</i></div>
+            <div class="fig-eq__r"><span>补 (k−1) − r 个虚叶</span><i>2 − 1 = 1</i></div>
+            <div class="fig-eq__s"><span class="c-key">n′ = 4 + 1 = 5</span></div>
+          </div>
+        </div>
+        <div class="fig-band">
+          <div class="fig-band__lb">再合并（共 (n′−1)/(k−1) = 2 轮）</div>
+          <div class="fig-eq">
+            <div class="fig-eq__r"><span>0 + 2 + 4</span><i>→ 6</i></div>
+            <div class="fig-eq__r"><span>5 + 6 + 7</span><i>→ 18</i></div>
+            <div class="fig-eq__s"><span class="c-ok">WPL = 5×1 + 7×1 + 2×2 + 4×2 = 24</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="fig-lg">
+      <span class="is-ok"><b>实叶</b> 有权值，计入 WPL</span>
+      <span class="is-bad"><b>虚叶 0</b> 只为凑满 k 个孩子</span>
+    </div>
+    <div class="fig-note fig-note--warn">
+      <span class="fig-note__k">要点</span>
+      <span>没补虚叶就硬合并，最后一次只凑到 2 个孩子，建出来的是「不满 3 叉」的树，题目直接判错。虚叶权为 <b>0</b>，<b>不影响 WPL</b>，只影响<b>叶子计数</b>——所以补完要按 n′ 算合并轮数，但算 WPL 时把虚叶当空气。</span>
+    </div>
+  </div>
+</div>
+
+<h2>8. 易错命题对照</h2>
+
+<table class="tbl">
+  <thead>
+    <tr><th>命题</th><th>对错</th><th>依据</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>哈夫曼树中不存在度为 1 的结点</td><td>✔</td><td>每次合并产生一个度为 2 的结点</td></tr>
+    <tr><td>n 个叶子的哈夫曼树共有 2n 个结点</td><td>✘</td><td>是 <strong>2n − 1</strong>（n 个叶子 + n−1 个内部结点）</td></tr>
+    <tr><td>给定一组权值，哈夫曼树唯一</td><td>✘</td><td>左右可交换、等权值可选不同，形状不唯一</td></tr>
+    <tr><td>给定一组权值，WPL 唯一</td><td>✔</td><td>最优值不会因不同合并顺序而变</td></tr>
+    <tr><td>哈夫曼编码是前缀编码</td><td>✔</td><td>字符全在叶子上，叶子不会是别的叶子的祖先</td></tr>
+    <tr><td>权值越大的字符编码越短</td><td>✔</td><td>大权值靠近根，路径短</td></tr>
+    <tr><td>WPL 等于所有结点权值之和</td><td>✘</td><td>只算<strong>叶子</strong>（叶子法）或只算<strong>非叶结点</strong>（结点法）</td></tr>
+    <tr><td>平均码长 = WPL ÷ 叶子个数</td><td>✘</td><td>分母是<strong>权值总和</strong></td></tr>
+    <tr><td>同一组权值，任何二叉树的 WPL 都相同</td><td>✘</td><td>哈夫曼树的 WPL 才是最小的</td></tr>
+  </tbody>
+</table>
+
+<div class="blk exam">
+  <div class="blk__label">必背三条</div>
+  <p><strong>①</strong> 构造：每次取森林中<strong>最小的两棵</strong>合并，新根权值 = 两者之和，<strong>新树放回森林</strong>；重复到只剩一棵，共合并 <strong>n − 1</strong> 次。</p>
+  <p><strong>②</strong> 计算：<code>WPL = Σ 叶子权值 × 路径长度 = Σ 非叶结点权值</code>；平均码长 = WPL ÷ 权值总和。</p>
+  <p><strong>③</strong> 结构：无度为 1 的结点，n 个叶子共 <strong>2n − 1</strong> 个结点；树与编码<strong>不唯一</strong>，但 <strong>WPL 唯一</strong>；左 0 右 1 得到<strong>前缀码</strong>。</p>
+</div>
+
+<p>完成下方选择题后，本章结束，进入下一章 <strong>第 6 章 图</strong>，从 <strong>6.1 图的基本概念</strong> 开始。</p>

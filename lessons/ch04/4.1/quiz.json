@@ -1,0 +1,119 @@
+{
+  "choice": [
+    {
+      "id": "q1",
+      "stem": "关于空串与空格串，下列说法正确的是（　）。",
+      "options": [
+        "空串与空格串都是长度为 0 的串",
+        "空串长度为 0，空格串的长度等于所含空格的个数",
+        "空串长度为 1（存一个 '\\0'），空格串长度为 0",
+        "两者只是书写形式不同，在存储上没有区别"
+      ],
+      "answer": 1,
+      "explain": "空串 <code>\"\"</code> 里<strong>一个字符也没有</strong>，长度为 <strong>0</strong>；空格串 <code>\"  \"</code> 里存了两个空格字符，长度为 <strong>2</strong>。故只有 B 正确。串的<strong>长度不计结尾的 '\\0'</strong>，所以 C 错误。"
+    },
+    {
+      "id": "q2",
+      "stem": "两个串相等的充分必要条件是（　）。",
+      "options": [
+        "两个串的长度相等",
+        "两个串中含有的字符种类相同",
+        "两个串的长度相等且对应位置的字符都相等",
+        "两个串的存储结构相同"
+      ],
+      "answer": 2,
+      "explain": "课件原文：「<strong>如果两个串的长度相等且对应字符都相等</strong>」，这就是充要条件。只比长度不够（<code>\"abc\"</code> 与 <code>\"abd\"</code>），存储结构更是与串的值无关。"
+    },
+    {
+      "id": "q3",
+      "stem": "若串 S = \"abcde\"，则 S 的子串（<strong>包含空串</strong>）共有（　）个。",
+      "options": [
+        "15",
+        "16",
+        "25",
+        "32"
+      ],
+      "answer": 1,
+      "explain": "长度为 n 的串，<strong>非空子串</strong>个数为 <code>n(n+1)/2 = 5×6/2 = 15</code>（子串必须连续，按起点与长度枚举即得）；再加上<strong>空串</strong>共 <strong>16</strong> 个，故选 B。注意 <code>\"ace\"</code> 这类不连续的<strong>子序列</strong>不算子串。"
+    },
+    {
+      "id": "q4",
+      "stem": "顺序串若采用「在串尾存储终结符 <code>'\\0'</code>」的方式表示长度，其主要局限是（　）。",
+      "options": [
+        "求串长的时间复杂度为 O(n)，且串中不能含有字符 '\\0'",
+        "无法判断串是否为空串",
+        "串的最大长度不能超过 255",
+        "必须浪费一个整型变量的空间"
+      ],
+      "answer": 0,
+      "explain": "终结符方案要靠<strong>从头扫描到 '\\0'</strong> 才知道长度，求长为 <strong>O(n)</strong>；同时 '\\0' 被征用作结束标志，<strong>串值本身不能再含 '\\0'</strong>，否则会被提前截断。故 A 正确。C 的 255 上限是「0 号单元存长度」方案才有的问题。"
+    },
+    {
+      "id": "q5",
+      "stem": "链接串的<strong>压缩形式</strong>（每个结点存放多个字符）相较于非压缩形式（每个结点存放一个字符），主要改善的是（　）。",
+      "options": [
+        "提高了存储密度，但插入删除一个字符可能引起结点内元素的搬移",
+        "降低了存储密度，但使随机访问变成 O(1)",
+        "使求串长的时间从 O(n) 降到 O(1)",
+        "使模式匹配的时间从 O(n×m) 降到 O(n+m)"
+      ],
+      "answer": 0,
+      "explain": "压缩形式把指针域分摊到 k 个字符上，<strong>存储密度从约 1/(1+指针) 提升到 k/(k+指针)</strong>，这是它唯一的收益；代价是结点内部要搬移元素、必要时拆分结点，故选 A。链表本身<strong>不能随机访问</strong>，也不改变匹配算法的复杂度。"
+    },
+    {
+      "id": "q6",
+      "stem": "基本操作 <code>Index(S, T)</code> 的作用是求子串 T 在主串 S 中首次出现的位置；按课件约定位置<strong>从 1 开始编号</strong>，那么返回值为 0 表示（　）。",
+      "options": [
+        "T 出现在 S 的第 0 个字符处",
+        "T 是空串",
+        "S 与 T 完全相同",
+        "T 不是 S 的子串，即匹配失败"
+      ],
+      "answer": 3,
+      "explain": "位置从 1 起编号时，合法位置最小为 1，<strong>返回 0 只能表示「没找到」</strong>，即匹配失败；这也正是 4.2 中 <code>BFmatching</code> 返回 -1（0 基计法）的同义写法。注意下标 0 基时失败标志习惯用 <strong>-1</strong>。",
+      "anim": {"name": "string-basic", "kind": "2d"}
+    },
+    {
+      "id": "q7",
+      "stem": "下列各组操作中，属于串的<strong>最小操作子集</strong>的是（　）。",
+      "options": [
+        "串赋值、串比较、求串长、串连接、求子串",
+        "串赋值、串比较、求串长、串连接、求子串位置",
+        "求串长、求子串、求子串位置、清空串、销毁串",
+        "串复制、串连接、判空、求子串、求子串位置"
+      ],
+      "answer": 0,
+      "explain": "<strong>最小操作子集</strong>是：<strong>StrAssign、StrCompare、StrLength、Concat、SubString</strong>，这五个不能互相代替。而「求子串位置 Index」可以由它们组合实现（依次取子串再比较），所以<strong>不属于</strong>最小子集，含 Index 的 B、C、D 均错。"
+    },
+    {
+      "id": "q8",
+      "stem": "已知 ASCII 码中 <code>'a' = 97</code>，则字符 <code>'d'</code> 的 ASCII 码为（　）。",
+      "options": [
+        "99",
+        "100",
+        "101",
+        "68"
+      ],
+      "answer": 1,
+      "explain": "小写字母在 ASCII 表中<strong>连续排列</strong>，<code>'a'</code>、<code>'b'</code>、<code>'c'</code>、<code>'d'</code> 依次为 97、98、99、<strong>100</strong>，故选 B。68 是 <code>'D'</code>——大小写相差 <strong>32</strong>，这是另一个高频考点。"
+    }
+  ],
+  "code": [
+    {
+      "id": "c1",
+      "title": "删除特定字符（课件算法题）",
+      "prompt": "<p>读入两行：第 1 行是原串 <code>str</code>（可能含空格），第 2 行是待删除的字符集合 <code>remove</code>。把 <code>str</code> 中<strong>出现在 remove 里的所有字符全部删掉</strong>，其余字符保持原顺序，输出处理后的串（占一行；若全部被删则输出空行）。</p><p><strong>要求</strong>：时间 <strong>O(n + m)</strong> —— 先扫 remove 建一张 256 个布尔量的删除标记表，再用双指针在 str 上<strong>原地压缩</strong>。比较<strong>区分大小写</strong>：remove 中只有小写字母时，串中的大写字母不受影响。</p><p><strong>输入格式</strong></p><ul><li>第 1 行：原串 <code>str</code>（可含空格，长度 ≤ 5000）；</li><li>第 2 行：待删除字符集合 <code>remove</code>（长度 ≤ 100）。</li></ul><p><strong>输出格式</strong></p><ul><li>一行，删除后的串；若全部被删则输出空行。</li></ul><p><strong>样例</strong></p><ul><li>输入：<code>Battle of the Vowels: Hawaii vs. Grozny</code> / <code>aeiou</code></li><li>输出：<code>Bttl f th Vwls: Hw vs. Grzny</code></li><li>说明：<code>Battle</code> 去掉 a、e 得 <code>Bttl</code>；大写 <code>VS.</code> 不在 remove 中，原样保留。</li></ul>",
+      "pseudo_reference": "del[256] ← 全 false\nfor c in remove:  del[c] ← true          // ① 建表 O(m)\nk ← 0\nfor i ← 0 to len(str)-1:                  // ② 双指针原地压缩 O(n)\n    if not del[str[i]]:\n        str[k] ← str[i]\n        k ← k + 1\nstr[k] ← '\\0'                             // ③ 新的结束位置\n输出 str[0..k-1]",
+      "cpp_reference": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string str, rem;\n    getline(cin, str);\n    getline(cin, rem);\n\n    bool del[256] = {false};\n    for (size_t i = 0; i < rem.size(); ++i)\n        del[(unsigned char)rem[i]] = true;        // ① 建表 O(m)\n\n    int k = 0;                                    // 写指针\n    for (size_t i = 0; i < str.size(); ++i)       // ② 原地压缩 O(n)\n        if (!del[(unsigned char)str[i]])\n            str[k++] = str[i];\n\n    str.resize(k);                                // ③ 截掉尾部多余字符\n    cout << str << \"\\n\";\n    return 0;\n}",
+      "starter_cpp": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string str, rem;\n    getline(cin, str);\n    getline(cin, rem);\n\n    bool del[256] = {false};\n    // TODO 1: 扫一遍 rem，把要删的字符在标记表里置为 true\n\n    // TODO 2: 双指针原地压缩 —— 设写指针 k = 0，扫一遍 str，\n    //         字符不在表里就 str[k++] = str[i]\n    //         下标务必先转成 (unsigned char)，否则有符号 char 会越界\n\n    // TODO 3: 把 str 的长度截到 k，然后输出\n    return 0;\n}",
+      "judge_problem_id": "remove-chars",
+      "anim": {"name": "array-compress", "kind": "3d"},
+      "hints": [
+        "内层线性查找是 O(n×m) 的来源，用 256 个 bool 换成 O(1) 查表就降到 O(n+m)。",
+        "写指针 k 永远不超过读指针 i，所以原地压缩不会覆盖还没读到的字符。",
+        "字符下标务必写 (unsigned char)c，否则 char 为有符号时负下标会越界。",
+        "题目要求区分大小写，所以 remove=\"aeiou\" 不会动 \"VS.\" 里的 'V' 和 'S'。"
+      ]
+    }
+  ]
+}

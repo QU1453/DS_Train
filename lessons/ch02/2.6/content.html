@@ -1,0 +1,85 @@
+<h2>核心差异：存取方式</h2>
+<div class="blk key">
+  <div class="blk__label">随机存取 vs 顺序存取</div>
+  <p><strong>顺序表</strong>的元素在内存中<strong>连续存放</strong>，由 <code>LOC(a_i) = LOC(a_1) + (i−1) × sizeof(ElemType)</code> 可一步算出任意元素的地址，因此支持<strong>随机存取</strong>：按位查找 <strong>O(1)</strong>。</p>
+  <p><strong>链表</strong>的结点分散存放，只能从头指针出发沿指针逐个走到目标结点，属于<strong>顺序存取</strong>：按位查找 <strong>O(n)</strong>。</p>
+  <p>这一条是「顺序表 vs 链表」最本质的区分，也是考研选择题的必考角度。</p>
+</div>
+
+<h2>逐项对比</h2>
+<table class="tbl">
+  <thead>
+    <tr><th>比较维度</th><th>顺序表</th><th>链表</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>逻辑结构</td><td>线性表</td><td>线性表</td></tr>
+    <tr><td>物理存储</td><td>逻辑相邻则物理也相邻</td><td>逻辑相邻、物理不必相邻</td></tr>
+    <tr><td>存取方式</td><td>随机存取</td><td>顺序存取</td></tr>
+    <tr><td>按位查找</td><td><strong>O(1)</strong></td><td>O(n)</td></tr>
+    <tr><td>按值查找</td><td>O(n)</td><td>O(n)</td></tr>
+    <tr><td>插入 / 删除</td><td>平均需搬移元素，<strong>O(n)</strong></td><td>只需改指针，<strong>O(1)</strong>（定位前驱仍 O(n)）</td></tr>
+    <tr><td>容量</td><td>静态分配不可变；动态分配需整表搬迁</td><td>需要时随时申请，较为灵活</td></tr>
+    <tr><td>存储密度</td><td><strong>= 1</strong>（不需要额外存储开销）</td><td><strong>&lt; 1</strong>（每个结点还要存指针）</td></tr>
+  </tbody>
+</table>
+<div class="blk memo">
+  <div class="blk__label">注意「O(1)」的两个前提</div>
+  <p>链表的插入删除 <strong>O(1)</strong> 指的是「<em>已定位到前驱结点</em>」之后的纯指针操作；若要按位序定位，则定位本身还要 <strong>O(n)</strong>。考试中这句话常被用来设置陷阱。</p>
+</div>
+
+<h3>二维对比演示：同样存 6 个元素，地址怎么算</h3>
+
+<p>把「随机存取」与「顺序存取」画在一张图里最清楚：左边顺序表有地址行，<code>LOC(a5) = base + 4 × L</code> 一步算出；右边链表只能从头结点顺着 next 数箭头。下面的二维演示会把这次「按下标跳过去」与「一步步走过去」并列演一遍。</p>
+
+<div class="anim2d" data-anim="list-compare"></div>
+
+<h2>存储密度</h2>
+<div class="blk def">
+  <div class="blk__label">定义</div>
+  <p><strong>存储密度 = 结点中数据本身占用的空间 ÷ 结点占用的总空间</strong>。</p>
+  <p>顺序表每个位置只存数据，密度 <strong>= 1</strong>，空间利用率最高；链表每个结点除数据外还要存一个或多个指针，密度 <strong>&lt; 1</strong>。当数据域本身很小时（例如只存一个 int），指针的额外开销比例会非常可观。</p>
+</div>
+
+<h2>如何选择</h2>
+<div class="blk exam">
+  <div class="blk__label">选取逻辑</div>
+  <ul>
+    <li><strong>表长可预知、且很少插入删除、经常按位访问</strong> → 选<strong>顺序表</strong>（O(1) 的随机存取收益最大）。</li>
+    <li><strong>表长变化大、频繁在中间插入删除</strong> → 选<strong>链表</strong>（避免大量元素搬移）。</li>
+    <li><strong>内存空间紧张、需要高存储密度</strong> → 倾向<strong>顺序表</strong>。</li>
+    <li>需要<strong>频繁按值查找</strong>时，两者都是 O(n)，此时再结合上面几条权衡。</li>
+  </ul>
+</div>
+
+<h2>经典真题：两个有序顺序表的归并</h2>
+<p>将两个<strong>非递减有序</strong>的顺序表归并为一个仍非递减的顺序表，是本章最经典的算法设计题。用<strong>双指针</strong> <code>i</code>、<code>j</code> 分别扫描两表，每次取较小者放入结果。</p>
+<pre class="formula">// 归并两个非递减有序顺序表 a、b，结果存入 c（仍非递减）
+int i = 0, j = 0;
+while (i &lt; n1 &amp;&amp; j &lt; n2) {
+    if (a[i] &lt;= b[j]) c.push_back(a[i++]);   // 相等时先取 a，结果稳定
+    else              c.push_back(b[j++]);
+}
+while (i &lt; n1) c.push_back(a[i++]);          // 收尾：a 的剩余
+while (j &lt; n2) c.push_back(b[j++]);          // 收尾：b 的剩余</pre>
+<div class="blk warn">
+  <div class="blk__label">易错点</div>
+  <p>① 循环结束后<strong>两个收尾 while 都不能漏</strong>——某一表可能还有剩余元素。</p>
+  <p>② 用 <code>&lt;=</code> 而非 <code>&lt;</code>，保证相等元素先取表 1 的元素，结果<strong>稳定</strong>（若题目另有要求则按要求调整）。</p>
+  <p>③ 归并的时间复杂度为 <strong>O(n1 + n2)</strong>，空间复杂度 <strong>O(n1 + n2)</strong>；若要求原地（空间 O(1)）则算法会复杂得多。</p>
+</div>
+
+<h2>小结与真题问法</h2>
+<div class="blk exam">
+  <div class="blk__label">本章常考</div>
+  <ul>
+    <li>随机存取与顺序存取的区别，及「顺序表按位查找 O(1)」的根本原因；</li>
+    <li>两表在查找、插入、删除、存储密度上的逐项对比（<strong>表格题</strong>）；</li>
+    <li>给定应用场景，判断该选顺序表还是链表并说明理由；</li>
+    <li>两有序顺序表归并 / 求交集的算法设计（写出思路 + 关键代码 + 复杂度）；</li>
+    <li>「链表插入删除是 O(1)」这句话的<strong>前提</strong>是什么（必须已定位前驱）。</li>
+  </ul>
+</div>
+<div class="blk quote">
+  <div class="blk__label">教材原文</div>
+  <p>「顺序表可以随机存取，但插入和删除操作平均需要移动一半元素；链表插入删除不需要移动元素，但不能随机存取，且需要额外的指针空间。」</p>
+</div>

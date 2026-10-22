@@ -1,0 +1,79 @@
+{
+  "choice": [
+    {
+      "id": "q1",
+      "stem": "双链表的结点中，指针域的个数是（　　）。",
+      "options": ["0 个", "1 个", "2 个", "3 个"],
+      "answer": 2,
+      "explain": "双链表结点含一个数据域和两个指针域：prior 指向直接前驱，next 指向直接后继。因此访问前驱和后继都只需 O(1)。"
+    },
+    {
+      "id": "q2",
+      "stem": "在双链表中，已知结点 p，访问其直接前驱的时间复杂度是（　　）。",
+      "options": ["O(1)", "O(log n)", "O(n)", "O(n²)"],
+      "answer": 0,
+      "explain": "双链表结点的 prior 指针直接记录了前驱地址，故访问前驱为 O(1)。而在单链表中必须从头重新遍历，最坏为 O(n)。"
+    },
+    {
+      "id": "q3",
+      "stem": "在双链表中，于结点 pre 之后插入新结点 s，下列四步指针修改中，第一步应当是（　　）。",
+      "options": ["pre->next = s;", "s->next = pre->next;", "pre->next->prior = s;", "s->prior = pre;"],
+      "answer": 1,
+      "explain": "必须先用 s->next = pre->next 保存原后继地址，再依次处理后继的 prior、s 的 prior，最后才 pre->next = s。若先改 pre->next，原后继地址丢失会导致第二步改错对象。",
+      "anim": {"name": "double-list", "kind": "3d"}
+    },
+    {
+      "id": "q4",
+      "stem": "带头结点的循环单链表 L 为空表的判断条件是（　　）。",
+      "options": ["L == NULL", "L->next == NULL", "L->next == L", "L->next->next == L"],
+      "answer": 2,
+      "explain": "循环单链表表尾的 next 指回头结点，空表时头结点的 next 就指向它自己，即 L->next == L。注意它不再是 NULL。"
+    },
+    {
+      "id": "q5",
+      "stem": "在带头结点的循环双链表中，头结点的 prior 指针指向（　　）。",
+      "options": ["NULL", "头结点自己", "第一个数据结点", "表尾结点"],
+      "answer": 3,
+      "explain": "循环双链表首尾相接：头结点的 next 指向第一个数据结点，头结点的 prior 指向最后一个结点（表尾）。正因为不存在空指针，插入删除时可省去非空判断。"
+    },
+    {
+      "id": "q6",
+      "stem": "静态链表中结点的 next 域存放的是（　　）。",
+      "options": ["真实内存地址（指针）", "数组下标（游标）", "元素的值", "元素的位序"],
+      "answer": 1,
+      "explain": "静态链表用数组模拟链式结构，next 存放的是后继结点在数组中的下标，称为游标。它仍需预先分配一片连续空间，不能动态扩充。"
+    },
+    {
+      "id": "q7",
+      "stem": "在常见的静态链表实现中，游标值为 −1 表示（　　）。",
+      "options": ["下标为 −1 的结点", "该结点未被使用", "无后继（到达链表末尾）", "该结点是头结点"],
+      "answer": 2,
+      "explain": "与指针的 NULL 对应，游标 −1 表示该结点没有后继，即已到达链表末尾。这与数组下标从 0 开始并不冲突，−1 是一个约定的「空」标记。"
+    },
+    {
+      "id": "q8",
+      "stem": "从双链表中删除结点 q（q 有前驱 p、有后继 r）时，除了让 p 越过后继、r 回指前驱之外，还应（　　）。",
+      "options": ["把 q 的 data 清零", "释放结点 q 占用的空间", "把头结点指向 q", "重新从头遍历链表"],
+      "answer": 1,
+      "explain": "q 被从链上摘除后其内存仍被占用，应调用 free(q)（或 delete q）释放，避免内存泄漏。同时注意双链表删除要维护两处指针：p->next = q->next 与 q->next->prior = p。"
+    }
+  ],
+  "code": [
+    {
+      "id": "c1",
+      "title": "双链表：尾插建表 + 按位插入/删除 + 双向遍历",
+      "prompt": "用【带头结点的双链表】完成一组操作，最后做正向与反向两次遍历。\n\n输入格式：\n第 1 行一个整数 n，表示初始元素个数；\n第 2 行 n 个整数，按顺序用【尾插法】建表（保持顺序不变）；\n第 3 行一个整数 m，表示指令条数；\n接下来 m 行，每行一条指令：\n  I pos val  在第 pos 个位置插入 val\n  D pos      删除第 pos 个元素\n位序非法的指令【直接忽略】，不输出任何内容。\n\n输出格式：\n第 1 行：操作结束后的正向遍历序列（空格分隔，空表输出空行）；\n第 2 行：操作结束后的反向遍历序列。\n\n说明：位序从 1 开始；插入合法范围 1..当前表长+1，删除合法范围 1..当前表长。插入与删除都要维护前驱、后继两处指针。",
+      "pseudo_reference": "// 思路（伪代码）\n// 1. 建头结点 head，tail = head\n// 2. 尾插法：依次读入 x，新建 p(x)：\n//      p.pre = tail; tail.next = p; tail = p;\n// 3. 循环处理 m 条指令（非法位序直接忽略，不输出）：\n//    I pos val：若 pos <1 或 > len+1 忽略；\n//        走到第 pos-1 个结点 pre，新建 p(val)：\n//          p.next = pre.next\n//          if (pre.next) pre.next.pre = p\n//          p.pre = pre;  pre.next = p;  len++\n//    D pos：若 pos <1 或 > len 忽略；\n//        走到第 pos 个结点 q：\n//          q.pre.next = q.next\n//          if (q.next) q.next.pre = q.pre\n//          释放 q;  len--\n// 4. 先顺 next 正向输出；再定位最后一个结点，顺 pre 反向输出",
+      "cpp_reference": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct DNode {\n    long long val;\n    DNode* pre;\n    DNode* next;\n    explicit DNode(long long v) : val(v), pre(nullptr), next(nullptr) {}\n};\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n;\n    if (!(cin >> n)) return 0;\n\n    DNode* head = new DNode(0);      // 头结点\n    DNode* tail = head;\n    for (int i = 0; i < n; ++i) {    // 尾插法\n        long long x;\n        cin >> x;\n        DNode* p = new DNode(x);\n        p->pre = tail;\n        tail->next = p;\n        tail = p;\n    }\n\n    int len = n;\n    int m;\n    cin >> m;\n    while (m--) {\n        string op;\n        cin >> op;\n        if (op == \"I\") {\n            int pos;\n            long long v;\n            cin >> pos >> v;\n            if (pos < 1 || pos > len + 1) continue;   // 非法位置忽略\n            DNode* pre = head;\n            for (int i = 1; i < pos; ++i) pre = pre->next;\n            DNode* p = new DNode(v);\n            p->next = pre->next;                      // 四步指针修改\n            p->pre = pre;\n            if (pre->next) pre->next->pre = p;\n            pre->next = p;\n            ++len;\n        } else {\n            int pos;\n            cin >> pos;\n            if (pos < 1 || pos > len) continue;        // 非法位置忽略\n            DNode* q = head->next;\n            for (int i = 1; i < pos; ++i) q = q->next;\n            q->pre->next = q->next;\n            if (q->next) q->next->pre = q->pre;\n            delete q;\n            --len;\n        }\n    }\n\n    // 正向遍历\n    bool first = true;\n    for (DNode* p = head->next; p; p = p->next) {\n        if (!first) cout << ' ';\n        cout << p->val;\n        first = false;\n    }\n    cout << \"\\n\";\n\n    // 反向遍历：先定位最后一个结点，再沿 pre 回走\n    DNode* last = head;\n    for (DNode* p = head->next; p; p = p->next) last = p;\n    first = true;\n    for (DNode* p = last; p != head; p = p->pre) {\n        if (!first) cout << ' ';\n        cout << p->val;\n        first = false;\n    }\n    cout << \"\\n\";\n    return 0;\n}",
+      "starter_cpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct DNode {\n    long long val;\n    DNode* pre;\n    DNode* next;\n    explicit DNode(long long v) : val(v), pre(nullptr), next(nullptr) {}\n};\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    int n;\n    cin >> n;\n\n    DNode* head = new DNode(0);   // 头结点\n    DNode* tail = head;\n    // TODO: 尾插法建表：读入 n 个元素，接到表尾并维护 pre / next\n    for (int i = 0; i < n; ++i) {\n        long long x;  cin >> x;\n        // ...\n    }\n\n    int len = n;\n    int m;\n    cin >> m;\n    while (m--) {\n        string op;\n        cin >> op;\n        if (op == \"I\") {          // 插入 1..len+1，非法忽略\n            int pos;  long long v;  cin >> pos >> v;\n            // TODO: 合法则先接后断维护四处指针，len++\n        } else {                    // 删除 1..len，非法忽略\n            int pos;  cin >> pos;\n            // TODO: 合法则跨过并释放 q，维护后继的 pre，len--\n        }\n    }\n\n    // TODO: 正向遍历输出一行\n    // TODO: 找到最后一个结点后沿 pre 反向遍历输出一行\n\n    return 0;\n}",
+      "judge_problem_id": "double-linked-list",
+      "anim": {"name": "double-list", "kind": "3d"},
+      "hints": [
+        "尾插法建表：tail 初始为 head；每读入一个 x，新建 p，执行 p->pre = tail; tail->next = p; tail = p;。",
+        "插入：先求当前表长 len，若 pos < 1 || pos > len+1 直接 continue（忽略不输出）；否则走到第 pos-1 个结点 pre，新建 p 后依次执行 p->next = pre->next; p->pre = pre; if (pre->next) pre->next->pre = p; pre->next = p; 最后 len++。",
+        "删除：若 pos < 1 || pos > len 直接 continue；否则定位到第 pos 个结点 q，执行 q->pre->next = q->next; if (q->next) q->next->pre = q->pre; delete q; 最后 len--。",
+        "反向遍历：先顺着 next 一路走到最后一个结点 last，再从 last 沿 pre 回走直到回到 head（循环条件 p != head），正向遍历则从 head->next 出发。"
+      ]
+    }
+  ]
+}
