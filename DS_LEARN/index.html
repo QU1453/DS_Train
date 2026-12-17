@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F3EC">
+<title>DS_LEARN · 数据结构 第七章 → 期末</title>
+<style>
+:root{
+  --paper:#F6F3EC; --paper-2:#EFEAE0; --card:#FFFDF8;
+  --ink:#1B2430; --ink-2:#4A5666; --ink-3:#7C8896;
+  --line:#DDD5C7; --line-2:#C9BFAD;
+  --teal:#0B7D6F; --teal-dim:rgba(11,125,111,.09);
+  --amber:#B26A00; --amber-dim:rgba(178,106,0,.10);
+  --red:#B33A2B;
+  --mono:'JetBrains Mono','Cascadia Code',Consolas,'SF Mono',monospace;
+  --serif:Georgia,'Songti SC','STSong',SimSun,serif;
+  --sans:'Microsoft YaHei UI','PingFang SC','Noto Sans SC',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 var(--sans);
+  background-image:
+    radial-gradient(120% 90% at 88% -10%,rgba(11,125,111,.08),transparent 55%),
+    radial-gradient(90% 70% at -10% 8%,rgba(178,106,0,.07),transparent 60%),
+    repeating-linear-gradient(0deg,rgba(27,36,48,.022) 0 1px,transparent 1px 34px);
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{margin:0;line-height:1.2}
+p{margin:0}
+.mono{font-family:var(--mono);font-variant-ligatures:none}
+
+/* 顶部阅读进度 */
+.progress{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--teal),var(--amber));z-index:60;transition:width .1s linear}
+
+/* 顶栏 */
+.bar{
+  position:sticky;top:0;z-index:50;
+  display:flex;align-items:center;gap:12px;
+  padding:12px 22px;padding-top:max(12px,env(safe-area-inset-top));
+  background:rgba(246,243,236,.86);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.mark{
+  width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:0 0 auto;
+  border:1px solid var(--line-2);background:var(--card);
+  font-family:var(--mono);font-size:12px;font-weight:700;color:var(--teal);
+}
+.bar__name{font-family:var(--mono);font-size:13px;letter-spacing:.16em;font-weight:600}
+.bar__sub{font-size:12px;color:var(--ink-3);border-left:1px solid var(--line-2);padding-left:12px}
+.bar__sp{flex:1}
+.bar__link{font-size:12.5px;color:var(--ink-2);padding:6px 10px;border-radius:7px;transition:.16s}
+.bar__link:hover{background:var(--paper-2);color:var(--ink)}
+.bar__cta{
+  font-size:12.5px;padding:7px 14px;border-radius:8px;background:var(--ink);color:#FFFDF8;
+  transition:.18s;white-space:nowrap;
+}
+.bar__cta:hover{background:var(--teal);transform:translateY(-1px)}
+
+main{max-width:1120px;margin:0 auto;padding:0 22px 90px}
+
+/* HERO */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:26px;align-items:center;padding:56px 0 44px}
+.hero__kicker{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;color:var(--amber);
+  text-transform:uppercase;display:flex;align-items:center;gap:10px;
+}
+.hero__kicker::after{content:'';height:1px;width:54px;background:var(--line-2)}
+.hero h1{
+  font-family:var(--serif);font-weight:700;letter-spacing:-.02em;
+  font-size:clamp(38px,7vw,68px);margin:14px 0 0;
+}
+.hero h1 em{font-style:normal;color:var(--teal);position:relative;white-space:nowrap}
+.hero h1 em::after{
+  content:'';position:absolute;left:0;right:0;bottom:6px;height:8px;
+  background:var(--teal-dim);z-index:-1;
+}
+.hero__desc{margin-top:18px;color:var(--ink-2);font-size:15px;max-width:46ch}
+.hero__desc b{color:var(--ink)}
+.hero__stats{display:flex;flex-wrap:wrap;gap:22px;margin-top:26px}
+.stat__n{font-family:var(--mono);font-size:24px;font-weight:600;letter-spacing:-.02em}
+.stat__n span{font-size:12px;color:var(--ink-3);margin-left:2px;font-weight:400}
+.stat__l{font-size:11px;color:var(--ink-3);letter-spacing:.08em}
+.hero__cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:11px 18px;border-radius:9px;font-size:14px;border:1px solid transparent;transition:.18s;
+}
+.btn--p{background:var(--teal);color:#fff}
+.btn--p:hover{background:#096B5F;transform:translateY(-1px);box-shadow:0 8px 20px -12px rgba(11,125,111,.9)}
+.btn--g{border-color:var(--line-2);color:var(--ink-2);background:rgba(255,253,248,.6)}
+.btn--g:hover{border-color:var(--ink-3);color:var(--ink)}
+
+.hero__art{position:relative}
+.hero__art svg{width:100%;height:auto;display:block}
+.tree-line{stroke:var(--line-2);stroke-width:1.4;fill:none}
+.tree-line.on{stroke:var(--teal);stroke-width:1.8}
+.tree-dot{fill:var(--card);stroke:var(--line-2);stroke-width:1.4;transition:.4s}
+.tree-dot.on{fill:var(--teal-dim);stroke:var(--teal)}
+.tree-lab{font-family:var(--mono);font-size:9px;fill:var(--ink-3);letter-spacing:.06em}
+.art__cap{
+  margin-top:3px;text-align:right;font-family:var(--mono);font-size:9.5px;
+  color:var(--ink-3);letter-spacing:.1em;
+}
+
+/* 区块标题 */
+.sec-head{display:flex;align-items:flex-end;gap:14px;margin:0 0 18px;padding-top:14px}
+.sec-head h2{font-family:var(--serif);font-size:clamp(21px,3.4vw,28px)}
+.sec-head__no{font-family:var(--mono);font-size:11px;color:var(--ink-3);letter-spacing:.14em;padding-bottom:5px}
+.sec-head__line{flex:1;height:1px;background:var(--line);margin-bottom:9px}
+
+/* 章节卡 */
+.chapters{display:grid;grid-template-columns:repeat(auto-fit,minmax(236px,1fr));gap:14px}
+.ch{
+  position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);
+  border-radius:14px;padding:20px 18px 18px;transition:.22s;min-height:186px;
+  display:flex;flex-direction:column;
+}
+.ch::before{content:'';position:absolute;inset:0;background:linear-gradient(150deg,rgba(11,125,111,.05),transparent 55%);opacity:0;transition:.25s}
+.ch:hover::before{opacity:1}
+.ch--live:hover{transform:translateY(-3px);border-color:#B9CFC9;box-shadow:0 16px 34px -26px rgba(27,36,48,.55)}
+.ch__no{
+  font-family:var(--serif);font-size:46px;line-height:1;color:var(--line-2);
+  position:absolute;right:14px;top:10px;font-weight:700;letter-spacing:-.03em;
+}
+.ch__tag{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--ink-3);text-transform:uppercase}
+.ch__tag b{color:var(--teal)}
+.ch h3{font-size:17px;margin:10px 0 4px;position:relative}
+.ch__topics{font-size:12.5px;color:var(--ink-3);line-height:1.6;margin-top:2px;max-width:22ch}
+.ch__foot{margin-top:auto;padding-top:14px;display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10.5px;color:var(--ink-3)}
+.ch__go{margin-left:auto;color:var(--teal);font-size:12px;font-family:var(--sans)}
+.ch--soon{opacity:.66;border-style:dashed}
+.ch--soon .ch__no{color:#D8D0C2}
+.ch__pill{
+  font-family:var(--mono);font-size:9px;letter-spacing:.1em;padding:2px 7px;border-radius:99px;
+  background:var(--teal-dim);color:var(--teal);border:1px solid rgba(11,125,111,.22);
+}
+.ch__pill--soon{background:var(--paper-2);color:var(--ink-3);border-color:var(--line)}
+
+/* 章内目录 */
+.toclist{margin-top:6px;border-top:1px solid var(--line)}
+.tocrow{
+  display:grid;grid-template-columns:66px minmax(0,1fr) auto 20px;align-items:center;gap:12px;
+  padding:13px 6px;border-bottom:1px solid var(--line);transition:.16s;
+}
+.tocrow:hover{background:rgba(255,253,248,.85);padding-left:12px}
+.tocrow__n{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);letter-spacing:.04em}
+.tocrow:hover .tocrow__n{color:var(--teal)}
+.tocrow__t{font-size:14.5px;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tocrow__m{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);white-space:nowrap}
+.tocrow__a{font-family:var(--mono);color:var(--line-2);transition:.18s}
+.tocrow:hover .tocrow__a{color:var(--teal);transform:translateX(3px)}
+.badge-anim{display:inline-block;font-family:var(--mono);font-size:9px;padding:1px 6px;border-radius:4px;background:var(--amber-dim);color:var(--amber);border:1px solid rgba(178,106,0,.24);margin-left:8px;vertical-align:2px}
+
+/* 路线图 */
+.plan{margin-top:34px;background:linear-gradient(160deg,rgba(255,253,248,.9),rgba(239,234,224,.5));border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.plan h3{font-family:var(--serif);font-size:18px;margin-bottom:8px}
+.plan p{font-size:13.5px;color:var(--ink-2)}
+.plan__steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pstep{font-family:var(--mono);font-size:10.5px;color:var(--ink-2);border:1px solid var(--line-2);background:rgba(255,253,248,.7);border-radius:99px;padding:4px 10px}
+.pstep.on{background:var(--teal);border-color:var(--teal);color:#fff}
+
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;font-family:var(--mono);font-size:10.5px;color:var(--ink-3);letter-spacing:.06em}
+
+/* 入场 */
+.rv{opacity:0;transform:translateY(14px)}
+.rv.in{opacity:1;transform:none;transition:opacity .55s ease,transform .55s cubic-bezier(.22,.61,.36,1)}
+
+@media (max-width: 900px){
+  .hero{grid-template-columns:1fr;padding:36px 0 30px;gap:18px}
+  .hero__art{order:-1;max-width:300px}
+  .hero__desc{font-size:14.5px}
+  .bar__sub{display:none}
+  .bar__link{display:none}
+  main{padding:0 15px 70px}
+  .chapters{grid-template-columns:1fr}
+  .ch{min-height:0}
+  .tocrow{grid-template-columns:48px minmax(0,1fr) 16px;gap:9px;padding:12px 3px}
+  .tocrow__m{display:none}
+  .tocrow__t{font-size:13.5px}
+  .plan{padding:16px}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="progress" id="prog"></div>
+
+<header class="bar">
+  <span class="mark">DS</span>
+  <span class="bar__name">DS_LEARN</span>
+  <span class="bar__sub">数据结构 · 第七章 → 期末</span>
+  <span class="bar__sp"></span>
+  <a class="bar__link" href="#chapters">章节目录</a>
+  <a class="bar__link" href="#toc7">章内目录</a>
+  <a class="bar__cta" href="ch09-search.html">进入第 9 章 →</a>
+</header>
+
+<main>
+  <section class="hero">
+    <div>
+      <div class="hero__kicker">Data Structures · Final Review</div>
+      <h1>从第七章<br><em>到期末</em></h1>
+      <p class="hero__desc">把课件按章拆成可复习的讲义：概念、性质、公式、例题，配上<b>随堂练习</b>与<b>分步动画</b>。第 7–9 章已上线，第 10 章与期末总复习按同一模板继续补。</p>
+      <div class="hero__stats">
+        <div><div class="stat__n">4<span>章</span></div><div class="stat__l">7 → 期末</div></div>
+        <div><div class="stat__n">24<span>节</span></div><div class="stat__l">第 7–9 章已上线</div></div>
+        <div><div class="stat__n">138<span>题</span></div><div class="stat__l">选择 41 / 填空 71 / 大题 26</div></div>
+        <div><div class="stat__n">16<span>步</span></div><div class="stat__l">8.4 / 8.6 交互动画</div></div>
+      </div>
+      <div class="hero__cta">
+        <a class="btn btn--p" href="ch09-search.html">开始第 9 章 <span class="mono">→</span></a>
+        <a class="btn btn--g" href="#toc9">看章内目录</a>
+      </div>
+    </div>
+    <div class="hero__art" aria-hidden="true">
+      <svg viewBox="0 0 300 250">
+        <g class="tree-line">
+          <path d="M150 40 L75 105"/><path class="on" d="M150 40 L150 105"/><path d="M150 40 L225 105"/>
+          <path d="M75 105 L38 170"/><path d="M75 105 L112 170"/>
+          <path d="M150 105 L150 170"/>
+          <path d="M150 170 L150 225"/>
+        </g>
+        <g>
+          <circle class="tree-dot on" cx="150" cy="40" r="12"/>
+          <circle class="tree-dot" cx="75" cy="105" r="10"/>
+          <circle class="tree-dot on" cx="150" cy="105" r="10"/>
+          <circle class="tree-dot" cx="225" cy="105" r="10"/>
+          <circle class="tree-dot" cx="38" cy="170" r="8"/>
+          <circle class="tree-dot" cx="112" cy="170" r="8"/>
+          <circle class="tree-dot on" cx="150" cy="170" r="8"/>
+          <circle class="tree-dot on" cx="150" cy="225" r="7"/>
+        </g>
+        <text class="tree-lab" x="160" y="44">ROOT</text>
+        <text class="tree-lab" x="160" y="228">DEPTH 4</text>
+      </svg>
+      <div class="art__cap">FIG. 7-1 · 路径 A→C→G→H</div>
+    </div>
+  </section>
+
+  <section id="chapters">
+    <div class="sec-head rv">
+      <span class="sec-head__no">01 / CHAPTERS</span>
+      <h2>章节目录</h2>
+      <span class="sec-head__line"></span>
+    </div>
+    <div class="chapters">
+      <a class="ch ch--live rv" href="ch07-tree.html">
+        <span class="ch__no">07</span>
+        <span class="ch__tag"><b>已上线</b> · READY</span>
+        <h3>树和二叉树</h3>
+        <p class="ch__topics">概念 · 性质 · 遍历 · 线索 · Huffman · 并查集</p>
+        <div class="ch__foot">
+          <span class="ch__pill">9 节</span><span class="ch__pill">59 题</span>
+          <span class="ch__go">进入 →</span>
+        </div>
+      </a>
+
+      <a class="ch ch--live rv" href="ch08-graph.html">
+        <span class="ch__no">08</span>
+        <span class="ch__tag"><b>已上线</b> · READY</span>
+        <h3>图</h3>
+        <p class="ch__topics">存储 · 遍历 · 最小生成树 · 最短路径 · 拓扑排序</p>
+        <div class="ch__foot">
+          <span class="ch__pill">6 节</span><span class="ch__pill">36 题</span>
+          <span class="ch__go">进入 →</span>
+        </div>
+      </a>
+
+      <a class="ch ch--live rv" href="ch09-search.html">
+        <span class="ch__no">09</span>
+        <span class="ch__tag"><b>已上线</b> · READY</span>
+        <h3>查找</h3>
+        <p class="ch__topics">顺序 / 折半 / 分块 · 二叉排序树 · B 树 · 散列表</p>
+        <div class="ch__foot">
+          <span class="ch__pill">9 节</span><span class="ch__pill">43 题</span>
+          <span class="ch__go">进入 →</span>
+        </div>
+      </a>
+
+      <div class="ch ch--soon rv">
+        <span class="ch__no">10</span>
+        <span class="ch__tag">待录入 · PENDING</span>
+        <h3>排序</h3>
+        <p class="ch__topics">插入 · 交换 · 选择 · 归并 · 基数 · 稳定性对比</p>
+        <div class="ch__foot"><span class="ch__pill ch__pill--soon">未上线</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="toc7">
+    <div class="sec-head rv">
+      <span class="sec-head__no">02 / CHAPTER 07</span>
+      <h2>第 7 章 · 章内目录</h2>
+      <span class="sec-head__line"></span>
+    </div>
+    <div class="toclist rv">
+      <a class="tocrow" href="ch07-tree.html#s1">
+        <span class="tocrow__n">7.1</span>
+        <span class="tocrow__t">树的概念和性质<span class="badge-anim">动画 11 步</span></span>
+        <span class="tocrow__m">6 题</span><span class="tocrow__a">→</span>
+      </a>
+      <a class="tocrow" href="ch07-tree.html#s2">
+        <span class="tocrow__n">7.2</span>
+        <span class="tocrow__t">二叉树的概念和性质</span>
+        <span class="tocrow__m">7 题</span><span class="tocrow__a">→</span>
+      </a>
+      <a class="tocrow" href="ch07-tree.html#s3">
+        <span class="tocrow__n">7.3</span>
+        <span class="tocrow__t">二叉树的存储结构</span>
+        <span class="tocrow__m">6 题</span><span class="tocrow__a">→</span>
+      </a>
+      <a class="tocrow" href="ch07-tree.html#s4">
+        <span class="tocrow__n">7.4</span>
+        <span class="tocrow__t">二叉树的遍历</span>
+        <span class="tocrow__m">10 题</span><span class="tocrow__a">→</span>
+      </a>
+      <a class="tocrow" href="ch07-tree.html#s5">
+        <span class="tocrow__n">7.5</span>
+        <span class="tocrow__t">二叉树的其他操作算法</span>
+        <span class="tocrow__m">5 题</span><span class="tocrow__a">→</span>
+      </a>
+      <a class="tocrow" href="ch07-tree.html#s6">
+        <span class="tocrow__n">7.6</span>
+        <span class="tocrow__t">线索二叉树</span>
+        <span class="tocrow__m">6 题</span><span class="tocrow__a">→</span>
+      </a>
+      <a class="tocrow" href="ch07-tree.html#s7">
+        <span class="tocrow__n">7.7</span>
+        <span class="tocrow__t">树的存储结构与算法</span>
+        <span class="tocrow__m">6 题</span><span class="tocrow__a">→</span>
+      </a>
+      <a class="tocrow" href="ch07-tree.html#s8">
+        <span class="tocrow__n">7.8</span>
+        <span class="tocrow__t">Huffman 树与 Huffman 编码</span>
+        <span class="tocrow__m">7 题</span><span class="tocrow__a">→</span>
+      </a>
+      <a class="tocrow" href="ch07-tree.html#s9">
+        <span class="tocrow__n">7.9</span>
+        <span class="tocrow__t">等价类问题（并查集）</span>
+        <span class="tocrow__m">6 题</span><span class="tocrow__a">→</span>
+      </a>
+      <a class="tocrow" href="ch07-tree.html#sum">
+        <span class="tocrow__n">Σ</span>
+        <span class="tocrow__t">公式速查表</span>
+        <span class="tocrow__m">12 条</span><span class="tocrow__a">→</span>
+      </a>
+    </div>
+
+    <div class="plan rv">
+      <h3>学习路线</h3>
+      <p>第 7 章是树形结构的起点，期末还会接着考图、查找与排序。建议顺序：先把 7.2 的五条性质与 7.4 的三种遍历练到不假思索，再攻 7.6 线索与 7.8 Huffman 的计算题。</p>
+      <div class="plan__steps">
+        <span class="pstep on">07 树 ✓</span>
+        <span class="pstep on">08 图 ✓</span>
+        <span class="pstep on">09 查找 ✓</span>
+        <span class="pstep">10 排序</span>
+        <span class="pstep">期末总复习</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="toc8">
+    <div class="sec-head rv">
+      <span class="sec-head__no">03 / CHAPTER 08</span>
+      <h2>第 8 章 · 章内目录</h2>
+      <span class="sec-head__line"></span>
+    </div>
+    <div class="toclist rv">
+      <a class="tocrow" href="ch08-graph.html#s1">
+        <span class="tocrow__n">8.1</span>
+        <span class="tocrow__t">图的基本概念</span>
+        <span class="tocrow__m">6 题</span><span class="tocrow__a">→</span>
+      </a>
+      <a class="tocrow" href="ch08-graph.html#s2">
+        <span class="tocrow__n">8.2</span>
+        <span class="tocrow__t">图的存储结构</span>
+        <span class="tocrow__m">6 题</span><span class="tocrow__a">→</span>
+      </a>
+      <a class="tocrow" href="ch08-graph.html#s3">
+        <span class="tocrow__n">8.3</span>
+        <span class="tocrow__t">图的遍历</span>
+        <span class="tocrow__m">6 题</span><span class="tocrow__a">→</span>
+      </a>
+      <a class="tocrow" href="ch08-graph.html#s4">
+        <span class="tocrow__n">8.4</span>
+        <span class="tocrow__t">最小生成树<span class="badge-anim">动画 7 步</span></span>
+        <span class="tocrow__m">6 题</span><span class="tocrow__a">→</span>
+      </a>
+      <a class="tocrow" href="ch08-graph.html#s5">
+        <span class="tocrow__n">8.5</span>
+        <span class="tocrow__t">最短路径</span>
+        <span class="tocrow__m">6 题</span><span class="tocrow__a">→</span>
+      </a>
+      <a class="tocrow" href="ch08-graph.html#s6">
+        <span class="tocrow__n">8.6</span>
+        <span class="tocrow__t">拓扑排序<span class="badge-anim">动画 9 步</span></span>
+        <span class="tocrow__m">6 题</span><span class="tocrow__a">→</span>
+      </a>
+      <a class="tocrow" href="ch08-graph.html#sum">
+        <span class="tocrow__n">Σ</span>
+        <span class="tocrow__t">公式速查表</span>
+        <span class="tocrow__m">13 条</span><span class="tocrow__a">→</span>
+      </a>
+    </div>
+  </section>
+
+  <section id="toc9">
+    <div class="sec-head rv">
+      <span class="sec-head__no">04 / CHAPTER 09</span>
+      <h2>第 9 章 · 章内目录</h2>
+      <span class="sec-head__line"></span>
+    </div>
+    <div class="toclist rv">
+      <a class="tocrow" href="ch09-search.html#s1">
+        <span class="tocrow__n">9.1</span>
+        <span class="tocrow__t">查找的基本概念</span>
+        <span class="tocrow__m">4 题</span><span class="tocrow__a">→</span>
+      </a>
+      <a class="tocrow" href="ch09-search.html#s2">
+        <span class="tocrow__n">9.2.1</span>
+        <span class="tocrow__t">顺序查找</span>
+        <span class="tocrow__m">3 题</span><span class="tocrow__a">→</span>
+      </a>
+      <a class="tocrow" href="ch09-search.html#s3">
+        <span class="tocrow__n">9.2.2</span>
+        <span class="tocrow__t">折半查找与判定树<span class="badge-anim">动画 14 步</span></span>
+        <span class="tocrow__m">8 题</span><span class="tocrow__a">→</span>
+      </a>
+      <a class="tocrow" href="ch09-search.html#s4">
+        <span class="tocrow__n">9.2.3</span>
+        <span class="tocrow__t">分块查找</span>
+        <span class="tocrow__m">4 题</span><span class="tocrow__a">→</span>
+      </a>
+      <a class="tocrow" href="ch09-search.html#s5">
+        <span class="tocrow__n">9.3.1</span>
+        <span class="tocrow__t">二叉排序树（BST）<span class="badge-anim">动画 15 步</span></span>
+        <span class="tocrow__m">7 题</span><span class="tocrow__a">→</span>
+      </a>
+      <a class="tocrow" href="ch09-search.html#s6">
+        <span class="tocrow__n">9.3.2</span>
+        <span class="tocrow__t">平衡二叉树（AVL 树）</span>
+        <span class="tocrow__m">4 题</span><span class="tocrow__a">→</span>
+      </a>
+      <a class="tocrow" href="ch09-search.html#s7">
+        <span class="tocrow__n">9.3.3</span>
+        <span class="tocrow__t">B 树与 B+ 树<span class="badge-anim">动画 5 步</span></span>
+        <span class="tocrow__m">5 题</span><span class="tocrow__a">→</span>
+      </a>
+      <a class="tocrow" href="ch09-search.html#s8">
+        <span class="tocrow__n">9.4</span>
+        <span class="tocrow__t">散列表查找<span class="badge-anim">动画 11 步</span></span>
+        <span class="tocrow__m">8 题</span><span class="tocrow__a">→</span>
+      </a>
+      <a class="tocrow" href="ch09-search.html#s9">
+        <span class="tocrow__n">Σ</span>
+        <span class="tocrow__t">本章串讲：一张表选对方法</span>
+        <span class="tocrow__m">1 表</span><span class="tocrow__a">→</span>
+      </a>
+    </div>
+  </section>
+
+  <footer>
+    <span>DS_LEARN · 数据结构期末复习</span>
+    <span>CH 09 → FINAL · 2026</span>
+  </footer>
+</main>
+
+<script>
+(function () {
+  var prog = document.getElementById('prog');
+  function onScroll() {
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    prog.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  var rv = [].slice.call(document.querySelectorAll('.rv'));
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    rv.forEach(function (n, i) { n.style.transitionDelay = (i % 4) * 60 + 'ms'; io.observe(n); });
+  } else {
+    rv.forEach(function (n) { n.classList.add('in'); });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2596 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F6F8">
+<title>第8章 图 · 讲义与练习</title>
+<style>
+:root{
+  --bg:#F4F6F9; --surface:#FFFFFF; --surface-2:#EDF1F5;
+  --ink:#16202B; --ink-2:#47576A; --ink-3:#6B7C8F;
+  --line:#E2E8EF; --line-2:#C9D4E0;
+  --accent:#0B7D6F; --accent-dim:rgba(11,125,111,.10);
+  --key:#B26A00; --ok:#1A7F4B; --err:#C0392B; --def:#0A66C2; --exam:#9B1FA8;
+  --mono:'JetBrains Mono','Cascadia Code',Consolas,'SF Mono',monospace;
+  --radius:14px; --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -18px rgba(16,24,40,.25);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 'Microsoft YaHei UI','PingFang SC','Noto Sans SC',system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{margin:0;line-height:1.35}
+p{margin:.55em 0}
+code,kbd,.mono{font-family:var(--mono);font-variant-ligatures:none}
+a{color:var(--accent);text-decoration:none}
+
+/* ---------- 顶栏 ---------- */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  display:flex;align-items:center;gap:14px;
+  padding:10px 20px;padding-top:max(10px,env(safe-area-inset-top));
+  background:rgba(248,250,252,.88);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+.brand__ch{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--accent);text-transform:uppercase}
+.brand__t{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar__sp{flex:1}
+.score{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;color:var(--ink-2)}
+.score__bar{width:96px;height:5px;background:var(--line);border-radius:5px;overflow:hidden}
+.score__fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#16A896);transition:width .35s ease}
+.tbtn{
+  font:inherit;font-size:12.5px;padding:6px 11px;border-radius:8px;cursor:pointer;
+  background:var(--surface);border:1px solid var(--line-2);color:var(--ink-2);
+  white-space:nowrap;transition:.16s;
+}
+.tbtn:hover{border-color:var(--accent);color:var(--accent)}
+.tbtn--ghost{background:transparent}
+
+/* ---------- 布局 ---------- */
+.layout{display:grid;grid-template-columns:246px minmax(0,1fr);gap:0;align-items:start}
+.toc{
+  position:sticky;top:57px;height:calc(100vh - 57px);overflow-y:auto;
+  padding:20px 12px 36px;border-right:1px solid var(--line);
+}
+.toc__t{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--ink-3);padding:0 10px 8px}
+.toc a{
+  display:flex;gap:9px;align-items:baseline;
+  padding:7px 10px;border-radius:8px;color:var(--ink-2);font-size:13.5px;
+  border:1px solid transparent;
+}
+.toc a b{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--ink-3);min-width:22px}
+.toc a:hover{background:var(--surface);border-color:var(--line);color:var(--ink)}
+.toc a.is-on{background:var(--accent-dim);border-color:rgba(11,125,111,.24);color:var(--accent);font-weight:600}
+.toc a.is-on b{color:var(--accent)}
+main{min-width:0;padding:26px 40px 96px;max-width:1060px;margin:0 auto;width:100%}
+
+/* ---------- 章节 ---------- */
+.hero{padding:8px 0 22px;border-bottom:1px solid var(--line)}
+.hero h1{font-size:clamp(22px,4.2vw,30px);letter-spacing:-.01em}
+.hero p{color:var(--ink-2);font-size:14.5px;margin-top:8px}
+.hero__meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.chip{font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:99px;background:var(--surface);border:1px solid var(--line-2);color:var(--ink-2)}
+.sec{padding:30px 0 8px;border-bottom:1px solid var(--line);scroll-margin-top:72px}
+.sec:last-of-type{border-bottom:0}
+.sec__no{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;color:var(--accent);text-transform:uppercase}
+.sec h2{font-size:clamp(19px,3.4vw,24px);margin:4px 0 6px}
+.sec__lead{color:var(--ink-2);font-size:15px;max-width:74ch}
+h3{font-size:15.5px;margin:22px 0 8px;display:flex;align-items:center;gap:8px}
+h3::before{content:'';width:3px;height:15px;border-radius:2px;background:var(--accent)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin:14px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+.card__t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--ink-3);text-transform:uppercase;margin-bottom:6px}
+.card p:first-of-type{margin-top:0}
+.card p:last-child{margin-bottom:0}
+.note{border-left:3px solid var(--accent);background:var(--accent-dim);border-radius:0 10px 10px 0;padding:12px 15px;margin:14px 0;font-size:14.5px}
+.note--warn{border-left-color:var(--err);background:rgba(192,57,43,.07)}
+.note--key{border-left-color:var(--key);background:rgba(178,106,0,.08)}
+.note b{color:var(--ink)}
+.tag{font-family:var(--mono);font-size:10.5px;padding:1px 7px;border-radius:5px;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}
+.fml{
+  font-family:var(--mono);font-size:14px;line-height:1.9;
+  background:#EFF4F8;border:1px solid var(--line);border-left:3px solid var(--key);
+  border-radius:0 10px 10px 0;padding:11px 14px;margin:12px 0;overflow-x:auto;white-space:pre-wrap;
+}
+.tbl-wrap{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:420px}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line)}
+th{background:var(--surface-2);font-weight:600;font-size:12.5px;color:var(--ink-2);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.mono,th.mono{font-family:var(--mono)}
+.hl{background:rgba(11,125,111,.13);border-radius:4px;padding:0 4px;font-weight:600}
+.hl--key{background:rgba(178,106,0,.16)}
+.hl--err{background:rgba(192,57,43,.13)}
+ul.tight{margin:.5em 0;padding-left:1.3em}
+ul.tight li{margin:.18em 0}
+ul.tight li::marker{color:var(--accent)}
+
+/* ---------- 练习 ---------- */
+.q{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 17px;margin:13px 0;box-shadow:var(--shadow);transition:border-color .18s}
+.q.is-done{border-color:rgba(26,127,75,.4)}
+.q__top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.q__no{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);letter-spacing:.08em}
+.q__type{font-family:var(--mono);font-size:10.5px;padding:1px 7px;border-radius:5px;background:var(--surface-2);color:var(--ink-2)}
+.q__type--fill{background:rgba(10,102,194,.10);color:var(--def)}
+.q__type--choice{background:rgba(11,125,111,.12);color:var(--accent)}
+.q__from{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);margin-left:auto}
+.q__stem{font-size:15px}
+.opts{display:grid;gap:8px;margin-top:11px}
+.opt{
+  display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;
+  font:inherit;font-size:14.5px;color:var(--ink);
+  background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;
+  cursor:pointer;transition:.15s;
+}
+.opt b{font-family:var(--mono);font-size:12px;color:var(--accent);padding-top:2px}
+.opt:hover{border-color:var(--line-2);background:var(--surface)}
+.opt.is-sel{border-color:var(--accent);background:var(--accent-dim)}
+.opt.is-key{border-color:var(--ok);background:rgba(26,127,75,.09)}
+.opt.is-key b{color:var(--ok)}
+.opt.is-bad{border-color:var(--err);background:rgba(192,57,43,.07)}
+.opt.is-bad b{color:var(--err)}
+.opt:disabled{cursor:default}
+.fillrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px;align-items:center}
+.fillrow input{
+  flex:1 1 180px;min-width:110px;padding:9px 12px;font:inherit;font-size:14.5px;
+  border:1px solid var(--line-2);border-radius:9px;background:var(--surface);color:var(--ink);
+}
+.fillrow input:focus{outline:2px solid var(--accent-dim);border-color:var(--accent)}
+.fillrow input.is-ok{border-color:var(--ok);background:rgba(26,127,75,.06)}
+.fillrow input.is-bad{border-color:var(--err);background:rgba(192,57,43,.05)}
+.q__type--open{background:rgba(155,31,168,.10);color:var(--exam)}
+.openbox{margin-top:11px}
+.openbox textarea{
+  width:100%;min-height:96px;padding:10px 12px;font:inherit;font-size:14.5px;line-height:1.7;
+  border:1px solid var(--line-2);border-radius:9px;background:var(--surface);color:var(--ink);resize:vertical;
+}
+.openbox textarea:focus{outline:2px solid var(--accent-dim);border-color:var(--accent)}
+.qa-code{
+  margin-top:8px;padding:12px 14px;max-height:340px;overflow:auto;
+  background:var(--surface-2);border:1px solid var(--line);border-radius:10px;
+  font-family:var(--mono);font-size:12.5px;line-height:1.65;color:var(--ink);white-space:pre;
+}
+.q__foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:11px}
+.cv-ed{margin-top:11px}
+.cv-ed__box{position:relative;height:200px;border:1px solid var(--line-2);border-radius:9px;background:var(--surface);overflow:hidden}
+.cv-ed__box:focus-within{outline:2px solid var(--accent-dim);border-color:var(--accent)}
+.cv-ed .cv-ed__hl,.cv-ed .cv-ed__ta{
+  position:absolute;inset:0;margin:0;padding:10px 12px;box-sizing:border-box;
+  font-family:var(--mono);font-size:12.8px;line-height:1.66;tab-size:4;
+  white-space:pre-wrap;overflow-wrap:break-word;overflow:auto;
+}
+.cv-ed .cv-ed__hl{pointer-events:none;color:var(--ink);background:transparent}
+.cv-ed .cv-ed__hl code{display:block}
+.cv-ed .cv-ed__ta{
+  width:100%;height:100%;border:0;border-radius:0;background:transparent;resize:none;outline:none;
+  color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--accent);
+  min-height:0;
+}
+.cv-k{color:#8b3fb8}
+.cv-t{color:#0b7d6f}
+.cv-s{color:#a9530a}
+.cv-n{color:#b26a00}
+.cv-c{color:#8b9089;font-style:italic}
+.cv-p{color:#7a7f76}
+.cv-o{color:#9b1fa8}
+.cv-ph{color:var(--ink-2);opacity:.55}
+.btn{
+  font:inherit;font-size:12.5px;padding:6px 12px;border-radius:8px;cursor:pointer;
+  background:var(--surface);border:1px solid var(--line-2);color:var(--ink-2);transition:.15s;
+}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn--main{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn--main:hover{background:#096B5F;color:#fff}
+.verdict{font-family:var(--mono);font-size:12px;color:var(--ok)}
+.verdict.bad{color:var(--err)}
+.ans{display:none;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line-2)}
+.q.is-open .ans{display:block}
+.ans__k{font-family:var(--mono);font-weight:700;color:var(--ok)}
+.ans__k.bad{color:var(--err)}
+.exp{font-size:14px;color:var(--ink-2);margin-top:6px}
+.exp p{margin:.45em 0}
+.exp b{color:var(--ink)}
+
+/* ---------- 页脚 / 回顶 ---------- */
+.foot{padding:30px 0 10px;color:var(--ink-3);font-size:12.5px;text-align:center}
+.totop{
+  position:fixed;right:18px;bottom:18px;z-index:30;width:42px;height:42px;border-radius:50%;
+  display:grid;place-items:center;background:var(--surface);border:1px solid var(--line-2);
+  color:var(--ink-2);box-shadow:0 6px 20px -10px rgba(16,24,40,.5);opacity:0;pointer-events:none;transition:.2s;
+}
+.totop.is-on{opacity:1;pointer-events:auto}
+
+/* ---------- 分步动画 ---------- */
+.anim7{margin:18px 0 6px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.anim7__head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fff,#F8FAFC)}
+.anim7__head b{font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;color:var(--ink-3);font-weight:600;text-transform:uppercase}
+.anim7__step{font-family:var(--mono);font-size:11px;color:var(--accent)}
+.anim7__body{display:grid;grid-template-columns:minmax(0,1fr) 240px}
+.anim7__stage{padding:4px 2px 0;background:radial-gradient(120% 95% at 32% 0%,rgba(11,125,111,.055),transparent 66%);min-width:0}
+.anim7__stage svg{display:block;width:100%;height:auto}
+.anim7__panel{border-left:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.anim7__cap{font-size:13.5px;line-height:1.62;color:var(--ink-2);min-height:84px}
+.anim7__cap b{color:var(--ink)}
+.anim7__kv{display:grid;gap:6px;margin:0;font-family:var(--mono);font-size:11.5px}
+.anim7__kv>div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding-bottom:4px}
+.anim7__kv dt{color:var(--ink-3);white-space:nowrap}
+.anim7__kv dd{margin:0;color:var(--ink);font-weight:600;text-align:right}
+.anim7__ctrl{display:flex;align-items:center;gap:7px;padding:9px 14px;border-top:1px solid var(--line);background:var(--bg)}
+.anim7__btn{font:inherit;font-size:12px;padding:5px 10px;border-radius:7px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);cursor:pointer;transition:.15s;white-space:nowrap}
+.anim7__btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.anim7__btn:disabled{opacity:.38;cursor:default}
+.anim7__dots{display:flex;flex-wrap:wrap;gap:5px;margin-left:auto}
+.anim7__dot{width:7px;height:7px;border-radius:50%;background:var(--line-2);border:0;padding:0;cursor:pointer;transition:.18s}
+.anim7__dot.is-on{background:var(--accent);transform:scale(1.4)}
+.n7-node circle{fill:#fff;stroke:var(--line-2);stroke-width:1.6;transition:fill .35s,stroke .35s,stroke-width .35s}
+.n7-node text{font-family:var(--mono);font-size:13px;fill:var(--ink-2);text-anchor:middle;dominant-baseline:central;transition:fill .3s}
+.n7-node{opacity:1;transition:opacity .35s}
+.n7-node.is-hot circle{fill:rgba(11,125,111,.13);stroke:var(--accent);stroke-width:2.6}
+.n7-node.is-hot text{fill:var(--accent);font-weight:700}
+.n7-node.is-leaf circle{fill:rgba(26,127,75,.09);stroke:var(--ok);stroke-width:2.2}
+.n7-node.is-leaf text{fill:var(--ok)}
+.n7-node.is-dim{opacity:.26}
+.n7-node text.n7wt{font-size:9px;fill:var(--ink-3);dominant-baseline:auto}
+.n7-edge{stroke:var(--line-2);stroke-width:1.6;transition:stroke .3s,stroke-width .3s,opacity .3s}
+.n7-edge.is-hot{stroke:var(--accent);stroke-width:2.6}
+.n7-edge.is-path{stroke:var(--key);stroke-width:2.8;stroke-dasharray:5 4;animation:n7flow 1.1s linear infinite}
+.n7-edge.is-dim{opacity:.22}
+@keyframes n7flow{to{stroke-dashoffset:-18}}
+.n7-ind{font-family:var(--mono);font-size:9.5px;fill:var(--ink-3);text-anchor:middle}
+.n7-ind.is-zero{fill:#9b1fa8;font-weight:700}
+.n7-legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:0 14px 8px;font-family:var(--mono);font-size:10.5px;color:var(--ink-3)}
+.n7-legend span{display:inline-flex;align-items:center;gap:6px}
+.n7-legend i{display:inline-block;width:18px;border-top:1.6px solid var(--line-2)}
+.n7-legend i.path{border-top:2.4px solid var(--key)}
+
+/* ---------- 最小生成树：Prim / Kruskal 双动画 + 建树盘 ---------- */
+.mst7{margin:18px 0 6px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.mst7__head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fff,#F8FAFC)}
+.mst7__tabs{display:flex;gap:6px}
+.mst7__tab{font-family:var(--mono);font-size:11px;letter-spacing:.05em;padding:5px 11px;border-radius:7px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);cursor:pointer;transition:.15s}
+.mst7__tab:hover{border-color:var(--accent);color:var(--accent)}
+.mst7__tab.is-on{background:var(--accent);border-color:var(--accent);color:#fff}
+.mst7__step{font-family:var(--mono);font-size:11px;color:var(--accent)}
+.mst7__body{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr)}
+.mst7__stage{min-width:0;padding:6px 10px 0}
+.mst7__stage--tree{border-left:1px solid var(--line);background:radial-gradient(120% 95% at 70% 0%,rgba(11,125,111,.05),transparent 70%)}
+.mst7__lab{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:4px 4px 0;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--ink-3);text-transform:uppercase}
+.mst7__lab b{color:var(--accent);font-weight:600}
+.mst7__stage svg{display:block;width:100%;height:auto}
+.mst7__legend{display:flex;flex-wrap:wrap;gap:12px;padding:2px 4px 9px;font-family:var(--mono);font-size:10px;color:var(--ink-3)}
+.mst7__legend span{display:inline-flex;align-items:center;gap:5px}
+.mst7__legend i{display:inline-block;width:16px;border-top:1.6px solid var(--line-2)}
+.mst7__legend i.cand{border-top:2px dashed var(--accent)}
+.mst7__legend i.take{border-top:2.6px solid var(--key)}
+.mst7__legend i.skip{border-top:2px dashed var(--err)}
+.mst7__legend i.tree{border-top:2.6px solid var(--accent)}
+.mst7__panel{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;padding:11px 14px;border-top:1px solid var(--line)}
+.mst7__cap{font-size:13.5px;line-height:1.65;color:var(--ink-2);min-height:66px}
+.mst7__cap b{color:var(--ink)}
+.mst7__kv{display:grid;gap:5px;margin:0;font-family:var(--mono);font-size:11.5px;align-content:start}
+.mst7__kv>div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding-bottom:3px}
+.mst7__kv dt{color:var(--ink-3);white-space:nowrap}
+.mst7__kv dd{margin:0;color:var(--ink);font-weight:600;text-align:right}
+.mst7__ctrl{display:flex;align-items:center;gap:7px;padding:9px 14px;border-top:1px solid var(--line);background:var(--bg)}
+.mst7__tree-edge{stroke:var(--key);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .5s ease,opacity .35s}
+.mst7__tree-edge.is-on{stroke-dashoffset:0;opacity:1}
+.mst7__tn{opacity:.32;transition:opacity .35s}
+.mst7__tn circle{fill:#fff;stroke:var(--line-2);stroke-width:1.5;stroke-dasharray:3 3;transition:.35s}
+.mst7__tn text{font-family:var(--mono);font-size:12px;fill:var(--ink-3);text-anchor:middle;dominant-baseline:central;transition:.35s}
+.mst7__tn.is-on{opacity:1}
+.mst7__tn.is-on circle{fill:rgba(11,125,111,.12);stroke:var(--accent);stroke-width:2.2;stroke-dasharray:none}
+.mst7__tn.is-on text{fill:var(--accent);font-weight:700}
+.mst7__tw{font-family:var(--mono);font-size:9px;fill:var(--key);text-anchor:middle;dominant-baseline:central;opacity:0;transition:opacity .4s}
+.mst7__tw.is-on{opacity:1}
+.n7-edge.is-cand{stroke:var(--accent);stroke-width:2;stroke-dasharray:4 4;opacity:.85}
+.n7-edge.is-skip{stroke:var(--err);stroke-width:1.8;stroke-dasharray:3 4;opacity:.55}
+.mst7 .n7-edge.is-path{stroke-dasharray:none;animation:none;stroke-width:3}
+@media (max-width:760px){
+  .mst7__body{grid-template-columns:1fr}
+  .mst7__stage--tree{border-left:0;border-top:1px solid var(--line)}
+  .mst7__panel{grid-template-columns:1fr}
+  .mst7__cap{min-height:0}
+}
+
+/* ---------- 8.5 Dijkstra 动画 ---------- */
+.dij7{margin:18px 0 6px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.dij7__body{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr)}
+.dij7__stage{min-width:0;padding:6px 10px 0}
+.dij7__stage svg{display:block;width:100%;height:auto}
+.dij7__side{border-left:1px solid var(--line);padding:12px 14px}
+.dij7__legend{display:flex;flex-wrap:wrap;gap:12px;padding:2px 4px 9px;font-family:var(--mono);font-size:10px;color:var(--ink-3)}
+.dij7__legend span{display:inline-flex;align-items:center;gap:5px}
+.dij7__legend i{display:inline-block;width:14px;height:14px;border-radius:50%;border:1.6px solid var(--line-2);background:#fff}
+.dij7__legend i.done{border-color:var(--accent);background:rgba(11,125,111,.15)}
+.dij7__legend i.cur{border-color:var(--key);background:rgba(178,106,0,.18)}
+.dij7__tbl{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12px}
+.dij7__tbl th{padding:4px 6px;border-bottom:1px solid var(--line);font-size:10px;font-weight:600;letter-spacing:.06em;color:var(--ink-3);text-align:right}
+.dij7__tbl th:first-child{text-align:left}
+.dij7__tbl td{padding:5px 6px;border-bottom:1px dashed var(--line);text-align:right;color:var(--ink)}
+.dij7__tbl td:first-child{text-align:left;color:var(--ink-2)}
+.dij7__tbl tr.is-cur td{background:rgba(178,106,0,.12);color:var(--key);font-weight:700}
+.dij7__tbl tr.is-done td:first-child::after{content:" ✓";color:var(--accent)}
+.dij7__tbl td.is-upd{color:var(--key);font-weight:700;background:rgba(178,106,0,.12)}
+.dij7__tbl td.is-inf{color:var(--ink-3)}
+.dij7__cap{font-size:13.5px;line-height:1.65;color:var(--ink-2);padding:11px 14px;border-top:1px solid var(--line)}
+.dij7__cap b{color:var(--ink)}
+.dij7 .n7-edge.is-path{stroke-dasharray:none;animation:none;stroke-width:2.6}
+.dij7 .n7-edge.is-relax{stroke:var(--accent);stroke-width:2;stroke-dasharray:4 4}
+.dij7 .mst7__kv{margin-top:10px}
+@media (max-width:760px){
+  .dij7__body{grid-template-columns:1fr}
+  .dij7__side{border-left:0;border-top:1px solid var(--line)}
+}
+
+/* ---------- 8.5 Floyd 动画 ---------- */
+.fl7{margin:18px 0 6px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.fl7__body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr)}
+.fl7__stage{min-width:0;padding:6px 10px 0}
+.fl7__stage svg{display:block;width:100%;height:auto}
+.fl7__side{border-left:1px solid var(--line);padding:12px 14px;min-width:0}
+.fl7 .n7-edge.is-path{stroke-dasharray:none;animation:none;stroke-width:2.8}
+.fl7 .n7-node.is-hot circle{stroke:var(--key);stroke-width:2.6;fill:rgba(178,106,0,.10)}
+.fl7 .n7-node.is-hot text{fill:var(--key)}
+.fl7 .g8w{font-size:12px}
+.fl7__tbl{width:auto;min-width:0;border-collapse:separate;border-spacing:4px;margin:0 auto;font-family:var(--mono);font-size:13px}
+.fl7__tbl th{padding:2px 4px;font-size:10.5px;font-weight:600;color:var(--ink-3);text-align:center;background:transparent;border:0}
+.fl7__tbl td{width:48px;height:32px;text-align:center;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);transition:background .25s,border-color .25s,color .25s}
+.fl7__tbl td.is-k{background:rgba(11,125,111,.09);border-color:rgba(11,125,111,.35);color:var(--accent)}
+.fl7__tbl td.is-src{border:1.6px dashed var(--accent);color:var(--accent);font-weight:700}
+.fl7__tbl td.is-upd{background:rgba(178,106,0,.18);border-color:var(--key);color:var(--key);font-weight:700;box-shadow:0 0 0 2px rgba(178,106,0,.10)}
+.fl7__tbl td.is-final{background:rgba(11,125,111,.16);border-color:var(--accent);color:var(--accent);font-weight:700}
+.fl7__hint{padding:8px 2px 0;font-family:var(--mono);font-size:10px;line-height:1.65;color:var(--ink-3);text-align:center}
+.fl7 .dij7__cap{border-top:0;padding:10px 0 0}
+@media (max-width:760px){
+  .fl7__body{grid-template-columns:1fr}
+  .fl7__side{border-left:0;border-top:1px solid var(--line)}
+}
+
+/* ---------- 图例：知识点与题目内嵌图 ---------- */
+.qfig{margin:10px 0 4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 6px 2px}
+.qfig svg{display:block;width:100%;height:auto;max-width:540px;margin:0 auto}
+.qfig__cap{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);text-align:center;padding:3px 6px 7px;line-height:1.6}
+.g8w{font-family:var(--mono);font-size:10px;fill:var(--key);text-anchor:middle;dominant-baseline:central}
+.g8d{font-family:var(--mono);font-size:9.5px;fill:var(--accent);text-anchor:middle;dominant-baseline:central}
+.g8lab{font-family:var(--mono);font-size:10px;fill:var(--ink-3);letter-spacing:.04em}
+.g8grid{stroke:var(--line-2);stroke-width:1;fill:none}
+.g8cell{font-family:var(--mono);font-size:11px;fill:var(--ink-2);text-anchor:middle;dominant-baseline:central}
+.g8cell--1{fill:var(--accent);font-weight:700}
+.g8cell--in{fill:#9b1fa8;font-weight:700}
+.g8sub{font-family:var(--mono);font-size:8.5px;fill:var(--ink-3);text-anchor:middle}
+.g8h{font-family:var(--mono);font-size:10.5px;fill:var(--ink-3);text-anchor:middle;dominant-baseline:central}
+
+@media (max-width: 760px){
+  .anim7__body{grid-template-columns:1fr}
+  .anim7__panel{border-left:0;border-top:1px solid var(--line);padding:12px 13px;gap:9px}
+  .anim7__cap{min-height:0;font-size:13px}
+  .anim7__stage{padding:0}
+  .anim7__ctrl{padding:8px 11px;gap:6px}
+  .anim7__btn{font-size:11.5px;padding:5px 8px}
+  .anim7__dots{gap:4px}
+  .anim7__dot{width:6px;height:6px}
+}
+
+/* ---------- 移动端 ---------- */
+@media (max-width: 900px){
+  body{font-size:15.5px}
+  .topbar{padding:9px 13px;gap:9px}
+  .brand__t{font-size:13.5px}
+  .score__bar{display:none}
+  .tbtn{padding:5px 8px;font-size:11.5px}
+  .tbtn__txt{display:none}
+  .layout{grid-template-columns:1fr}
+  .toc{
+    position:sticky;top:50px;z-index:30;height:auto;
+    display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;
+    padding:8px 12px;background:rgba(248,250,252,.94);backdrop-filter:blur(10px);
+    border-right:0;border-bottom:1px solid var(--line);
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  }
+  .toc::-webkit-scrollbar{display:none}
+  .toc__t{display:none}
+  .toc a{white-space:nowrap;padding:5px 10px;font-size:12.5px;border:1px solid var(--line);background:var(--surface)}
+  .toc a b{display:none}
+  main{padding:16px 14px 84px;max-width:none}
+  .hero{padding-bottom:16px}
+  .sec{padding:24px 0 6px;scroll-margin-top:104px}
+  .grid{grid-template-columns:1fr}
+  .q{padding:14px}
+  .opts{gap:7px}
+  .opt{font-size:14px;padding:9px 10px}
+  .q__from{display:none}
+  .fml{font-size:12.5px}
+  table{font-size:13px}
+  .totop{right:12px;bottom:12px;width:38px;height:38px}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand__ch">CH 08</span>
+    <span class="brand__t">图</span>
+  </div>
+  <div class="topbar__sp"></div>
+  <div class="score">
+    <span id="scoreTxt">0 / 0</span>
+    <span class="score__bar"><span class="score__fill" id="scoreFill"></span></span>
+  </div>
+  <button class="tbtn" id="btnAll">显示全部答案</button>
+  <button class="tbtn tbtn--ghost" id="btnReset">重置<span class="tbtn__txt">作答</span></button>
+</header>
+
+<div class="layout">
+  <nav class="toc" id="toc">
+    <div class="toc__t">目录 · CONTENTS</div>
+    <a href="#s1"><b>8.1</b>图的基本概念</a>
+    <a href="#s2"><b>8.2</b>图的存储结构</a>
+    <a href="#s3"><b>8.3</b>图的遍历</a>
+    <a href="#s4"><b>8.4</b>最小生成树</a>
+    <a href="#s5"><b>8.5</b>最短路径</a>
+    <a href="#s6"><b>8.6</b>拓扑排序</a>
+    <a href="#sum"><b>∑</b>公式速查</a>
+  </nav>
+
+  <main>
+    <div class="hero">
+      <h1>第 8 章 · 图</h1>
+      <p>按课件《第8章 图（2026）》整理：图的术语与性质、两种存储结构、DFS / BFS、最小生成树、最短路径、拓扑排序。每节末配选择题、概念填空、计算题与代码大题。</p>
+      <div class="hero__meta">
+        <span class="chip">6 节</span>
+        <span class="chip">51 题 · 选择 16 + 填空 20 + 计算 8 + 代码 7</span>
+        <span class="chip">点击选项即判分</span>
+        <span class="chip">代码题 VSCode 风格着色</span>
+        <span class="chip">手机 / 电脑自适应</span>
+      </div>
+    </div>
+
+    <!-- ============ 8.1 ============ -->
+    <section class="sec" id="s1">
+      <div class="sec__no">8.1</div>
+      <h2>图的基本概念</h2>
+      <p class="sec__lead">图 G = (V, E)：V 是顶点（顶点集），E 是边（边集）。图结构用来描述「多对多」的关系——这是它和线性表（一对一）、树（一对多）最本质的区别。</p>
+
+      <h3>术语（考试就考这些词的准确定义）</h3>
+      <div class="grid">
+        <div class="card"><div class="card__t">有向图 / 无向图</div><p>边有方向（用尖括号 <span class="mono">&lt;v,w&gt;</span> 表示，叫<strong>弧</strong>，v 是弧尾、w 是弧头）→ <strong>有向图</strong>；边无方向（用圆括号 <span class="mono">(v,w)</span> 表示）→ <strong>无向图</strong>。</p></div>
+        <div class="card"><div class="card__t">简单图</div><p>不存在<strong>自环</strong>（顶点到自己的边），也不存在<strong>重边</strong>（同一对顶点间多条边）的图。本章默认讨论简单图。</p></div>
+        <div class="card"><div class="card__t">完全图</div><p>无向图中<strong>任意两个顶点之间都有边</strong>；有向图中任意两个顶点之间都有<strong>方向相反的两条弧</strong>。</p></div>
+        <div class="card"><div class="card__t">度 Degree</div><p><strong>无向图</strong>：与顶点 v 相关联的边的数目，记 TD(v)。<br><strong>有向图</strong>分两种：<strong>入度</strong> ID(v)（以 v 为弧头的弧数）、<strong>出度</strong> OD(v)（以 v 为弧尾的弧数），且 TD(v) = ID(v) + OD(v)。</p></div>
+        <div class="card"><div class="card__t">路径 / 回路</div><p>顶点序列 v₀,v₁,…,vₖ 且相邻两个顶点间有边，叫<strong>路径</strong>；路径上边的数目叫<strong>路径长度</strong>；首尾相同的路径叫<strong>回路（环）</strong>；顶点不重复出现的路径叫<strong>简单路径</strong>。</p></div>
+        <div class="card"><div class="card__t">连通 / 连通分量</div><p>无向图中两顶点间有路径则称<strong>连通</strong>；任意两顶点都连通叫<strong>连通图</strong>；无向图的<strong>极大连通子图</strong>叫<strong>连通分量</strong>。</p></div>
+        <div class="card"><div class="card__t">强连通</div><p>有向图中 v 到 w、w 到 v 都有路径，称 v、w <strong>强连通</strong>；任意两顶点都强连通叫<strong>强连通图</strong>，其<strong>极大强连通子图</strong>叫<strong>强连通分量</strong>。</p></div>
+        <div class="card"><div class="card__t">生成树 / 网</div><p>连通图的<strong>极小连通子图</strong>（含全部 n 个顶点、只有 n−1 条边）叫<strong>生成树</strong>；带权的图叫<strong>网</strong>。</p></div>
+      </div>
+
+      <div class="qfig">
+        <svg viewBox="0 0 560 240" role="img" aria-label="无向图与有向图的度数示意">
+          <defs><marker id="g8arw" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#8a94a6"/></marker></defs>
+          <line class="n7-edge" x1="80" y1="50" x2="170" y2="50"/>
+          <line class="n7-edge" x1="80" y1="50" x2="125" y2="135"/>
+          <line class="n7-edge" x1="170" y1="50" x2="125" y2="135"/>
+          <line class="n7-edge" x1="125" y1="135" x2="125" y2="205"/>
+          <g class="n7-node" transform="translate(80,50)"><circle r="18"/><text>V1</text></g>
+          <g class="n7-node" transform="translate(170,50)"><circle r="18"/><text>V2</text></g>
+          <g class="n7-node" transform="translate(125,135)"><circle r="18"/><text>V3</text></g>
+          <g class="n7-node" transform="translate(125,205)"><circle r="18"/><text>V4</text></g>
+          <text class="g8d" x="80" y="26">TD=2</text>
+          <text class="g8d" x="170" y="26">TD=2</text>
+          <text class="g8d" x="168" y="135">TD=3</text>
+          <text class="g8d" x="168" y="205">TD=1</text>
+          <text class="g8lab" x="80" y="232">无向图</text>
+          <line class="n7-edge" x1="398" y1="50" x2="452" y2="50" marker-end="url(#g8arw)"/>
+          <line class="n7-edge" x1="388" y1="66" x2="417" y2="119" marker-end="url(#g8arw)"/>
+          <line class="n7-edge" x1="455" y1="66" x2="437" y2="119" marker-end="url(#g8arw)"/>
+          <line class="n7-edge" x1="425" y1="153" x2="425" y2="187" marker-end="url(#g8arw)"/>
+          <g class="n7-node" transform="translate(380,50)"><circle r="18"/><text>V1</text></g>
+          <g class="n7-node" transform="translate(470,50)"><circle r="18"/><text>V2</text></g>
+          <g class="n7-node" transform="translate(425,135)"><circle r="18"/><text>V3</text></g>
+          <g class="n7-node" transform="translate(425,205)"><circle r="18"/><text>V4</text></g>
+          <text class="g8d" x="380" y="26">0|2</text>
+          <text class="g8d" x="470" y="26">1|1</text>
+          <text class="g8d" x="468" y="135">2|1</text>
+          <text class="g8d" x="468" y="205">1|0</text>
+          <text class="g8lab" x="380" y="232">有向图（ID|OD）</text>
+        </svg>
+        <div class="qfig__cap">左：ΣTD = 2+2+3+1 = 8 = 2e（e = 4）；右：每个顶点旁为「入度|出度」，ΣID = ΣOD = 4</div>
+      </div>
+
+      <h3>两个必背结论</h3>
+      <div class="note note--key"><b>握手定理：</b>无向图中所有顶点的度之和等于边数的 2 倍，<span class="mono">ΣTD(v) = 2e</span>；有向图中 <span class="mono">ΣID(v) = ΣOD(v) = e</span>。由此可推：<strong>度之和一定是偶数</strong>，奇度顶点的个数必为偶数。</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>图的种类</th><th>最多边数</th><th>最少边数</th></tr></thead>
+          <tbody>
+            <tr><td>n 个顶点的无向图</td><td class="mono">n(n−1)/2（完全图）</td><td class="mono">0</td></tr>
+            <tr><td>n 个顶点的有向图</td><td class="mono">n(n−1)（完全图，双向）</td><td class="mono">0</td></tr>
+            <tr><td>n 个顶点的连通无向图</td><td class="mono">n(n−1)/2</td><td class="mono">n−1（即生成树）</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Q01 -->
+      <div class="q" data-type="choice" data-answer="C">
+        <div class="q__top"><span class="q__no">Q01</span><span class="q__type q__type--choice">选择</span><span class="q__from">8.1 完全图</span></div>
+        <p class="q__stem">含 n 个顶点的无向完全图，其边数为（　　）。</p>
+        <div class="opts">
+          <button class="opt"><b>A</b><span>n(n−1)</span></button>
+          <button class="opt"><b>B</b><span>n²</span></button>
+          <button class="opt"><b>C</b><span>n(n−1)/2</span></button>
+          <button class="opt"><b>D</b><span>n−1</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">C</span></div><div class="exp"><p>每个顶点都要与其余 n−1 个顶点相连，共 n(n−1) 条，而每条边被两个端点各数一次，所以除以 2。有向完全图不除 2，是 n(n−1)。</p></div></div>
+      </div>
+
+      <!-- Q02 -->
+      <div class="q" data-type="choice" data-answer="B">
+        <div class="q__top"><span class="q__no">Q02</span><span class="q__type q__type--choice">选择</span><span class="q__from">8.1 连通与生成树</span></div>
+        <p class="q__stem">含 n 个顶点的连通无向图，其边数最少为（　　）。</p>
+        <div class="opts">
+          <button class="opt"><b>A</b><span>n</span></button>
+          <button class="opt"><b>B</b><span>n−1</span></button>
+          <button class="opt"><b>C</b><span>n(n−1)/2</span></button>
+          <button class="opt"><b>D</b><span>2n</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">B</span></div><div class="exp"><p>n 个顶点连通至少要 n−1 条边，此时正好是一棵<strong>生成树</strong>；少一条就不连通，多一条必出现回路。</p></div></div>
+      </div>
+
+      <!-- Q03 -->
+      <div class="q" data-type="fill" data-answer="度|度数">
+        <div class="q__top"><span class="q__no">Q03</span><span class="q__type q__type--fill">填空</span><span class="q__from">8.1 概念</span></div>
+        <p class="q__stem">在无向图中，与顶点 v 相关联的边的数目称为顶点 v 的 <span class="hl">____</span>。</p>
+        <div class="fillrow"><input type="text" placeholder="填术语" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">度（TD）</span></div><div class="exp"><p>有向图把度拆成<strong>入度 ID</strong> 与<strong>出度 OD</strong>，并有 TD = ID + OD。无向图中所有顶点的度之和 = 2e（握手定理）。</p></div></div>
+      </div>
+
+      <!-- Q04 -->
+      <div class="q" data-type="fill" data-answer="连通分量|极大连通子图">
+        <div class="q__top"><span class="q__no">Q04</span><span class="q__type q__type--fill">填空</span><span class="q__from">8.1 概念</span></div>
+        <p class="q__stem">无向图的<strong>极大连通子图</strong>称为 <span class="hl">____</span>；有向图的极大强连通子图称为强连通分量。</p>
+        <div class="fillrow"><input type="text" placeholder="填术语" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">连通分量</span></div><div class="exp"><p>「极大」指再添一个顶点就不再连通。连通图的连通分量只有一个，即它本身；非连通图有几个连通块就有几个连通分量。</p></div></div>
+      </div>
+
+      <!-- Q05 -->
+      <div class="q" data-type="fill" data-answer="n-1|n−1|n - 1">
+        <div class="q__top"><span class="q__no">Q05</span><span class="q__type q__type--fill">填空</span><span class="q__from">8.1 生成树</span></div>
+        <p class="q__stem">含 n 个顶点的连通图，其生成树有 <span class="hl">____</span> 条边。</p>
+        <div class="fillrow"><input type="text" placeholder="填边数" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">n − 1</span></div><div class="exp"><p>生成树是<strong>极小连通子图</strong>：含全部 n 个顶点、恰好 n−1 条边，且无回路。多一条必有环，少一条必不连通。</p></div></div>
+      </div>
+
+      <!-- Q06 -->
+      <div class="q" data-type="open">
+        <div class="q__top"><span class="q__no">Q06</span><span class="q__type q__type--open">计算题</span><span class="q__from">8.1 握手定理</span></div>
+        <p class="q__stem">一个无向图有 10 个顶点，所有顶点的度数之和为 30。求该图的边数；若把它补成无向完全图，还需要增加多少条边？</p>
+        <div class="openbox"><textarea rows="4" placeholder="写出计算过程"></textarea></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看参考解答</button></div>
+        <div class="ans"><div>参考答案：<span class="ans__k">e = 15；还需增加 30 条边</span></div><div class="exp"><p>由握手定理 ΣTD = 2e，得 e = 30 ÷ 2 = <b>15</b>。<br>10 个顶点的无向完全图边数 = 10×9÷2 = <b>45</b>，所以还需增加 45 − 15 = <b>30</b> 条边。</p></div></div>
+      </div>
+
+    </section>
+
+    <!-- ============ 8.2 ============ -->
+    <section class="sec" id="s2">
+      <div class="sec__no">8.2</div>
+      <h2>图的存储结构</h2>
+      <p class="sec__lead">两种基本存储结构：<strong>邻接矩阵</strong>（二维数组，判断两点是否相邻 O(1)，空间 O(n²)）与<strong>邻接表</strong>（顶点数组 + 边链表，空间 O(n+e)）。选择哪一种，取决于图是稠密还是稀疏。</p>
+
+      <h3>邻接矩阵：A[i][j] 是谁指向谁</h3>
+      <div class="fml">A 是 n×n 的二维数组，下标从 0 开始：
+  i = 顶点表中的位置（行）→ 表示「起点 / 弧尾」
+  j = 顶点表中的位置（列）→ 表示「终点 / 弧头」
+
+有向图：A[i][j] = 1  ⇔  存在弧 &lt;vi, vj&gt;，即  vi ─→ vj
+        A[i][j] = 0    表示没有这条弧
+        注意 A[i][j] 与 A[j][i] 是两条方向相反的弧，互不代替
+
+无向图：A[i][j] = 1  ⇔  存在边 (vi, vj)。边没有方向，所以
+        A[i][j] = A[j][i]，矩阵必然对称，一条边占两个格子
+
+带权图（网）：A[i][j] = w（有边取权值）、∞（无边）、A[i][i] = 0</div>
+      <div class="note"><b>怎么读：</b>看到 <span class="mono">A[1][3] = 1</span>，就是「下标 1 的 V2 指向下标 3 的 V4」，<strong>行是起点、列是终点，不能反着读</strong>。统计度时：无向图数第 i 行非零个数（行列对称，数哪个都行）；有向图<strong>数行 = 出度 OD(i)，数列 = 入度 ID(i)</strong>。</div>
+      <div class="note"><b>空间代价：</b>无论图有多少条边，都要 n² 个存储单元。所以邻接矩阵适合<strong>稠密图</strong>（e 接近 n²），对稀疏图浪费严重。</div>
+
+      <h3>邻接表：每个顶点挂一条「出边链表」</h3>
+      <p>邻接表不存 0/1，而是把<strong>真正存在的边</strong>串成链表，所以只和边数有关。它由两部分组成：</p>
+      <div class="fml">① 顶点表：一个数组，顺序存 n 个顶点
+   vertex[i].data  = 第 i 个顶点的数据，如 V1
+   vertex[i].first = 指向「顶点 i 的第一条出边结点」的指针
+
+② 边表：单链表，每个结点代表一条出边
+   adjvex = 这条边另一端的顶点在【顶点表中的下标】，不是权值
+   next   = 指向同一顶点的下一条出边
+
+结论：vertex[i].first 拉出来的整条链表 = 顶点 i 的全部直接邻接点</div>
+      <div class="note"><b>照着下面的邻接表图读一遍：</b>V1 的下标是 0，vertex[0].first 拉出 <span class="mono">1 → 2 → ∧</span>，读作「V1 直接连到下标 1 的 V2、下标 2 的 V3」，两个结点就结束。同理 V3（下标 2）是 <span class="mono">0 → 1 → 3 → ∧</span>，正好是它的 3 个邻接点。</div>
+      <div class="fml">typedef struct ArcNode {      // 边表结点（一条边）
+    int adjvex;               // 邻接点在顶点表里的下标
+    struct ArcNode *next;     // 下一条出边
+  //int weight;              // 带权图再加一个权值域
+} ArcNode;
+
+typedef struct VNode {        // 顶点表结点（一个顶点）
+    VertexType data;          // 顶点信息，如 V1
+    ArcNode *first;           // 第一条出边，空则为 NULL
+} VNode, AdjList[MaxV];
+
+typedef struct {              // 整张图的邻接表
+    AdjList vertices;         // n 个顶点表结点
+    int vexnum, arcnum;       // 顶点数 n、边（弧）数 e
+} ALGraph;</div>
+      <div class="note"><b>三条要点：</b>① 无向图一条边 (vi,vj) 在 vi 和 vj 两处各挂一次，共 <strong>2e</strong> 个边结点；有向图只存出边，共 <strong>e</strong> 个，求入度需遍历全表或另建逆邻接表。② 链表结点谁先谁后无所谓，同一张图能画出多种邻接表 → <strong>邻接表不唯一</strong>，而邻接矩阵唯一。③ 空间 <span class="mono">O(n + e)</span>，稀疏图首选。</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>比较项</th><th>邻接矩阵</th><th>邻接表</th></tr></thead>
+          <tbody>
+            <tr><td>空间</td><td class="mono">O(n²)</td><td class="mono">O(n + e)</td></tr>
+            <tr><td>适合</td><td>稠密图</td><td>稀疏图</td></tr>
+            <tr><td>判断 (u,v) 是否有边</td><td>O(1)</td><td>O(顶点 u 的度)</td></tr>
+            <tr><td>求某顶点全部邻接点</td><td>O(n)</td><td>O(该顶点的度)</td></tr>
+            <tr><td>统计边数</td><td>O(n²)</td><td>O(n + e)</td></tr>
+            <tr><td>表示唯一性</td><td>唯一</td><td>不唯一（边表次序可变）</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="qfig">
+        <svg viewBox="0 0 640 320" role="img" aria-label="无向图及其邻接表：数组位置与邻接点下标的对应关系">
+          <defs><marker id="g8arw3" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#8a94a6"/></marker></defs>
+          <line class="n7-edge" x1="80" y1="70" x2="190" y2="70"/>
+          <line class="n7-edge" x1="80" y1="70" x2="135" y2="150"/>
+          <line class="n7-edge" x1="190" y1="70" x2="135" y2="150"/>
+          <line class="n7-edge" x1="135" y1="150" x2="135" y2="215"/>
+          <g class="n7-node" transform="translate(80,70)"><circle r="17"/><text>V1</text></g>
+          <g class="n7-node" transform="translate(190,70)"><circle r="17"/><text>V2</text></g>
+          <g class="n7-node" transform="translate(135,150)"><circle r="17"/><text>V3</text></g>
+          <g class="n7-node" transform="translate(135,215)"><circle r="17"/><text>V4</text></g>
+          <text class="g8lab" x="24" y="272">顶点表的数组位置（不是存进去的数据）：</text>
+          <text class="g8cell" x="24" y="292">V1 = 0　V2 = 1　V3 = 2　V4 = 3</text>
+          <text class="g8lab" x="296" y="52">位置 i</text>
+          <text class="g8lab" x="346" y="52">data</text>
+          <text class="g8lab" x="389" y="52">first</text>
+          <text class="g8lab" x="500" y="52">边表：adjvex（邻接点位置）| next</text>
+          <!-- 下标：画在格子外，表示数组的第几个元素 -->
+          <text class="g8h" x="308" y="88">0</text>
+          <rect class="g8grid" x="326" y="70" width="40" height="36"/>
+          <rect class="g8grid" x="366" y="70" width="46" height="36"/>
+          <text class="g8cell" x="346" y="88">V1</text>
+          <text class="g8cell g8cell--1" x="389" y="88">▸</text>
+          <text class="g8h" x="308" y="138">1</text>
+          <rect class="g8grid" x="326" y="120" width="40" height="36"/>
+          <rect class="g8grid" x="366" y="120" width="46" height="36"/>
+          <text class="g8cell" x="346" y="138">V2</text>
+          <text class="g8cell g8cell--1" x="389" y="138">▸</text>
+          <text class="g8h" x="308" y="188">2</text>
+          <rect class="g8grid" x="326" y="170" width="40" height="36"/>
+          <rect class="g8grid" x="366" y="170" width="46" height="36"/>
+          <text class="g8cell" x="346" y="188">V3</text>
+          <text class="g8cell g8cell--1" x="389" y="188">▸</text>
+          <text class="g8h" x="308" y="238">3</text>
+          <rect class="g8grid" x="326" y="220" width="40" height="36"/>
+          <rect class="g8grid" x="366" y="220" width="46" height="36"/>
+          <text class="g8cell" x="346" y="238">V4</text>
+          <text class="g8cell g8cell--1" x="389" y="238">▸</text>
+          <line class="n7-edge" x1="412" y1="88" x2="438" y2="88" marker-end="url(#g8arw3)"/>
+          <line class="n7-edge" x1="412" y1="138" x2="438" y2="138" marker-end="url(#g8arw3)"/>
+          <line class="n7-edge" x1="412" y1="188" x2="438" y2="188" marker-end="url(#g8arw3)"/>
+          <line class="n7-edge" x1="412" y1="238" x2="438" y2="238" marker-end="url(#g8arw3)"/>
+          <!-- V1 的链：1(V2) → 2(V3) → ∧ -->
+          <rect class="g8grid" x="440" y="74" width="50" height="28"/>
+          <line class="g8grid" x1="464" y1="74" x2="464" y2="102"/>
+          <text class="g8cell" x="452" y="88">1</text>
+          <text class="g8cell g8cell--1" x="477" y="88">▸</text>
+          <text class="g8sub" x="452" y="110">V2</text>
+          <rect class="g8grid" x="500" y="74" width="50" height="28"/>
+          <line class="g8grid" x1="524" y1="74" x2="524" y2="102"/>
+          <text class="g8cell" x="512" y="88">2</text>
+          <text class="g8cell" x="537" y="88">∧</text>
+          <text class="g8sub" x="512" y="110">V3</text>
+          <line class="n7-edge" x1="490" y1="88" x2="498" y2="88" marker-end="url(#g8arw3)"/>
+          <!-- V2 的链：0(V1) → 2(V3) → ∧ -->
+          <rect class="g8grid" x="440" y="124" width="50" height="28"/>
+          <line class="g8grid" x1="464" y1="124" x2="464" y2="152"/>
+          <text class="g8cell" x="452" y="138">0</text>
+          <text class="g8cell g8cell--1" x="477" y="138">▸</text>
+          <text class="g8sub" x="452" y="160">V1</text>
+          <rect class="g8grid" x="500" y="124" width="50" height="28"/>
+          <line class="g8grid" x1="524" y1="124" x2="524" y2="152"/>
+          <text class="g8cell" x="512" y="138">2</text>
+          <text class="g8cell" x="537" y="138">∧</text>
+          <text class="g8sub" x="512" y="160">V3</text>
+          <line class="n7-edge" x1="490" y1="138" x2="498" y2="138" marker-end="url(#g8arw3)"/>
+          <!-- V3 的链：0(V1) → 1(V2) → 3(V4) → ∧ -->
+          <rect class="g8grid" x="440" y="174" width="50" height="28"/>
+          <line class="g8grid" x1="464" y1="174" x2="464" y2="202"/>
+          <text class="g8cell" x="452" y="188">0</text>
+          <text class="g8cell g8cell--1" x="477" y="188">▸</text>
+          <text class="g8sub" x="452" y="210">V1</text>
+          <rect class="g8grid" x="500" y="174" width="50" height="28"/>
+          <line class="g8grid" x1="524" y1="174" x2="524" y2="202"/>
+          <text class="g8cell" x="512" y="188">1</text>
+          <text class="g8cell g8cell--1" x="537" y="188">▸</text>
+          <text class="g8sub" x="512" y="210">V2</text>
+          <rect class="g8grid" x="560" y="174" width="50" height="28"/>
+          <line class="g8grid" x1="584" y1="174" x2="584" y2="202"/>
+          <text class="g8cell" x="572" y="188">3</text>
+          <text class="g8cell" x="597" y="188">∧</text>
+          <text class="g8sub" x="572" y="210">V4</text>
+          <line class="n7-edge" x1="490" y1="188" x2="498" y2="188" marker-end="url(#g8arw3)"/>
+          <line class="n7-edge" x1="550" y1="188" x2="558" y2="188" marker-end="url(#g8arw3)"/>
+          <!-- V4 的链：2(V3) → ∧ -->
+          <rect class="g8grid" x="440" y="224" width="50" height="28"/>
+          <line class="g8grid" x1="464" y1="224" x2="464" y2="252"/>
+          <text class="g8cell" x="452" y="238">2</text>
+          <text class="g8cell" x="477" y="238">∧</text>
+          <text class="g8sub" x="452" y="268">V3</text>
+        </svg>
+        <div class="qfig__cap">左侧 0/1/2/3 是顶点在数组里的<b>位置</b>（C 语言从 0 数，V1 排第 0 个），不是顶点里存的数据；边表结点里的数字就是这些位置号（下方灰字标出对应顶点）。所以 V1 的链 1→2 读作「连到 V2、V3」，V3 的链 0→1→3 就是它的 3 个邻接点，无向图共 2e = 8 个边结点。</div>
+      </div>
+
+      <!-- Q07 -->
+      <div class="q" data-type="choice" data-answer="A">
+        <div class="q__top"><span class="q__no">Q07</span><span class="q__type q__type--choice">选择</span><span class="q__from">8.2 存储选择</span></div>
+        <p class="q__stem">含 n 个顶点、e 条边的图，采用邻接矩阵存储时占用的空间为（　　）。</p>
+        <div class="opts">
+          <button class="opt"><b>A</b><span>O(n²)</span></button>
+          <button class="opt"><b>B</b><span>O(n + e)</span></button>
+          <button class="opt"><b>C</b><span>O(e)</span></button>
+          <button class="opt"><b>D</b><span>O(n)</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">A</span></div><div class="exp"><p>邻接矩阵是 n×n 的二维数组，空间只与顶点数有关，与边数无关。这也是它不适合稀疏图的根本原因。</p></div></div>
+      </div>
+
+      <!-- Q08 -->
+      <div class="q" data-type="choice" data-answer="C">
+        <div class="q__top"><span class="q__no">Q08</span><span class="q__type q__type--choice">选择</span><span class="q__from">8.2 邻接表</span></div>
+        <p class="q__stem">用邻接表存储有向图时，下列操作最不方便的是（　　）。</p>
+        <div class="opts">
+          <button class="opt"><b>A</b><span>求某顶点的出度</span></button>
+          <button class="opt"><b>B</b><span>求某顶点的全部邻接点</span></button>
+          <button class="opt"><b>C</b><span>求某顶点的入度</span></button>
+          <button class="opt"><b>D</b><span>遍历全部边</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">C</span></div><div class="exp"><p>邻接表只存<strong>出边</strong>，出度只要数第 i 条边链表的长度（O(OD)）；求入度必须扫描全部顶点的边表（O(n+e)）。解决办法是另建<strong>逆邻接表</strong>。</p>
+          <div class="qfig">
+            <svg viewBox="0 0 640 330" role="img" aria-label="有向图及其邻接表，出度与入度的读取方式">
+              <defs><marker id="g8arw4" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#8a94a6"/></marker></defs>
+              <line class="n7-edge" x1="98" y1="60" x2="160" y2="60" marker-end="url(#g8arw4)"/>
+              <line class="n7-edge" x1="90" y1="76" x2="118" y2="122" marker-end="url(#g8arw4)"/>
+              <line class="n7-edge" x1="170" y1="76" x2="142" y2="122" marker-end="url(#g8arw4)"/>
+              <line class="n7-edge" x1="130" y1="158" x2="130" y2="195" marker-end="url(#g8arw4)"/>
+              <g class="n7-node" transform="translate(80,60)"><circle r="17"/><text>V1</text></g>
+              <g class="n7-node" transform="translate(180,60)"><circle r="17"/><text>V2</text></g>
+              <g class="n7-node" transform="translate(130,140)"><circle r="17"/><text>V3</text></g>
+              <g class="n7-node" transform="translate(130,215)"><circle r="17"/><text>V4</text></g>
+              <text class="g8lab" x="296" y="54">位置 i</text>
+              <text class="g8lab" x="346" y="54">data</text>
+              <text class="g8lab" x="389" y="54">first</text>
+              <text class="g8lab" x="500" y="54">边表：adjvex | next</text>
+              <!-- 顶点表 -->
+              <rect class="g8grid" x="326" y="70" width="40" height="36"/>
+              <rect class="g8grid" x="366" y="70" width="46" height="36"/>
+              <text class="g8h" x="313" y="88">0</text><text class="g8cell" x="346" y="88">V1</text><text class="g8cell g8cell--1" x="389" y="88">▸</text>
+              <rect class="g8grid" x="326" y="120" width="40" height="36"/>
+              <rect class="g8grid" x="366" y="120" width="46" height="36"/>
+              <text class="g8h" x="313" y="138">1</text><text class="g8cell" x="346" y="138">V2</text><text class="g8cell g8cell--1" x="389" y="138">▸</text>
+              <rect class="g8grid" x="326" y="170" width="40" height="36"/>
+              <rect class="g8grid" x="366" y="170" width="46" height="36"/>
+              <text class="g8h" x="313" y="188">2</text><text class="g8cell" x="346" y="188">V3</text><text class="g8cell g8cell--1" x="389" y="188">▸</text>
+              <rect class="g8grid" x="326" y="220" width="40" height="36"/>
+              <rect class="g8grid" x="366" y="220" width="46" height="36"/>
+              <text class="g8h" x="313" y="238">3</text><text class="g8cell" x="346" y="238">V4</text><text class="g8cell" x="389" y="238">∧</text>
+              <!-- 各顶点的 first 指针 -->
+              <line class="n7-edge" x1="412" y1="88" x2="438" y2="88" marker-end="url(#g8arw4)"/>
+              <line class="n7-edge" x1="412" y1="138" x2="438" y2="138" marker-end="url(#g8arw4)"/>
+              <line class="n7-edge" x1="412" y1="188" x2="438" y2="188" marker-end="url(#g8arw4)"/>
+              <!-- V1 的链：1 → 2 → ∧ -->
+              <rect class="g8grid" x="440" y="74" width="50" height="28"/><line class="g8grid" x1="464" y1="74" x2="464" y2="102"/>
+              <text class="g8cell" x="452" y="88">1</text><text class="g8cell g8cell--1" x="477" y="88">▸</text>
+              <rect class="g8grid" x="500" y="74" width="50" height="28"/><line class="g8grid" x1="524" y1="74" x2="524" y2="102"/>
+              <text class="g8cell g8cell--in" x="512" y="88">2</text><text class="g8cell" x="537" y="88">∧</text>
+              <line class="n7-edge" x1="490" y1="88" x2="498" y2="88" marker-end="url(#g8arw4)"/>
+              <!-- V2 的链：2 → ∧ -->
+              <rect class="g8grid" x="440" y="124" width="50" height="28"/><line class="g8grid" x1="464" y1="124" x2="464" y2="152"/>
+              <text class="g8cell g8cell--in" x="452" y="138">2</text><text class="g8cell" x="477" y="138">∧</text>
+              <!-- V3 的链：3 → ∧ -->
+              <rect class="g8grid" x="440" y="174" width="50" height="28"/><line class="g8grid" x1="464" y1="174" x2="464" y2="202"/>
+              <text class="g8cell g8cell--1" x="452" y="188">3</text><text class="g8cell" x="477" y="188">∧</text>
+              <text class="g8lab" x="470" y="168">↓ V3 的链，数结点个数 = 出度</text>
+            </svg>
+            <div class="qfig__cap">位置 i 是数组下标（V1=0、V2=1、V3=2、V4=3，不是顶点里存的数据）。橙色 = 数第 2 行（V3）的链：只有 1 个结点 → 出度 OD(V3)=1；紫色 = 其他链里出现「2」的结点：V1、V2 各有 1 个，散布在全表 → 入度 ID(V3)=2，必须扫完 4 条链才数得出来</div>
+          </div></div></div>
+      </div>
+
+      <!-- Q09 -->
+      <div class="q" data-type="fill" data-answer="对称|对称矩阵">
+        <div class="q__top"><span class="q__no">Q09</span><span class="q__type q__type--fill">填空</span><span class="q__from">8.2 概念</span></div>
+        <p class="q__stem">无向图的邻接矩阵一定是 <span class="hl">____</span> 矩阵。</p>
+        <div class="fillrow"><input type="text" placeholder="填矩阵性质" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">对称</span></div><div class="exp"><p>无向边 (vi,vj) 既属于 vi 也属于 vj，所以 A[i][j] = A[j][i]。有向图一般不<strong>对称</strong>，除非每对顶点间两条弧都存在。</p></div></div>
+      </div>
+
+      <!-- Q10 -->
+      <div class="q" data-type="fill" data-answer="o(n+e)|o(n + e)|o(n+e)|n+e">
+        <div class="q__top"><span class="q__no">Q10</span><span class="q__type q__type--fill">填空</span><span class="q__from">8.2 复杂度</span></div>
+        <p class="q__stem">含 n 个顶点、e 条边的图，采用邻接表存储时所需空间为 <span class="hl">____</span>。</p>
+        <div class="fillrow"><input type="text" placeholder="填复杂度" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">O(n + e)</span></div><div class="exp"><p>n 个顶点表结点 + 2e（无向）或 e（有向）个边结点。空间与边数成正比，所以稀疏图（e 远小于 n²）用邻接表更省。</p></div></div>
+      </div>
+
+      <!-- Q11 -->
+      <div class="q" data-type="open">
+        <div class="q__top"><span class="q__no">Q11</span><span class="q__type q__type--open">计算题</span><span class="q__from">8.2 邻接矩阵</span></div>
+        <p class="q__stem">无向图 G 的顶点为 V1…V4，边为 (V1,V2)、(V1,V3)、(V2,V3)、(V3,V4)。写出 G 的邻接矩阵，并求各顶点的度。</p>
+        <div class="openbox"><textarea rows="5" placeholder="画出 4×4 矩阵，逐行写"></textarea></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看参考解答</button></div>
+        <div class="ans"><div>参考答案：<span class="ans__k">矩阵见下；TD(V1)=2、TD(V2)=2、TD(V3)=3、TD(V4)=1</span></div><div class="exp"><p class="mono" style="white-space:pre">        V1 V2 V3 V4
+   V1 [  0  1  1  0 ]
+   V2 [  1  0  1  0 ]
+   V3 [  1  1  0  1 ]
+   V4 [  0  0  1  0 ]</p><p>无向图矩阵对称。第 i 行 1 的个数就是该顶点的度：V1=2、V2=2、V3=3、V4=1，度之和 8 = 2e = 2×4。</p>
+          <div class="qfig">
+            <svg viewBox="0 0 500 275" role="img" aria-label="无向图及其邻接矩阵">
+              <line class="n7-edge" x1="90" y1="50" x2="180" y2="50"/>
+              <line class="n7-edge" x1="90" y1="50" x2="135" y2="135"/>
+              <line class="n7-edge" x1="180" y1="50" x2="135" y2="135"/>
+              <line class="n7-edge" x1="135" y1="135" x2="135" y2="205"/>
+              <g class="n7-node" transform="translate(90,50)"><circle r="18"/><text>V1</text></g>
+              <g class="n7-node" transform="translate(180,50)"><circle r="18"/><text>V2</text></g>
+              <g class="n7-node" transform="translate(135,135)"><circle r="18"/><text>V3</text></g>
+              <g class="n7-node" transform="translate(135,205)"><circle r="18"/><text>V4</text></g>
+              <rect class="g8grid" x="300" y="50" width="134" height="140"/>
+              <line class="g8grid" x1="326" y1="50" x2="326" y2="190"/>
+              <line class="g8grid" x1="353" y1="50" x2="353" y2="190"/>
+              <line class="g8grid" x1="380" y1="50" x2="380" y2="190"/>
+              <line class="g8grid" x1="407" y1="50" x2="407" y2="190"/>
+              <line class="g8grid" x1="300" y1="78" x2="434" y2="78"/>
+              <line class="g8grid" x1="300" y1="106" x2="434" y2="106"/>
+              <line class="g8grid" x1="300" y1="134" x2="434" y2="134"/>
+              <line class="g8grid" x1="300" y1="162" x2="434" y2="162"/>
+              <text class="g8h" x="339" y="64">V1</text>
+              <text class="g8h" x="366" y="64">V2</text>
+              <text class="g8h" x="393" y="64">V3</text>
+              <text class="g8h" x="420" y="64">V4</text>
+              <text class="g8h" x="313" y="92">V1</text>
+              <text class="g8h" x="313" y="120">V2</text>
+              <text class="g8h" x="313" y="148">V3</text>
+              <text class="g8h" x="313" y="176">V4</text>
+              <text class="g8cell" x="339" y="92">0</text>
+              <text class="g8cell g8cell--1" x="366" y="92">1</text>
+              <text class="g8cell g8cell--1" x="393" y="92">1</text>
+              <text class="g8cell" x="420" y="92">0</text>
+              <text class="g8cell g8cell--1" x="339" y="120">1</text>
+              <text class="g8cell" x="366" y="120">0</text>
+              <text class="g8cell g8cell--1" x="393" y="120">1</text>
+              <text class="g8cell" x="420" y="120">0</text>
+              <text class="g8cell g8cell--1" x="339" y="148">1</text>
+              <text class="g8cell g8cell--1" x="366" y="148">1</text>
+              <text class="g8cell" x="393" y="148">0</text>
+              <text class="g8cell g8cell--1" x="420" y="148">1</text>
+              <text class="g8cell" x="339" y="176">0</text>
+              <text class="g8cell" x="366" y="176">0</text>
+              <text class="g8cell g8cell--1" x="393" y="176">1</text>
+              <text class="g8cell" x="420" y="176">0</text>
+            </svg>
+            <div class="qfig__cap">左：无向图 G；右：邻接矩阵，对称，第 i 行 1 的个数 = TD(Vi)</div>
+          </div></div></div>
+      </div>
+
+      <!-- Q12 -->
+      <div class="q" data-type="open">
+        <div class="q__top"><span class="q__no">Q12</span><span class="q__type q__type--open">代码大题</span><span class="q__from">8.2 邻接表</span></div>
+        <p class="q__stem">用 C++ 定义邻接表的边结点与顶点结点结构，并写出「向无向图插入一条边 (u, v)」的函数（头插法）。</p>
+        <div class="openbox"><textarea rows="8" placeholder="先写结构体，再写 AddEdge"></textarea></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看参考解答</button></div>
+        <div class="ans"><div>参考答案：<span class="ans__k">结构 + 两次头插</span></div><div class="exp"><div class="qa-code">#define MAXV 100
+struct EdgeNode {          // 边结点
+    int adjvex;            // 邻接点序号
+    int weight;            // 权值（无权图可去掉）
+    EdgeNode *next;        // 下一条边
+};
+struct VertexNode {        // 顶点结点
+    int data;              // 顶点信息
+    EdgeNode *first;       // 第一条边
+};
+struct ALGraph {
+    VertexNode vex[MAXV];
+    int n, e;              // 顶点数、边数
+};
+
+void AddEdge(ALGraph &amp;G, int u, int v) {
+    EdgeNode *p = new EdgeNode;
+    p-&gt;adjvex = v; p-&gt;next = G.vex[u].first;
+    G.vex[u].first = p;              // 挂到 u 的边表头（头插）
+    EdgeNode *q = new EdgeNode;
+    q-&gt;adjvex = u; q-&gt;next = G.vex[v].first;
+    G.vex[v].first = q;              // 无向边：v 端再插一次
+    G.e++;
+}</div><p>有向图只插一次（u → v）。头插法建表 O(1) 一条边，但边表次序与输入次序相反，且邻接表表示不唯一。</p></div></div>
+      </div>
+
+    </section>
+
+    <!-- ============ 8.3 ============ -->
+    <section class="sec" id="s3">
+      <div class="sec__no">8.3</div>
+      <h2>图的遍历</h2>
+      <p class="sec__lead">从某顶点出发，沿边访问每个顶点恰好一次。两种策略：<strong>深度优先 DFS</strong>（一路走到底，走不动再回退——用栈 / 递归）与<strong>广度优先 BFS</strong>（先访问所有邻接点，再层层扩散——用队列）。两者都必须有 <span class="mono">visited[]</span> 数组防重复访问。</p>
+
+      <h3>DFS 与 BFS 的骨架</h3>
+      <div class="fml">DFS(v):                          BFS(v):
+  visit(v); visited[v] = 1;        visit(v); visited[v] = 1; 入队 v
+  for (每个邻接点 w of v)           while (队列非空) {
+      if (!visited[w]) DFS(w);         u = 出队;
+                                       for (每个邻接点 w of u)
+                                           if (!visited[w]) { visit(w); 入队 w; }
+                                   }</div>
+      <div class="note note--key"><b>复杂度（必考）：</b>邻接矩阵 → 每个顶点都要扫描 n 个位置，<span class="mono">O(n²)</span>；邻接表 → 每个顶点的边只扫描一次，<span class="mono">O(n + e)</span>。两者空间都需要 visited 数组 O(n)（DFS 递归还要栈）。</div>
+      <div class="grid">
+        <div class="card"><div class="card__t">DFS 生成树</div><p>对连通图 DFS 时，每进入一个未访问顶点就记一条树边，得到的树叫<strong>深度优先生成树</strong>；非连通图得到<strong>生成森林</strong>，森林中树的棵数 = 连通分量数。</p></div>
+        <div class="card"><div class="card__t">BFS 的应用</div><p>BFS 按「层」扩展，所以能求<strong>无权图的最短路径</strong>（边数最少）；DFS 不能直接求最短路。</p></div>
+        <div class="card"><div class="card__t">序列不唯一</div><p>邻接点访问次序取决于存储次序（邻接表不唯一），所以 DFS / BFS 序列可能有多种答案，题目一般会指定「按顶点序号从小到大」。</p></div>
+      </div>
+
+      <!-- Q13 -->
+      <div class="q" data-type="choice" data-answer="C">
+        <div class="q__top"><span class="q__no">Q13</span><span class="q__type q__type--choice">选择</span><span class="q__from">8.3 遍历策略</span></div>
+        <p class="q__stem">图的广度优先遍历（BFS）需要借助的数据结构是（　　）。</p>
+        <div class="opts">
+          <button class="opt"><b>A</b><span>栈</span></button>
+          <button class="opt"><b>B</b><span>优先队列</span></button>
+          <button class="opt"><b>C</b><span>队列</span></button>
+          <button class="opt"><b>D</b><span>散列表</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">C</span></div><div class="exp"><p>队列先进先出，保证「先发现的顶点先扩展」，从而一层一层地访问。DFS 用栈（或递归的系统栈）。</p></div></div>
+      </div>
+
+      <!-- Q14 -->
+      <div class="q" data-type="choice" data-answer="B">
+        <div class="q__top"><span class="q__no">Q14</span><span class="q__type q__type--choice">选择</span><span class="q__from">8.3 复杂度</span></div>
+        <p class="q__stem">采用邻接矩阵存储图时，DFS 遍历的时间复杂度为（　　）。</p>
+        <div class="opts">
+          <button class="opt"><b>A</b><span>O(n + e)</span></button>
+          <button class="opt"><b>B</b><span>O(n²)</span></button>
+          <button class="opt"><b>C</b><span>O(e)</span></button>
+          <button class="opt"><b>D</b><span>O(n)</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">B</span></div><div class="exp"><p>矩阵存储时找每个顶点的邻接点都要扫一整行 n 个单元，n 个顶点共 O(n²)，与边数无关；邻接表才是 O(n+e)。</p></div></div>
+      </div>
+
+      <!-- Q15 -->
+      <div class="q" data-type="fill" data-answer="先序|先根|先序遍历|先根遍历">
+        <div class="q__top"><span class="q__no">Q15</span><span class="q__type q__type--fill">填空</span><span class="q__from">8.3 概念</span></div>
+        <p class="q__stem">图的深度优先遍历过程，类似于树的 <span class="hl">____</span> 遍历。</p>
+        <div class="fillrow"><input type="text" placeholder="填遍历名称" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">先序（先根）</span></div><div class="exp"><p>都是「先访问当前结点，再递归深入」。BFS 则对应树的<strong>层序遍历</strong>。</p></div></div>
+      </div>
+
+      <!-- Q16 -->
+      <div class="q" data-type="fill" data-answer="最短|最短路径">
+        <div class="q__top"><span class="q__no">Q16</span><span class="q__type q__type--fill">填空</span><span class="q__from">8.3 应用</span></div>
+        <p class="q__stem">对无权图而言，广度优先遍历可以求出从源点到其余各顶点的 <span class="hl">____</span> 路径（边数最少）。</p>
+        <div class="fillrow"><input type="text" placeholder="填两个字" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">最短</span></div><div class="exp"><p>BFS 按层推进，第一次访问到某顶点时的层数就是它到源点的最少边数。带权图的最短路要用 Dijkstra / Floyd。</p></div></div>
+      </div>
+
+      <!-- Q17 -->
+      <div class="q" data-type="open">
+        <div class="q__top"><span class="q__no">Q17</span><span class="q__type q__type--open">计算题</span><span class="q__from">8.3 遍历序列</span></div>
+        <p class="q__stem">无向图顶点 V1…V6，边为 (V1,V2)、(V1,V3)、(V2,V4)、(V2,V5)、(V3,V5)、(V5,V6)。按邻接点序号从小到大的次序，写出从 V1 出发的 DFS 序列与 BFS 序列。</p>
+        <div class="openbox"><textarea rows="5" placeholder="分别写出两个序列"></textarea></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看参考解答</button></div>
+        <div class="ans"><div>参考答案：<span class="ans__k">DFS：V1 V2 V4 V5 V3 V6；BFS：V1 V2 V3 V4 V5 V6</span></div><div class="exp"><p><b>DFS：</b>V1 → 邻接点 V2（序号小）→ V2 的邻接点 V4 → V4 无未访问邻接点，回退 V2 → V5 → V6 → 回退到 V1 → V3。<br><b>BFS：</b>V1 入队；出 V1 访问 V2、V3；出 V2 访问 V4、V5；出 V3（V5 已访问）；出 V4；出 V5 访问 V6；出 V6。</p>
+          <div class="qfig">
+            <svg viewBox="0 0 420 285" role="img" aria-label="用于 DFS/BFS 的无向图">
+              <line class="n7-edge" x1="150" y1="45" x2="75" y2="125"/>
+              <line class="n7-edge" x1="150" y1="45" x2="225" y2="125"/>
+              <line class="n7-edge" x1="75" y1="125" x2="35" y2="210"/>
+              <line class="n7-edge" x1="75" y1="125" x2="150" y2="210"/>
+              <line class="n7-edge" x1="225" y1="125" x2="150" y2="210"/>
+              <line class="n7-edge" x1="150" y1="210" x2="255" y2="210"/>
+              <g class="n7-node" transform="translate(150,45)"><circle r="18"/><text>V1</text></g>
+              <g class="n7-node" transform="translate(75,125)"><circle r="18"/><text>V2</text></g>
+              <g class="n7-node" transform="translate(225,125)"><circle r="18"/><text>V3</text></g>
+              <g class="n7-node" transform="translate(35,210)"><circle r="18"/><text>V4</text></g>
+              <g class="n7-node" transform="translate(150,210)"><circle r="18"/><text>V5</text></g>
+              <g class="n7-node" transform="translate(255,210)"><circle r="18"/><text>V6</text></g>
+            </svg>
+            <div class="qfig__cap">DFS：V1→V2→V4→V5→V3→V6；BFS：V1→V2→V3→V4→V5→V6（邻接点按序号小优先）</div>
+          </div></div></div>
+      </div>
+
+      <!-- Q18 -->
+      <div class="q" data-type="open">
+        <div class="q__top"><span class="q__no">Q18</span><span class="q__type q__type--open">代码大题</span><span class="q__from">8.3 DFS</span></div>
+        <p class="q__stem">用邻接矩阵存储图，写出从顶点 v 出发的 DFS 递归函数（含 visited 数组）。</p>
+        <div class="openbox"><textarea rows="8" placeholder="写出 DFS 函数"></textarea></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看参考解答</button></div>
+        <div class="ans"><div>参考答案：<span class="ans__k">递归 + visited 标记</span></div><div class="exp"><div class="qa-code">#define MAXV 100
+int A[MAXV][MAXV];       // 邻接矩阵，0 表示无边
+int visited[MAXV];
+int n;                   // 顶点数
+
+void DFS(int v) {
+    visited[v] = 1;                  // 先标记，防止重复访问
+    cout &lt;&lt; v &lt;&lt; " ";              // 访问顶点
+    for (int w = 0; w &lt; n; ++w) {    // 扫描 v 的整行
+        if (A[v][w] &amp;&amp; !visited[w]) // 有边且未访问
+            DFS(w);                  // 深入
+    }
+}
+
+void DFSTraverse() {
+    for (int i = 0; i &lt; n; ++i) visited[i] = 0;
+    for (int i = 0; i &lt; n; ++i)      // 处理非连通图
+        if (!visited[i]) DFS(i);
+}</div><p>外层循环不可省：非连通图一次 DFS 只能走完一个连通分量，循环保证每个分量都被遍历，调用的次数就是连通分量数。</p></div></div>
+      </div>
+
+    </section>
+
+    <!-- ============ 8.4 ============ -->
+    <section class="sec" id="s4">
+      <div class="sec__no">8.4</div>
+      <h2>最小生成树</h2>
+      <p class="sec__lead">带权连通无向图（网）中，<strong>权值之和最小</strong>的生成树叫<strong>最小生成树（MST）</strong>。它有 n 个顶点、n−1 条边、无回路，且<strong>权值和唯一</strong>——但树的形态可能不唯一。</p>
+
+      <h3>两条性质 + 两种算法</h3>
+      <div class="note note--key"><b>MST 性质：</b>设 U 是顶点集 V 的一个非空子集。若边 (u, w) 是所有「一端在 U、另一端在 V−U」的边中权值最小的一条，则必存在一棵包含 (u, w) 的最小生成树。Prim 与 Kruskal 都是这条性质的贪心应用。</div>
+      <div class="grid">
+        <div class="card"><div class="card__t">Prim（加点法）</div><p>从任一顶点出发，把顶点集合 U 逐步扩大：每次选一条<strong>连接 U 与 V−U 的最小边</strong>，把新顶点并入 U，直到 U = V。时间复杂度 <span class="mono">O(n²)</span>，与边数无关，适合<strong>稠密图</strong>。</p></div>
+        <div class="card"><div class="card__t">Kruskal（加边法）</div><p>把所有边<strong>按权值升序</strong>排列，依次取边：若两端不在同一连通分量就加入，否则丢弃（否则成环），直到选够 n−1 条。复杂度 <span class="mono">O(e log e)</span>，适合<strong>稀疏图</strong>。</p></div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>比较</th><th>Prim</th><th>Kruskal</th></tr></thead>
+          <tbody>
+            <tr><td>扩张方式</td><td>单棵树不断长大（加点）</td><td>森林不断合并（加边）</td></tr>
+            <tr><td>辅助结构</td><td>lowcost / closest 数组</td><td>并查集（或连通分量数组）</td></tr>
+            <tr><td>复杂度</td><td class="mono">O(n²)</td><td class="mono">O(e log e)</td></tr>
+            <tr><td>适用</td><td>稠密图（e 接近 n²）</td><td>稀疏图（e 远小于 n²）</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>最小生成树逐步建树（动画 · Prim / Kruskal）</h3>
+      <div class="mst7" id="mst7">
+        <div class="mst7__head">
+          <div class="mst7__tabs" role="tablist" aria-label="最小生成树算法">
+            <button class="mst7__tab is-on" type="button" data-alg="prim" role="tab" aria-selected="true">Prim · 加点法</button>
+            <button class="mst7__tab" type="button" data-alg="kruskal" role="tab" aria-selected="false">Kruskal · 加边法</button>
+          </div>
+          <span class="mst7__step js-step">01 / 07</span>
+        </div>
+        <div class="mst7__body">
+          <div class="mst7__stage">
+            <div class="mst7__lab"><span>原图 · 选边过程</span><b class="js-graph-alg">Prim</b></div>
+            <svg class="mst7__graph" viewBox="0 0 470 320" role="img" aria-label="带权无向图选边过程">
+              <g class="n7-edges">
+                <line class="n7-edge" data-e="a-c" x1="70" y1="60" x2="70" y2="195"/>
+                <line class="n7-edge" data-e="a-b" x1="70" y1="60" x2="240" y2="60"/>
+                <line class="n7-edge" data-e="b-c" x1="240" y1="60" x2="70" y2="195"/>
+                <line class="n7-edge" data-e="c-d" x1="70" y1="195" x2="240" y2="195"/>
+                <line class="n7-edge" data-e="b-e" x1="240" y1="60" x2="380" y2="130"/>
+                <line class="n7-edge" data-e="c-f" x1="70" y1="195" x2="380" y2="255"/>
+                <line class="n7-edge" data-e="d-f" x1="240" y1="195" x2="380" y2="255"/>
+                <line class="n7-edge" data-e="e-f" x1="380" y1="130" x2="380" y2="255"/>
+              </g>
+              <g>
+                <text class="n7-ind" x="120" y="52">6</text>
+                <text class="n7-ind" x="70" y="132">1</text>
+                <text class="n7-ind" x="132" y="140">5</text>
+                <text class="n7-ind" x="155" y="188">5</text>
+                <text class="n7-ind" x="322" y="88">3</text>
+                <text class="n7-ind" x="200" y="236">4</text>
+                <text class="n7-ind" x="320" y="238">2</text>
+                <text class="n7-ind" x="392" y="198">6</text>
+              </g>
+              <g class="n7-node" data-n="a" transform="translate(70,60)"><circle r="17"/><text>a</text></g>
+              <g class="n7-node" data-n="b" transform="translate(240,60)"><circle r="17"/><text>b</text></g>
+              <g class="n7-node" data-n="c" transform="translate(70,195)"><circle r="17"/><text>c</text></g>
+              <g class="n7-node" data-n="d" transform="translate(240,195)"><circle r="17"/><text>d</text></g>
+              <g class="n7-node" data-n="e" transform="translate(380,130)"><circle r="17"/><text>e</text></g>
+              <g class="n7-node" data-n="f" transform="translate(380,255)"><circle r="17"/><text>f</text></g>
+            </svg>
+            <div class="mst7__legend">
+              <span><i></i>未选边</span>
+              <span><i class="cand"></i>候选边</span>
+              <span><i class="take"></i>已加入 MST</span>
+              <span><i class="skip"></i>丢弃（成环）</span>
+            </div>
+          </div>
+          <div class="mst7__stage mst7__stage--tree">
+            <div class="mst7__lab"><span>MST · 生长过程</span><b class="js-treecnt">0 / 5 条边</b></div>
+            <svg class="mst7__tree" viewBox="0 0 360 300" role="img" aria-label="最小生成树逐步生长">
+              <g>
+                <line class="mst7__tree-edge" data-te="a-c" x1="180" y1="40" x2="180" y2="115" pathLength="1"/>
+                <line class="mst7__tree-edge" data-te="b-c" x1="180" y1="115" x2="95" y2="185" pathLength="1"/>
+                <line class="mst7__tree-edge" data-te="c-f" x1="180" y1="115" x2="265" y2="185" pathLength="1"/>
+                <line class="mst7__tree-edge" data-te="b-e" x1="95" y1="185" x2="95" y2="255" pathLength="1"/>
+                <line class="mst7__tree-edge" data-te="d-f" x1="265" y1="185" x2="265" y2="255" pathLength="1"/>
+              </g>
+              <g>
+                <text class="mst7__tw" data-tw="a-c" x="193" y="78">1</text>
+                <text class="mst7__tw" data-tw="b-c" x="112" y="146">5</text>
+                <text class="mst7__tw" data-tw="c-f" x="248" y="146">4</text>
+                <text class="mst7__tw" data-tw="b-e" x="108" y="220">3</text>
+                <text class="mst7__tw" data-tw="d-f" x="278" y="220">2</text>
+              </g>
+              <g class="mst7__tn" data-tn="a" transform="translate(180,40)"><circle r="16"/><text>a</text></g>
+              <g class="mst7__tn" data-tn="c" transform="translate(180,115)"><circle r="16"/><text>c</text></g>
+              <g class="mst7__tn" data-tn="b" transform="translate(95,185)"><circle r="16"/><text>b</text></g>
+              <g class="mst7__tn" data-tn="f" transform="translate(265,185)"><circle r="16"/><text>f</text></g>
+              <g class="mst7__tn" data-tn="e" transform="translate(95,255)"><circle r="16"/><text>e</text></g>
+              <g class="mst7__tn" data-tn="d" transform="translate(265,255)"><circle r="16"/><text>d</text></g>
+            </svg>
+            <div class="mst7__legend">
+              <span><i></i>未加入</span>
+              <span><i class="tree"></i>已加入 MST</span>
+            </div>
+          </div>
+          <div class="mst7__panel">
+            <div class="mst7__cap js-cap"></div>
+            <dl class="mst7__kv js-kv"></dl>
+          </div>
+        </div>
+        <div class="mst7__ctrl">
+          <button class="anim7__btn js-prev" type="button">‹ 上一步</button>
+          <button class="anim7__btn js-next" type="button">下一步 ›</button>
+          <button class="anim7__btn js-play" type="button">自动播放</button>
+          <div class="anim7__dots js-dots"></div>
+        </div>
+      </div>
+
+      <!-- Q19 -->
+      <div class="q" data-type="choice" data-answer="A">
+        <div class="q__top"><span class="q__no">Q19</span><span class="q__type q__type--choice">选择</span><span class="q__from">8.4 算法选择</span></div>
+        <p class="q__stem">下列情形中，更适合用 Prim 算法求最小生成树的是（　　）。</p>
+        <div class="opts">
+          <button class="opt"><b>A</b><span>顶点少、边稠密的网</span></button>
+          <button class="opt"><b>B</b><span>顶点多、边稀疏的网</span></button>
+          <button class="opt"><b>C</b><span>有向带权图</span></button>
+          <button class="opt"><b>D</b><span>含负权边的图</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">A</span></div><div class="exp"><p>Prim 复杂度 O(n²)，只与顶点数有关；稠密图边多，Kruskal 要排序 e 条边开销大，Prim 更划算。稀疏图反过来用 Kruskal。MST 只针对<strong>带权连通无向图</strong>。</p></div></div>
+      </div>
+
+      <!-- Q20 -->
+      <div class="q" data-type="choice" data-answer="D">
+        <div class="q__top"><span class="q__no">Q20</span><span class="q__type q__type--choice">选择</span><span class="q__from">8.4 性质</span></div>
+        <p class="q__stem">关于含 n 个顶点的最小生成树，下列说法正确的是（　　）。</p>
+        <div class="opts">
+          <button class="opt"><b>A</b><span>MST 的形态一定唯一</span></button>
+          <button class="opt"><b>B</b><span>MST 有 n 条边</span></button>
+          <button class="opt"><b>C</b><span>MST 中可能存在回路</span></button>
+          <button class="opt"><b>D</b><span>MST 有 n−1 条边，权值之和唯一</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">D</span></div><div class="exp"><p>MST 是生成树，必然 n−1 条边且无回路；但<strong>形态可能不唯一</strong>（权值相同的边可替换），而所有 MST 的<strong>权值之和相同</strong>。</p></div></div>
+      </div>
+
+      <!-- Q21 -->
+      <div class="q" data-type="fill" data-answer="n-1|n−1|n - 1">
+        <div class="q__top"><span class="q__no">Q21</span><span class="q__type q__type--fill">填空</span><span class="q__from">8.4 概念</span></div>
+        <p class="q__stem">含 n 个顶点的连通网，其最小生成树一定包含 <span class="hl">____</span> 条边。</p>
+        <div class="fillrow"><input type="text" placeholder="填边数" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">n − 1</span></div><div class="exp"><p>MST 首先是一棵生成树，边数固定 n−1；算法的终止条件就是「选出 n−1 条边」。</p></div></div>
+      </div>
+
+      <!-- Q22 -->
+      <div class="q" data-type="fill" data-answer="递增|升序|从小到大">
+        <div class="q__top"><span class="q__no">Q22</span><span class="q__type q__type--fill">填空</span><span class="q__from">8.4 概念</span></div>
+        <p class="q__stem">Kruskal 算法把所有边按权值 <span class="hl">____</span> 的顺序依次考察，用并查集判断两端点是否属于同一连通分量。</p>
+        <div class="fillrow"><input type="text" placeholder="填两个字的顺序" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">递增（升序）</span></div><div class="exp"><p>贪心：先拿最小的边。若两端已在同一连通分量，加进去必然成环，直接丢弃；否则加入并合并两个分量。</p></div></div>
+      </div>
+
+      <!-- Q23 -->
+      <div class="q" data-type="open">
+        <div class="q__top"><span class="q__no">Q23</span><span class="q__type q__type--open">计算题</span><span class="q__from">8.4 MST</span></div>
+        <p class="q__stem">无向带权图有顶点 a…f，边为：a-b 6、a-c 1、b-c 5、b-e 3、c-d 5、c-f 4、d-f 2、e-f 6。用 Prim（从 a 出发）或 Kruskal 求最小生成树，写出所选边与总权值。</p>
+        <div class="openbox"><textarea rows="5" placeholder="按选边顺序写出，并累加权值"></textarea></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看参考解答</button></div>
+        <div class="ans"><div>参考答案：<span class="ans__k">a-c(1)、c-f(4)、f-d(2)、c-b(5)、b-e(3)，总权值 15</span></div><div class="exp"><p><b>Kruskal：</b>排序 1(a-c)、2(d-f)、3(b-e)、4(c-f)、5(b-c)、5(c-d)、6(a-b)、6(e-f)。<br>取 a-c；取 d-f；取 b-e；取 c-f（c 与 f 不同分量）；取 b-c（b 与 c 不同分量，5 比 c-d 的 5 先考察也可，两者都可行）；此时已有 5 条边 = n−1，停止。<br><b>总权值</b> = 1+2+3+4+5 = <b>15</b>。<br>注意 c-d(5)、a-b(6)、e-f(6) 会成环被丢弃。</p></div></div>
+      </div>
+
+      <!-- Q24 -->
+      <div class="q" data-type="open">
+        <div class="q__top"><span class="q__no">Q24</span><span class="q__type q__type--open">代码大题</span><span class="q__from">8.4 Kruskal</span></div>
+        <p class="q__stem">边已按权值升序存于数组 edges[ ]，用并查集写 Kruskal 的核心选边循环，选出 n−1 条边存入 tree[ ]。</p>
+        <div class="openbox"><textarea rows="8" placeholder="并查集 + while (k < n-1)"></textarea></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看参考解答</button></div>
+        <div class="ans"><div>参考答案：<span class="ans__k">Find 判环 + 合并</span></div><div class="exp"><div class="qa-code">struct Edge { int u, v, w; };   // 已按 w 升序排好
+
+int parent[MAXV];
+int Find(int x) {                 // 查根（路径压缩）
+    while (parent[x] != x) {
+        parent[x] = parent[parent[x]];
+        x = parent[x];
+    }
+    return x;
+}
+
+void Kruskal(Edge edges[], int e, int n, Edge tree[]) {
+    for (int i = 0; i &lt; n; ++i) parent[i] = i;  // 每个顶点自成分量
+    int k = 0;                                  // 已选边数
+    for (int j = 0; j &lt; e &amp;&amp; k &lt; n - 1; ++j) {
+        int ru = Find(edges[j].u);
+        int rv = Find(edges[j].v);
+        if (ru != rv) {                         // 不同分量 → 不成环
+            tree[k++] = edges[j];               // 选入
+            parent[ru] = rv;                    // 合并两个分量
+        }
+    }
+    if (k &lt; n - 1) cout &lt;&lt; "图不连通";       // 选不满说明不连通
+}</div><p>排序 O(e log e) 是主开销；并查集近似 O(1)，总 O(e log e)。若把 n 个顶点自成分量改用数组标号扫描，则退化为 PPT 里 components[ ] 的写法 O(n) 一次合并。</p></div></div>
+      </div>
+
+      <!-- Q25 -->
+      <div class="q" data-type="choice" data-answer="B">
+        <div class="q__top"><span class="q__no">Q25</span><span class="q__type q__type--choice">选择</span><span class="q__from">8.4 贪心性质</span></div>
+        <p class="q__stem">Prim 与 Kruskal 每次选边的共同贪心依据是（　　）。</p>
+        <div class="opts">
+          <button class="opt"><b>A</b><span>每次选全局权值最小的边，不必管是否成环</span></button>
+          <button class="opt"><b>B</b><span>选一条连接「已选部分」与「未选部分」的最小边</span></button>
+          <button class="opt"><b>C</b><span>随机选边，最后比较总权值取最小</span></button>
+          <button class="opt"><b>D</b><span>选所含顶点数最多的一组边</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">B</span></div><div class="exp"><p>这就是 MST 性质（割性质）：割上权值最小的边必属于某棵 MST。Prim 把已选点集当 U，Kruskal 把每个连通分量当成「已选部分」，本质相同。A 错在不管成环就会选出回路。</p></div></div>
+      </div>
+
+      <!-- Q26 -->
+      <div class="q" data-type="choice" data-answer="C">
+        <div class="q__top"><span class="q__no">Q26</span><span class="q__type q__type--choice">选择</span><span class="q__from">8.4 并查集</span></div>
+        <p class="q__stem">Kruskal 算法中使用并查集的主要目的是（　　）。</p>
+        <div class="opts">
+          <button class="opt"><b>A</b><span>给所有边按权值排序</span></button>
+          <button class="opt"><b>B</b><span>求任意两点间的最短路径</span></button>
+          <button class="opt"><b>C</b><span>判断一条边两端是否已在同一连通分量，避免成环</span></button>
+          <button class="opt"><b>D</b><span>统计每个顶点的度</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">C</span></div><div class="exp"><p>Kruskal 按权值从小到大取边，只有两端属于<strong>不同</strong>连通分量时才加入，否则会形成回路。并查集的 Find 判根、Union 合并正好承担这件事。</p></div></div>
+      </div>
+
+      <!-- Q27 -->
+      <div class="q" data-type="choice" data-answer="A">
+        <div class="q__top"><span class="q__no">Q27</span><span class="q__type q__type--choice">选择</span><span class="q__from">8.4 唯一性</span></div>
+        <p class="q__stem">若带权连通无向图中所有边的权值互不相同，则其最小生成树（　　）。</p>
+        <div class="opts">
+          <button class="opt"><b>A</b><span>一定唯一</span></button>
+          <button class="opt"><b>B</b><span>一定不唯一</span></button>
+          <button class="opt"><b>C</b><span>可能有多棵，且权值和不同</span></button>
+          <button class="opt"><b>D</b><span>不存在</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">A</span></div><div class="exp"><p>边权互异时，任意割上的最小边都唯一，因此 MST 唯一。只有当不同边权值相等、可以互换时，形态才可能不唯一——但所有 MST 的<strong>权值和始终相同</strong>。</p></div></div>
+      </div>
+
+      <!-- Q28 -->
+      <div class="q" data-type="choice" data-answer="B">
+        <div class="q__top"><span class="q__no">Q28</span><span class="q__type q__type--choice">选择</span><span class="q__from">8.4 起点无关</span></div>
+        <p class="q__stem">对同一个带权连通图，分别以不同顶点为起点执行 Prim 算法，得到的生成树（　　）。</p>
+        <div class="opts">
+          <button class="opt"><b>A</b><span>一定完全相同</span></button>
+          <button class="opt"><b>B</b><span>形态可能不同，但权值之和相同</span></button>
+          <button class="opt"><b>C</b><span>权值之和可能不同</span></button>
+          <button class="opt"><b>D</b><span>可能不是生成树</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">B</span></div><div class="exp"><p>Prim 从不同顶点出发会按不同顺序扩张，遇到等权边时可选出不同形态，但只要算法正确，结果都是 MST，<strong>权值和相同</strong>。</p></div></div>
+      </div>
+
+      <!-- Q29 -->
+      <div class="q" data-type="fill" data-answer="加点|加点法|加顶点">
+        <div class="q__top"><span class="q__no">Q29</span><span class="q__type q__type--fill">填空</span><span class="q__from">8.4 专有名词</span></div>
+        <p class="q__stem">Prim 算法每次把一个新顶点并入已选顶点集合，因此又称 <span class="hl">____</span> 法。</p>
+        <div class="fillrow"><input type="text" placeholder="填三个字" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">加点（加点法）</span></div><div class="exp"><p>Prim 以「点」为扩张单位，每次加入一个顶点和一条边；Kruskal 以「边」为单位，所以叫加边法。</p></div></div>
+      </div>
+
+      <!-- Q30 -->
+      <div class="q" data-type="fill" data-answer="加边|加边法|加边法（避圈法）|避圈">
+        <div class="q__top"><span class="q__no">Q30</span><span class="q__type q__type--fill">填空</span><span class="q__from">8.4 专有名词</span></div>
+        <p class="q__stem">Kruskal 算法按权值从小到大逐条考察边，因此又称 <span class="hl">____</span> 法（也常称避圈法）。</p>
+        <div class="fillrow"><input type="text" placeholder="填三个字" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">加边（加边法 / 避圈法）</span></div><div class="exp"><p>Kruskal 每次尝试加入一条最小的边，若两端已连通（会成圈）就跳过，所以又叫避圈法。</p></div></div>
+      </div>
+
+      <!-- Q31 -->
+      <div class="q" data-type="fill" data-answer="并查集|union-find|Union-Find|不相交集">
+        <div class="q__top"><span class="q__no">Q31</span><span class="q__type q__type--fill">填空</span><span class="q__from">8.4 专有名词</span></div>
+        <p class="q__stem">Kruskal 中用来维护连通分量、判断两点是否连通的数据结构叫 <span class="hl">____</span>。</p>
+        <div class="fillrow"><input type="text" placeholder="填数据结构名" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">并查集</span></div><div class="exp"><p>并查集支持 Find（查根）和 Union（合并）两个操作，Kruskal 每取一条边就做一次 Find 判断、必要时做一次 Union。</p></div></div>
+      </div>
+
+      <!-- Q32 -->
+      <div class="q" data-type="fill" data-answer="find|Find|查找">
+        <div class="q__top"><span class="q__no">Q32</span><span class="q__type q__type--fill">填空</span><span class="q__from">8.4 操作名词</span></div>
+        <p class="q__stem">并查集中「查找某元素所在集合的根」这一操作，通常记作 <span class="hl">____</span>。</p>
+        <div class="fillrow"><input type="text" placeholder="填英文操作名" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">Find（查找）</span></div><div class="exp"><p>Find(x) 沿 parent 指针一直向上走到根；加路径压缩后，沿途结点直接挂到根下，几乎 O(1)。</p></div></div>
+      </div>
+
+      <!-- Q33 -->
+      <div class="q" data-type="fill" data-answer="union|Union|合并">
+        <div class="q__top"><span class="q__no">Q33</span><span class="q__type q__type--fill">填空</span><span class="q__from">8.4 操作名词</span></div>
+        <p class="q__stem">并查集中「把两个集合合并成一个」这一操作，通常记作 <span class="hl">____</span>。</p>
+        <div class="fillrow"><input type="text" placeholder="填英文操作名" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">Union（合并）</span></div><div class="exp"><p>Union(a, b) 一般先 Find 到两个根，再把一个根挂到另一个根上。Kruskal 选中一条边后就执行一次 Union。</p></div></div>
+      </div>
+
+      <!-- Q34 -->
+      <div class="q" data-type="fill" data-answer="closest|closest[]|adjvex|close">
+        <div class="q__top"><span class="q__no">Q34</span><span class="q__type q__type--fill">填空</span><span class="q__from">8.4 数组含义</span></div>
+        <p class="q__stem">Prim 中 lowcost[i] 存顶点 i 到已选点集 U 的最小边权，记录这条边在 U 中另一端顶点的数组叫 <span class="hl">____</span>（写数组名）。</p>
+        <div class="fillrow"><input type="text" placeholder="填数组名" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">closest（也称 adjvex）</span></div><div class="exp"><p>lowcost[i] 记「最小权值」，closest[i] 记「这条候选边在 U 里的那个顶点」。每并入新顶点 k，就用 G[k][i] 与 lowcost[i] 比较并同时更新这两个数组。</p></div></div>
+      </div>
+
+      <!-- Q35 -->
+      <div class="q" data-type="fill" data-answer="连通无向|无向连通|连通的无向|带权连通无向">
+        <div class="q__top"><span class="q__no">Q35</span><span class="q__type q__type--fill">填空</span><span class="q__from">8.4 适用范围</span></div>
+        <p class="q__stem">最小生成树只对带权的 <span class="hl">____</span> 图讨论。</p>
+        <div class="fillrow"><input type="text" placeholder="填图的类型" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">连通无向（带权连通无向图，即网）</span></div><div class="exp"><p>有向图对应的是「最小树形图」；不连通图没有生成树，只能求每个连通分量的最小生成森林。</p></div></div>
+      </div>
+
+      <!-- Q36 -->
+      <div class="q" data-type="open">
+        <div class="q__top"><span class="q__no">Q36</span><span class="q__type q__type--open">计算题</span><span class="q__from">8.4 MST 计算</span></div>
+        <p class="q__stem">无向带权图有顶点 1、2、3、4，边为：1-2 1、2-3 2、3-4 3、1-4 4、1-3 5。求最小生成树的边与总权值。</p>
+        <div class="openbox"><textarea rows="4" placeholder="写出所选边与总权值"></textarea></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看参考解答</button></div>
+        <div class="ans"><div>参考答案：<span class="ans__k">1-2(1)、2-3(2)、3-4(3)，总权值 6</span></div><div class="exp"><p><b>Kruskal：</b>排序 1(1-2)、2(2-3)、3(3-4)、4(1-4)、5(1-3)。依次取 1-2、2-3、3-4，已选 3 条 = n−1，停止；1-4 与 1-3 都会成环，丢弃。<br><b>Prim（从 1 出发）：</b>候选 1-2(1)、1-4(4)、1-3(5) → 选 1-2；候选 1-3(5)、1-4(4)、2-3(2) → 选 2-3；候选 1-3(5)、1-4(4)、3-4(3) → 选 3-4。结果相同。<br><b>总权值</b> = 1+2+3 = <b>6</b>。</p></div></div>
+      </div>
+
+      <!-- Q37 -->
+      <div class="q" data-type="open">
+        <div class="q__top"><span class="q__no">Q37</span><span class="q__type q__type--open">计算题</span><span class="q__from">8.4 选边顺序</span></div>
+        <p class="q__stem">无向带权图有顶点 a、b、c、d，边为：a-b 1、b-c 2、a-c 3、c-d 4、b-d 5。按 Kruskal 依次考察，写出哪些边被选中、哪些被丢弃，并求总权值。</p>
+        <div class="openbox"><textarea rows="4" placeholder="按考察顺序写选中 / 丢弃"></textarea></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看参考解答</button></div>
+        <div class="ans"><div>参考答案：<span class="ans__k">选 a-b、b-c、c-d；丢 a-c、b-d；总权值 7</span></div><div class="exp"><p>a-b(1) 两端不同分量 → 选；b-c(2) → 选；a-c(3) 时 a、c 已连通 → 丢弃（否则成环）；c-d(4) → 选。此时 3 条边 = n−1，MST 完成，b-d(5) 不必再考察（考察也会因 b、d 已连而丢弃）。<br><b>总权值</b> = 1+2+4 = <b>7</b>。</p></div></div>
+      </div>
+
+      <!-- Q38 -->
+      <div class="q" data-type="open">
+        <div class="q__top"><span class="q__no">Q38</span><span class="q__type q__type--open">代码大题</span><span class="q__from">8.4 并查集基础</span></div>
+        <p class="q__stem">用数组 parent[ ] 表示父结点，写出并查集最基础的三个函数：初始化 Init、查找 Find（含路径压缩）、合并 Union。</p>
+        <div class="openbox"><textarea rows="9" placeholder="Init / Find / Union"></textarea></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看参考解答</button></div>
+        <div class="ans"><div>参考答案：<span class="ans__k">Init + Find + Union</span></div><div class="exp"><div class="qa-code">int parent[MAXV];
+
+void Init(int n) {                 // 初始化：每个顶点自成一个集合
+    for (int i = 0; i &lt; n; ++i) parent[i] = i;
+}
+
+int Find(int x) {                  // 查找根（路径压缩）
+    if (parent[x] == x) return x;  // 自己就是根
+    return parent[x] = Find(parent[x]);
+}
+
+void Union(int a, int b) {         // 合并两个集合
+    int ra = Find(a), rb = Find(b);
+    if (ra != rb) parent[ra] = rb; // 一个根挂到另一个根下
+}</div><p>这是 Kruskal 的最小依赖：Find 判两点是否同根，Union 在选边后合并分量。路径压缩让树高接近常数。</p></div></div>
+      </div>
+
+      <!-- Q39 -->
+      <div class="q" data-type="open">
+        <div class="q__top"><span class="q__no">Q39</span><span class="q__type q__type--open">代码大题</span><span class="q__from">8.4 Prim 初始化</span></div>
+        <p class="q__stem">邻接矩阵 G[n][n] 存图，起点为 s。写出 Prim 的初始化：把 s 并入 U，并初始化 lowcost[ ] 与 closest[ ]。</p>
+        <div class="openbox"><textarea rows="8" placeholder="for 循环初始化两个数组 + inU[s] = true"></textarea></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看参考解答</button></div>
+        <div class="ans"><div>参考答案：<span class="ans__k">lowcost ← G[s][i]，closest ← s</span></div><div class="exp"><div class="qa-code">int lowcost[MAXV];   // 各顶点到 U 的最小边权
+int closest[MAXV];   // 该最小边在 U 中的另一端
+bool inU[MAXV];
+
+void InitPrim(int s, int n) {
+    for (int i = 0; i &lt; n; ++i) {
+        lowcost[i] = G[s][i];  // 起初 U = {s}
+        closest[i] = s;        // 候选边都是 i—s
+        inU[i] = false;
+    }
+    inU[s] = true;             // 起点先并入 U
+    lowcost[s] = 0;
+}</div><p>之后每步：在 !inU 的顶点中找 lowcost 最小者 k 并入 U，再用 G[k][i] 更新其他顶点的 lowcost 与 closest。</p></div></div>
+      </div>
+
+    </section>
+
+    <!-- ============ 8.5 ============ -->
+    <section class="sec" id="s5">
+      <div class="sec__no">8.5</div>
+      <h2>最短路径</h2>
+      <p class="sec__lead">求带权图中两点间<strong>权值之和最小</strong>的路径。两类问题：<strong>单源</strong>（一个源点到其余各点）用 <strong>Dijkstra</strong>；<strong>多源</strong>（每对顶点之间）用 <strong>Floyd</strong>。</p>
+
+      <h3>Dijkstra：按路径长度递增产生</h3>
+      <div class="fml">集合 S：已确定最短路径的顶点（初始 {v0}）
+dist[i]：源点到 i 的当前最短距离（无边为 ∞）
+path[i]：最短路径上 i 的前驱顶点
+
+每轮：在 V−S 中选 dist 最小的顶点 k，S = S ∪ {k}
+      对每个 w ∈ V−S：dist[w] = min{ dist[w], dist[k] + cost(k, w) }</div>
+      <div class="note"><b>为什么不能有负权边：</b>Dijkstra 的前提是「已选入 S 的顶点最短路径不会再变短」。负权边可能让后来绕行的路径更短，这个前提被破坏。负权用 Bellman-Ford / SPFA。</div>
+      <div class="note note--key"><b>复杂度：</b>邻接矩阵 + 线性找最小 → <span class="mono">O(n²)</span>；用优先队列（堆）可优化到 <span class="mono">O((n+e)log n)</span>。</div>
+
+      <div class="dij7" id="dij7">
+        <div class="mst7__head"><b>动画 · Dijkstra 逐点确定最短路（V0 为源点）</b><span class="mst7__step js-step">01 / 06</span></div>
+        <div class="dij7__body">
+          <div class="dij7__stage">
+            <svg viewBox="0 0 460 300" role="img" aria-label="Dijkstra 逐步选点与松弛动画">
+              <defs>
+                <marker id="dijarw" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#8a94a6"/></marker>
+              </defs>
+              <line class="n7-edge" data-de="0-1" x1="74.8" y1="139.7" x2="175.2" y2="70.3" marker-end="url(#dijarw)"/>
+              <line class="n7-edge" data-de="0-3" x1="74.8" y1="160.3" x2="175.2" y2="229.7" marker-end="url(#dijarw)"/>
+              <line class="n7-edge" data-de="0-4" x1="77.1" y1="155.7" x2="312.9" y2="234.3" marker-end="url(#dijarw)"/>
+              <line class="n7-edge" data-de="1-2" x1="208" y1="60" x2="312" y2="60" marker-end="url(#dijarw)"/>
+              <line class="n7-edge" data-de="3-2" x1="201.1" y1="225.8" x2="318.9" y2="74.2" marker-end="url(#dijarw)"/>
+              <line class="n7-edge" data-de="3-4" x1="208" y1="240" x2="312" y2="240" marker-end="url(#dijarw)"/>
+              <line class="n7-edge" data-de="2-4" x1="330" y1="78" x2="330" y2="222" marker-end="url(#dijarw)"/>
+              <text class="g8w" x="112" y="96">10</text>
+              <text class="g8w" x="112" y="204">30</text>
+              <text class="g8w" x="206" y="184">100</text>
+              <text class="g8w" x="260" y="46">50</text>
+              <text class="g8w" x="266" y="138">20</text>
+              <text class="g8w" x="260" y="256">60</text>
+              <text class="g8w" x="348" y="150">10</text>
+              <g class="n7-node" data-dn="0" transform="translate(60,150)"><circle r="18"/><text>V0</text></g>
+              <g class="n7-node" data-dn="1" transform="translate(190,60)"><circle r="18"/><text>V1</text></g>
+              <g class="n7-node" data-dn="2" transform="translate(330,60)"><circle r="18"/><text>V2</text></g>
+              <g class="n7-node" data-dn="3" transform="translate(190,240)"><circle r="18"/><text>V3</text></g>
+              <g class="n7-node" data-dn="4" transform="translate(330,240)"><circle r="18"/><text>V4</text></g>
+            </svg>
+            <div class="dij7__legend">
+              <span><i></i>未处理</span>
+              <span><i class="done"></i>已确定（在 S）</span>
+              <span><i class="cur"></i>本轮选中</span>
+              <span><i style="border:0;border-top:2px dashed var(--accent);border-radius:0;height:0;width:16px;background:transparent"></i>正在松弛</span>
+              <span><i style="border-radius:2px;background:var(--key);border-color:var(--key);height:3px;width:16px"></i>最短路径树</span>
+            </div>
+          </div>
+          <aside class="dij7__side">
+            <table class="dij7__tbl">
+              <thead><tr><th>顶点</th><th>dist</th><th>状态</th></tr></thead>
+              <tbody>
+                <tr data-v="0"><td>V0</td><td class="js-d">0</td><td class="js-st">源点</td></tr>
+                <tr data-v="1"><td>V1</td><td class="js-d">10</td><td class="js-st">—</td></tr>
+                <tr data-v="2"><td>V2</td><td class="js-d">∞</td><td class="js-st">—</td></tr>
+                <tr data-v="3"><td>V3</td><td class="js-d">30</td><td class="js-st">—</td></tr>
+                <tr data-v="4"><td>V4</td><td class="js-d">100</td><td class="js-st">—</td></tr>
+              </tbody>
+            </table>
+            <dl class="mst7__kv js-kv"></dl>
+          </aside>
+        </div>
+        <div class="dij7__cap js-cap"></div>
+        <div class="mst7__ctrl">
+          <button class="anim7__btn js-prev" type="button">‹ 上一步</button>
+          <button class="anim7__btn js-next" type="button">下一步 ›</button>
+          <button class="anim7__btn js-play" type="button">自动播放</button>
+          <div class="anim7__dots js-dots"></div>
+        </div>
+      </div>
+
+      <h3>Floyd：n 次松弛，三重循环</h3>
+      <div class="fml">D⁰[i][j] = 边的权值（无边为 ∞，i = j 为 0）
+D^k[i][j] = min{ D^(k−1)[i][j], D^(k−1)[i][k] + D^(k−1)[k][j] }
+最终 D^(n−1)[i][j] 即 i 到 j 的最短距离，复杂度 O(n³)</div>
+      <p>含义：<span class="mono">D^k[i][j]</span> 是「只允许经过前 k 个顶点作为中间点」时 i 到 j 的最短距离。k 从 0 到 n−1 扫一遍，就允许了所有顶点当中转站。</p>
+
+      <div class="fl7" id="fl7">
+        <div class="mst7__head"><b>动画 · Floyd 逐轮更新 D 矩阵（4 个顶点）</b><span class="mst7__step js-step">01 / 08</span></div>
+        <div class="fl7__body">
+          <div class="fl7__stage">
+            <svg viewBox="0 0 500 300" role="img" aria-label="Floyd 逐轮松弛动画">
+              <defs>
+                <marker id="flarw" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#8a94a6"/></marker>
+              </defs>
+              <path class="n7-edge" data-fe="e13" d="M84 157 Q200 62 316 157" fill="none" marker-end="url(#flarw)"/>
+              <path class="n7-edge" data-fe="e24" d="M212 184 Q317 276 422 184" fill="none" marker-end="url(#flarw)"/>
+              <line class="n7-edge" data-fe="e12" x1="88" y1="170" x2="182" y2="170" marker-end="url(#flarw)"/>
+              <line class="n7-edge" data-fe="e23" x1="218" y1="170" x2="312" y2="170" marker-end="url(#flarw)"/>
+              <line class="n7-edge" data-fe="e34" x1="348" y1="170" x2="422" y2="170" marker-end="url(#flarw)"/>
+              <text class="g8w" x="135" y="161">5</text>
+              <text class="g8w" x="265" y="161">3</text>
+              <text class="g8w" x="385" y="161">1</text>
+              <text class="g8w" x="200" y="88">15</text>
+              <text class="g8w" x="317" y="252">20</text>
+              <g class="n7-node" data-fn="0" transform="translate(70,170)"><circle r="18"/><text>1</text></g>
+              <g class="n7-node" data-fn="1" transform="translate(200,170)"><circle r="18"/><text>2</text></g>
+              <g class="n7-node" data-fn="2" transform="translate(330,170)"><circle r="18"/><text>3</text></g>
+              <g class="n7-node" data-fn="3" transform="translate(440,170)"><circle r="18"/><text>4</text></g>
+            </svg>
+            <div class="dij7__legend">
+              <span><i style="border:0;border-top:1.6px solid var(--line-2);border-radius:0;height:0;width:16px;background:transparent"></i>普通边</span>
+              <span><i class="done"></i>中转点 k</span>
+              <span><i class="cur"></i>比较的 i、j</span>
+              <span><i style="border-radius:2px;background:var(--key);border-color:var(--key);height:3px;width:16px"></i>正在比较的路径</span>
+            </div>
+          </div>
+          <aside class="fl7__side">
+            <table class="fl7__tbl">
+              <thead><tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead>
+              <tbody>
+                <tr><th>1</th><td data-i="0" data-j="0">0</td><td data-i="0" data-j="1">5</td><td data-i="0" data-j="2">15</td><td data-i="0" data-j="3">∞</td></tr>
+                <tr><th>2</th><td data-i="1" data-j="0">∞</td><td data-i="1" data-j="1">0</td><td data-i="1" data-j="2">3</td><td data-i="1" data-j="3">20</td></tr>
+                <tr><th>3</th><td data-i="2" data-j="0">∞</td><td data-i="2" data-j="1">∞</td><td data-i="2" data-j="2">0</td><td data-i="2" data-j="3">1</td></tr>
+                <tr><th>4</th><td data-i="3" data-j="0">∞</td><td data-i="3" data-j="1">∞</td><td data-i="3" data-j="2">∞</td><td data-i="3" data-j="3">0</td></tr>
+              </tbody>
+            </table>
+            <div class="fl7__hint">行 = 起点 i，列 = 终点 j；虚线绿框 = D[i][k] 与 D[k][j]，琥珀 = 被更新的 D[i][j]</div>
+            <div class="dij7__cap js-cap"></div>
+            <dl class="mst7__kv js-kv"></dl>
+          </aside>
+        </div>
+        <div class="mst7__ctrl">
+          <button class="anim7__btn js-prev" type="button">‹ 上一步</button>
+          <button class="anim7__btn js-next" type="button">下一步 ›</button>
+          <button class="anim7__btn js-play" type="button">自动播放</button>
+          <div class="anim7__dots js-dots"></div>
+        </div>
+      </div>
+
+      <!-- Q40 -->
+      <div class="q" data-type="choice" data-answer="C">
+        <div class="q__top"><span class="q__no">Q40</span><span class="q__type q__type--choice">选择</span><span class="q__from">8.5 适用范围</span></div>
+        <p class="q__stem">Dijkstra 算法不能正确求解的情形是（　　）。</p>
+        <div class="opts">
+          <button class="opt"><b>A</b><span>有向图</span></button>
+          <button class="opt"><b>B</b><span>无向图</span></button>
+          <button class="opt"><b>C</b><span>含负权边的图</span></button>
+          <button class="opt"><b>D</b><span>稠密图</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">C</span></div><div class="exp"><p>Dijkstra 基于贪心：一旦顶点加入 S 就认为它的最短距离最终确定。负权边可能让「绕远路」反而更短，贪心前提失效。负权要用 Bellman-Ford / SPFA。</p></div></div>
+      </div>
+
+      <!-- Q41 -->
+      <div class="q" data-type="choice" data-answer="B">
+        <div class="q__top"><span class="q__no">Q41</span><span class="q__type q__type--choice">选择</span><span class="q__from">8.5 复杂度</span></div>
+        <p class="q__stem">Floyd 算法的时间复杂度为（　　）。</p>
+        <div class="opts">
+          <button class="opt"><b>A</b><span>O(n²)</span></button>
+          <button class="opt"><b>B</b><span>O(n³)</span></button>
+          <button class="opt"><b>C</b><span>O(n + e)</span></button>
+          <button class="opt"><b>D</b><span>O(e log e)</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">B</span></div><div class="exp"><p>三重循环：中间点 k、起点 i、终点 j，各 n 次，共 n³。它一次求出所有顶点对的最短路径，适合 n 不大的稠密图。</p></div></div>
+      </div>
+
+      <!-- Q42 -->
+      <div class="q" data-type="fill" data-answer="最短距离|当前最短距离|源点到该顶点的最短距离">
+        <div class="q__top"><span class="q__no">Q42</span><span class="q__type q__type--fill">填空</span><span class="q__from">8.5 概念</span></div>
+        <p class="q__stem">Dijkstra 算法中，数组元素 dist[i] 表示从源点到顶点 i 的 <span class="hl">____</span>。</p>
+        <div class="fillrow"><input type="text" placeholder="填 dist 的含义" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">当前最短距离</span></div><div class="exp"><p>初始为直连边的权值（无边为 ∞），每加入一个新顶点 k 就松弛一次：dist[w] = min(dist[w], dist[k] + cost(k,w))。</p></div></div>
+      </div>
+
+      <!-- Q43 -->
+      <div class="q" data-type="fill" data-answer="d[i][k]+d[k][j]|d[i][k] + d[k][j]|dist[i][k]+dist[k][j]|dik+dkj">
+        <div class="q__top"><span class="q__no">Q43</span><span class="q__type q__type--fill">填空</span><span class="q__from">8.5 递推式</span></div>
+        <p class="q__stem">Floyd 算法的核心递推式为 D[i][j] = min{ D[i][j], <span class="hl">____</span> }。</p>
+        <div class="fillrow"><input type="text" placeholder="填 i、k、j 的表达式" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">D[i][k] + D[k][j]</span></div><div class="exp"><p>含义：比较「不经过 k」与「i→k→j」两种走法，取小者。三重循环必须把 k（中间点）放在最外层，否则会用到还没算好的值。</p></div></div>
+      </div>
+
+      <!-- Q44 -->
+      <div class="q" data-type="open">
+        <div class="q__top"><span class="q__no">Q44</span><span class="q__type q__type--open">计算题</span><span class="q__from">8.5 Dijkstra</span></div>
+        <p class="q__stem">有向网以 V0 为源点，弧及权值：V0→V1 10、V0→V3 30、V0→V4 100、V1→V2 50、V3→V2 20、V3→V4 60、V2→V4 10。用 Dijkstra 求 V0 到各顶点的最短距离与到 V4 的路径。</p>
+        <div class="openbox"><textarea rows="5" placeholder="按加入 S 的顺序逐步写 dist"></textarea></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看参考解答</button></div>
+        <div class="ans"><div>参考答案：<span class="ans__k">dist = [0, 10, 50, 30, 60]；到 V4 的路径 V0→V3→V2→V4，长度 60</span></div><div class="exp"><p>① 初始 dist = [0, 10, ∞, 30, 100]，S = {V0}。<br>② 选最小的 V1(10)：松弛得 dist[2] = 10+50 = 60，S = {V0,V1}。<br>③ 选 V3(30)：dist[2] = min(60, 30+20) = 50，dist[4] = min(100, 30+60) = 90，S 加 V3。<br>④ 选 V2(50)：dist[4] = min(90, 50+10) = 60，S 加 V2。<br>⑤ 只剩 V4(60) 入 S，结束。<br>所以 dist = [0, 10, 50, 30, 60]；V4 的前驱是 V2，V2 的前驱是 V3，V3 的前驱是 V0，路径 <b>V0→V3→V2→V4</b>，长度 <b>60</b>。</p>
+          <div class="qfig">
+            <svg viewBox="0 0 460 300" role="img" aria-label="Dijkstra 有向网及最短路径">
+              <defs>
+                <marker id="g8arw2" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#8a94a6"/></marker>
+                <marker id="g8arwp" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#b26a00"/></marker>
+              </defs>
+              <line class="n7-edge" x1="74.8" y1="139.7" x2="175.2" y2="70.3" marker-end="url(#g8arw2)"/>
+              <line class="n7-edge is-path" x1="74.8" y1="160.3" x2="175.2" y2="229.7" marker-end="url(#g8arwp)"/>
+              <line class="n7-edge" x1="77.1" y1="155.7" x2="312.9" y2="234.3" marker-end="url(#g8arw2)"/>
+              <line class="n7-edge" x1="208" y1="60" x2="312" y2="60" marker-end="url(#g8arw2)"/>
+              <line class="n7-edge is-path" x1="201.1" y1="225.8" x2="318.9" y2="74.2" marker-end="url(#g8arwp)"/>
+              <line class="n7-edge" x1="208" y1="240" x2="312" y2="240" marker-end="url(#g8arw2)"/>
+              <line class="n7-edge is-path" x1="330" y1="78" x2="330" y2="222" marker-end="url(#g8arwp)"/>
+              <text class="g8w" x="112" y="96">10</text>
+              <text class="g8w" x="112" y="204">30</text>
+              <text class="g8w" x="206" y="184">100</text>
+              <text class="g8w" x="260" y="46">50</text>
+              <text class="g8w" x="266" y="138">20</text>
+              <text class="g8w" x="260" y="256">60</text>
+              <text class="g8w" x="348" y="150">10</text>
+              <g class="n7-node" transform="translate(60,150)"><circle r="18"/><text>V0</text></g>
+              <g class="n7-node" transform="translate(190,60)"><circle r="18"/><text>V1</text></g>
+              <g class="n7-node" transform="translate(330,60)"><circle r="18"/><text>V2</text></g>
+              <g class="n7-node" transform="translate(190,240)"><circle r="18"/><text>V3</text></g>
+              <g class="n7-node" transform="translate(330,240)"><circle r="18"/><text>V4</text></g>
+            </svg>
+            <div class="qfig__cap">虚线 = 最短路径 V0→V3→V2→V4 = 30+20+10 = 60；dist = [0, 10, 50, 30, 60]</div>
+          </div></div></div>
+      </div>
+
+      <!-- Q45 -->
+      <div class="q" data-type="open">
+        <div class="q__top"><span class="q__no">Q45</span><span class="q__type q__type--open">代码大题</span><span class="q__from">8.5 Dijkstra</span></div>
+        <p class="q__stem">用邻接矩阵 cost[ ][ ] 实现 Dijkstra，求源点 v0 到各顶点的最短距离（dist 数组），写出核心循环。</p>
+        <div class="openbox"><textarea rows="9" placeholder="初始化 → 循环 n-1 次：选最小 → 松弛"></textarea></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看参考解答</button></div>
+        <div class="ans"><div>参考答案：<span class="ans__k">选最小 + 松弛</span></div><div class="exp"><div class="qa-code">#define INF 0x3f3f3f3f
+int cost[MAXV][MAXV];        // 邻接矩阵，无边为 INF
+int dist[MAXV], S[MAXV];
+
+void Dijkstra(int v0, int n) {
+    for (int i = 0; i &lt; n; ++i) {
+        dist[i] = cost[v0][i];      // 用直连边初始化
+        S[i] = 0;
+    }
+    dist[v0] = 0;
+    S[v0] = 1;                      // 源点先入集合
+
+    for (int i = 1; i &lt; n; ++i) {   // 再确定 n-1 个顶点
+        int k = -1, min = INF;
+        for (int j = 0; j &lt; n; ++j) // 在 V-S 中找 dist 最小者
+            if (!S[j] &amp;&amp; dist[j] &lt; min) { min = dist[j]; k = j; }
+        if (k == -1) break;         // 剩余顶点不可达
+        S[k] = 1;                   // k 的最短路径已确定
+        for (int w = 0; w &lt; n; ++w) // 用 k 松弛其余顶点
+            if (!S[w] &amp;&amp; dist[k] + cost[k][w] &lt; dist[w])
+                dist[w] = dist[k] + cost[k][w];
+    }
+}</div><p>外层 n−1 轮 × 内层两趟 n → O(n²)。若把「找最小」换成小根堆，可优化到 O((n+e)log n)。</p></div></div>
+      </div>
+
+    </section>
+
+    <!-- ============ 8.6 ============ -->
+    <section class="sec" id="s6">
+      <div class="sec__no">8.6</div>
+      <h2>拓扑排序</h2>
+      <p class="sec__lead">用顶点表示活动、有向边表示活动间先后关系的 DAG（有向无环图）叫 <strong>AOV 网</strong>。把它的顶点排成一个线性序列，使所有前驱都排在后继之前，这个序列叫<strong>拓扑序列</strong>，求它的过程叫<strong>拓扑排序</strong>。</p>
+
+      <h3>算法：反复删掉入度为 0 的顶点</h3>
+      <div class="fml">① 扫描顶点表，把所有入度为 0 的顶点入栈
+② while (栈非空) {
+      弹出栈顶 v 并输出；
+      对 v 的每条出边 &lt;v,u&gt;：--indegree[u]；
+      若 indegree[u] == 0，则 u 入栈；
+   }
+③ 若输出顶点数 &lt; n，说明图中有环</div>
+      <div class="grid">
+        <div class="card"><div class="card__t">为什么要用栈/队列</div><p>避免每轮都重新扫描 indegree 数组找 0。任一时刻入度为 0 的顶点都可以先输出，所以用<strong>栈或队列都行</strong>，得到的拓扑序列可能不同。</p></div>
+        <div class="card"><div class="card__t">判环</div><p>有向图存在拓扑序列 ⇔ 图中<strong>无环</strong>。若算法结束时输出数少于 n，剩下的顶点入度都非 0、互相牵制，必有回路。</p></div>
+        <div class="card"><div class="card__t">复杂度</div><p>邻接表存储：每个顶点、每条边各访问一次，<span class="mono">O(n + e)</span>；若用邻接矩阵则 O(n²)。</p></div>
+      </div>
+
+      <h3>拓扑排序逐步演示（动画）</h3>
+      <div class="anim7" data-anim="topo">
+        <div class="anim7__head"><b>动画 · 拓扑排序：入度归零即输出</b><span class="anim7__step js-step">01 / 09</span></div>
+        <div class="anim7__body">
+          <div class="anim7__stage">
+            <svg viewBox="0 0 470 290" role="img" aria-label="拓扑排序逐步删点动画">
+              <defs>
+                <marker id="arw8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M0,0 L10,5 L0,10 z" fill="#C9D4E0"/>
+                </marker>
+              </defs>
+              <g class="n7-edges">
+                <line class="n7-edge" data-e="V1-V2" x1="70" y1="60" x2="230" y2="60" marker-end="url(#arw8)"/>
+                <line class="n7-edge" data-e="V1-V3" x1="70" y1="60" x2="230" y2="170" marker-end="url(#arw8)"/>
+                <line class="n7-edge" data-e="V2-V4" x1="230" y1="60" x2="390" y2="115" marker-end="url(#arw8)"/>
+                <line class="n7-edge" data-e="V3-V4" x1="230" y1="170" x2="390" y2="115" marker-end="url(#arw8)"/>
+                <line class="n7-edge" data-e="V3-V5" x1="230" y1="170" x2="390" y2="225" marker-end="url(#arw8)"/>
+                <line class="n7-edge" data-e="V4-V5" x1="390" y1="115" x2="390" y2="225" marker-end="url(#arw8)"/>
+              </g>
+              <g class="n7-node" data-n="V1" transform="translate(70,60)"><circle r="17"/><text>V1</text></g>
+              <g class="n7-node" data-n="V2" transform="translate(230,60)"><circle r="17"/><text>V2</text></g>
+              <g class="n7-node" data-n="V3" transform="translate(230,170)"><circle r="17"/><text>V3</text></g>
+              <g class="n7-node" data-n="V4" transform="translate(390,115)"><circle r="17"/><text>V4</text></g>
+              <g class="n7-node" data-n="V5" transform="translate(390,225)"><circle r="17"/><text>V5</text></g>
+              <g>
+                <text class="n7-ind" data-ind="V1" x="70" y="98"></text>
+                <text class="n7-ind" data-ind="V2" x="230" y="98"></text>
+                <text class="n7-ind" data-ind="V3" x="230" y="208"></text>
+                <text class="n7-ind" data-ind="V4" x="390" y="153"></text>
+                <text class="n7-ind" data-ind="V5" x="390" y="263"></text>
+              </g>
+            </svg>
+          </div>
+          <aside class="anim7__panel">
+            <div class="anim7__cap js-cap"></div>
+            <dl class="anim7__kv js-kv"></dl>
+          </aside>
+        </div>
+        <div class="anim7__ctrl">
+          <button class="anim7__btn js-prev" type="button">‹ 上一步</button>
+          <button class="anim7__btn js-next" type="button">下一步 ›</button>
+          <button class="anim7__btn js-play" type="button">自动播放</button>
+          <div class="anim7__dots js-dots"></div>
+        </div>
+      </div>
+      <div class="n7-legend"><span><i></i>未删除的弧</span><span><i class="path"></i>已删除（输出顶点的出边）</span><span>结点下方数字 = 当前入度</span></div>
+
+      <!-- Q46 -->
+      <div class="q" data-type="choice" data-answer="B">
+        <div class="q__top"><span class="q__no">Q46</span><span class="q__type q__type--choice">选择</span><span class="q__from">8.6 拓扑序列</span></div>
+        <p class="q__stem">一个有向图存在拓扑序列的充要条件是（　　）。</p>
+        <div class="opts">
+          <button class="opt"><b>A</b><span>图中没有孤立顶点</span></button>
+          <button class="opt"><b>B</b><span>图中不存在有向环</span></button>
+          <button class="opt"><b>C</b><span>图中每个顶点入度都大于 0</span></button>
+          <button class="opt"><b>D</b><span>图是连通的</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">B</span></div><div class="exp"><p>拓扑排序的本质是「删不掉所有点就说明有环」。若存在环，环上每个顶点都有来自环内的前驱，入度永远不会为 0，必然输出不满 n 个顶点。</p></div></div>
+      </div>
+
+      <!-- Q47 -->
+      <div class="q" data-type="choice" data-answer="A">
+        <div class="q__top"><span class="q__no">Q47</span><span class="q__type q__type--choice">选择</span><span class="q__from">8.6 复杂度</span></div>
+        <p class="q__stem">采用邻接表存储时，拓扑排序的时间复杂度为（　　）。</p>
+        <div class="opts">
+          <button class="opt"><b>A</b><span>O(n + e)</span></button>
+          <button class="opt"><b>B</b><span>O(n²)</span></button>
+          <button class="opt"><b>C</b><span>O(e log e)</span></button>
+          <button class="opt"><b>D</b><span>O(n³)</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">A</span></div><div class="exp"><p>求入度扫一遍全部边表 O(n+e)，排序过程每个顶点出栈一次、每条边被减一次入度，合计 O(n+e)。</p></div></div>
+      </div>
+
+      <!-- Q48 -->
+      <div class="q" data-type="fill" data-answer="活动">
+        <div class="q__top"><span class="q__no">Q48</span><span class="q__type q__type--fill">填空</span><span class="q__from">8.6 概念</span></div>
+        <p class="q__stem">在 AOV 网中，顶点表示 <span class="hl">____</span>，有向边表示活动之间的优先关系。</p>
+        <div class="fillrow"><input type="text" placeholder="填两个字的对象" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">活动</span></div><div class="exp"><p>AOV = Activity On Vertex，活动在顶点上。与之相对的 AOE 网是<strong>活动在边上</strong>，用于求关键路径（本章不涉及）。</p></div></div>
+      </div>
+
+      <!-- Q49 -->
+      <div class="q" data-type="fill" data-answer="0|零|入度为0">
+        <div class="q__top"><span class="q__no">Q49</span><span class="q__type q__type--fill">填空</span><span class="q__from">8.6 算法</span></div>
+        <p class="q__stem">拓扑排序每一步都选出一个 <span class="hl">____</span> 的顶点输出，并删除它的全部出边。</p>
+        <div class="fillrow"><input type="text" placeholder="填入度的取值" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">入度为 0</span></div><div class="exp"><p>入度为 0 说明它没有前驱（或前驱都已输出），可以立即排进序列。删除它的出边后，后继顶点的入度减 1，可能产生新的入度 0 顶点。</p></div></div>
+      </div>
+
+      <!-- Q50 -->
+      <div class="q" data-type="open">
+        <div class="q__top"><span class="q__no">Q50</span><span class="q__type q__type--open">计算题</span><span class="q__from">8.6 拓扑序列</span></div>
+        <p class="q__stem">DAG 顶点 V1…V5，弧为 V1→V2、V1→V3、V2→V4、V3→V4、V3→V5、V4→V5。写出一个拓扑序列，并说明一共有几个入度为 0 的初始顶点。</p>
+        <div class="openbox"><textarea rows="4" placeholder="按入度归零顺序写"></textarea></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看参考解答</button></div>
+        <div class="ans"><div>参考答案：<span class="ans__k">V1 V3 V2 V4 V5（或 V1 V2 V3 V4 V5 等，均合法）</span></div><div class="exp"><p>初始入度：V1=0、V2=1、V3=1、V4=2、V5=2。只有 <b>V1</b> 入度为 0（1 个）。<br>输出 V1 后 V2、V3 入度归 0。若用栈，先入 V2 后入 V3，则先弹 V3：V4 2→1、V5 2→1；再弹 V2：V4 1→0；输出 V4 后 V5 1→0；最后输出 V5。<br>序列 <b>V1 V3 V2 V4 V5</b>。拓扑序列<strong>不唯一</strong>，只要所有前驱都在后继之前即可。</p></div></div>
+      </div>
+
+      <!-- Q51 -->
+      <div class="q" data-type="open">
+        <div class="q__top"><span class="q__no">Q51</span><span class="q__type q__type--open">代码大题</span><span class="q__from">8.6 拓扑排序</span></div>
+        <p class="q__stem">用邻接表存储有向图，写出拓扑排序函数：统计入度、入度为 0 入栈、逐点出栈并减后继入度，最后判断是否有环。</p>
+        <div class="openbox"><textarea rows="9" placeholder="indegree 数组 + 栈 + 计数"></textarea></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看参考解答</button></div>
+        <div class="ans"><div>参考答案：<span class="ans__k">入度 + 栈 + count 判环</span></div><div class="exp"><div class="qa-code">void TopoSort(ALGraph &amp;G) {
+    int n = G.n;
+    int *indegree = new int[n];
+    for (int i = 0; i &lt; n; ++i) indegree[i] = 0;
+
+    for (int i = 0; i &lt; n; ++i)                 // ① 统计入度
+        for (EdgeNode *p = G.vex[i].first; p; p = p-&gt;next)
+            indegree[p-&gt;adjvex]++;
+
+    stack&lt;int&gt; S;
+    for (int i = 0; i &lt; n; ++i)                 // ② 入度 0 入栈
+        if (indegree[i] == 0) S.push(i);
+
+    int count = 0;                              // 已输出顶点数
+    while (!S.empty()) {
+        int v = S.top(); S.pop();
+        cout &lt;&lt; G.vex[v].data &lt;&lt; " ";
+        ++count;
+        for (EdgeNode *p = G.vex[v].first; p; p = p-&gt;next) {
+            int u = p-&gt;adjvex;
+            if (--indegree[u] == 0) S.push(u);  // 入度归零则入栈
+        }
+    }
+    if (count &lt; n) cout &lt;&lt; "有向图存在环";
+    delete[] indegree;
+}</div><p>用队列替换栈也可，得到的拓扑序列不同但都合法。count &lt; n 是判环的唯一依据。</p></div></div>
+      </div>
+
+    </section>
+
+    <!-- ============ 速查 ============ -->
+    <section class="sec" id="sum">
+      <div class="sec__no">SUMMARY</div>
+      <h2>公式速查表</h2>
+      <p class="sec__lead">考前 5 分钟只看这一张表。51 道练习（选择 16 + 填空 20 + 计算 8 + 代码 7）分布在上面对应小节末尾。</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>考点</th><th>结论</th></tr></thead>
+          <tbody>
+            <tr><td>握手定理</td><td class="mono">ΣTD = 2e；ΣID = ΣOD = e</td></tr>
+            <tr><td>无向完全图</td><td class="mono">e = n(n−1)/2</td></tr>
+            <tr><td>有向完全图</td><td class="mono">e = n(n−1)</td></tr>
+            <tr><td>连通图最少边</td><td class="mono">n − 1（生成树）</td></tr>
+            <tr><td>邻接矩阵空间</td><td class="mono">O(n²)，适合稠密图</td></tr>
+            <tr><td>邻接表空间</td><td class="mono">O(n + e)，适合稀疏图</td></tr>
+            <tr><td>DFS / BFS 复杂度</td><td class="mono">矩阵 O(n²)；邻接表 O(n + e)</td></tr>
+            <tr><td>MST 边数</td><td class="mono">n − 1，权值和唯一</td></tr>
+            <tr><td>Prim</td><td class="mono">O(n²)，适合稠密图</td></tr>
+            <tr><td>Kruskal</td><td class="mono">O(e log e)，适合稀疏图</td></tr>
+            <tr><td>Dijkstra</td><td class="mono">O(n²)，边权非负</td></tr>
+            <tr><td>Floyd</td><td class="mono">O(n³)，任意两点</td></tr>
+            <tr><td>拓扑排序</td><td class="mono">O(n + e)，入度 0 入栈</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="foot">第 8 章 · 图 ｜ 讲义 + 51 题 ｜ 依据课件《第8章 图（2026）》整理</div>
+  </main>
+</div>
+
+<button class="totop" id="totop" aria-label="回到顶部">↑</button>
+
+<script>
+(function () {
+  'use strict';
+
+  var qs = Array.prototype.slice.call(document.querySelectorAll('.q'));
+  var total = qs.length;
+  var done = new Set();
+  var scoreTxt = document.getElementById('scoreTxt');
+  var scoreFill = document.getElementById('scoreFill');
+  var btnAll = document.getElementById('btnAll');
+  var btnReset = document.getElementById('btnReset');
+
+  function norm(s) {
+    return String(s == null ? '' : s)
+      .replace(/\s+/g, '')
+      .replace(/[\u2212\u2013\u2014]/g, '-')
+      .replace(/[×xX]/g, '*')
+      .toLowerCase();
+  }
+
+  function updateScore() {
+    if (scoreTxt) scoreTxt.textContent = done.size + ' / ' + total;
+    if (scoreFill) scoreFill.style.width = (total ? (done.size / total) * 100 : 0) + '%';
+  }
+
+  function markDone(q, i) {
+    q.classList.add('is-done');
+    done.add(i);
+    updateScore();
+  }
+
+  qs.forEach(function (q, i) {
+    var type = q.dataset.type;
+    var answer = q.dataset.answer || '';
+    var verdict = q.querySelector('.verdict');
+    var reveal = q.querySelector('.js-reveal');
+    if (reveal) reveal.dataset.label = reveal.textContent.trim();
+
+    function open(right) {
+      q.classList.add('is-open');
+      markDone(q, i);
+      if (right === true) {
+        verdict.textContent = '✓ 回答正确';
+        verdict.classList.remove('bad');
+      } else if (right === false) {
+        verdict.textContent = '✗ 再看解析';
+        verdict.classList.add('bad');
+      }
+      if (reveal) reveal.textContent = '收起';
+    }
+
+    if (type === 'choice') {
+      var opts = Array.prototype.slice.call(q.querySelectorAll('.opt'));
+      opts.forEach(function (opt) {
+        opt.addEventListener('click', function () {
+          if (q.dataset.locked === '1') return;
+          q.dataset.locked = '1';
+          var letter = opt.querySelector('b').textContent.trim();
+          var right = letter === answer;
+          opts.forEach(function (o) {
+            o.disabled = true;
+            var l = o.querySelector('b').textContent.trim();
+            if (l === answer) o.classList.add('is-key');
+            else if (l === letter) o.classList.add('is-bad');
+          });
+          open(right);
+        });
+      });
+    } else if (type === 'fill') {
+      var input = q.querySelector('.fillrow input');
+      var check = q.querySelector('.fillrow .btn');
+      var accept = answer.split('|').map(norm);
+      check.addEventListener('click', function () {
+        var val = norm(input.value);
+        if (!val) { input.focus(); return; }
+        var right = accept.indexOf(val) !== -1;
+        input.classList.toggle('is-ok', right);
+        input.classList.toggle('is-bad', !right);
+        open(right);
+      });
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') check.click();
+      });
+    }
+
+    if (reveal) {
+      reveal.addEventListener('click', function () {
+        var willOpen = !q.classList.contains('is-open');
+        q.classList.toggle('is-open', willOpen);
+        if (willOpen) markDone(q, i);
+        reveal.textContent = willOpen ? '收起' : (reveal.dataset.label || '看答案');
+      });
+    }
+  });
+
+  if (btnAll) {
+    btnAll.addEventListener('click', function () {
+      var anyClosed = qs.some(function (q) { return !q.classList.contains('is-open'); });
+      qs.forEach(function (q, i) {
+        q.classList.toggle('is-open', anyClosed);
+        if (anyClosed) {
+          markDone(q, i);
+          var r = q.querySelector('.js-reveal');
+          if (r) r.textContent = '收起';
+        } else {
+          var r2 = q.querySelector('.js-reveal');
+          if (r2) r2.textContent = r2.dataset.label || '看答案';
+        }
+      });
+      btnAll.textContent = anyClosed ? '收起全部答案' : '显示全部答案';
+    });
+  }
+
+  if (btnReset) {
+    btnReset.addEventListener('click', function () {
+      done.clear();
+      qs.forEach(function (q) {
+        q.classList.remove('is-open', 'is-done');
+        delete q.dataset.locked;
+        var r = q.querySelector('.js-reveal');
+        if (r) r.textContent = r.dataset.label || '看答案';
+        var v = q.querySelector('.verdict');
+        if (v) { v.textContent = ''; v.classList.remove('bad'); }
+        var input = q.querySelector('.fillrow input');
+        if (input) { input.value = ''; input.classList.remove('is-ok', 'is-bad'); }
+        var ta = q.querySelector('.openbox textarea');
+        if (ta) ta.value = '';
+        Array.prototype.forEach.call(q.querySelectorAll('.opt'), function (o) {
+          o.disabled = false;
+          o.classList.remove('is-key', 'is-bad', 'is-sel');
+        });
+      });
+      if (btnAll) btnAll.textContent = '显示全部答案';
+      updateScore();
+    });
+  }
+
+  updateScore();
+
+  /* 目录高亮 */
+  var links = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+  var sections = links.map(function (a) {
+    return document.querySelector(a.getAttribute('href'));
+  }).filter(Boolean);
+
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var id = '#' + en.target.id;
+        links.forEach(function (a) {
+          var on = a.getAttribute('href') === id;
+          a.classList.toggle('is-on', on);
+          if (on && a.parentNode.scrollWidth > a.parentNode.clientWidth + 4) {
+            a.scrollIntoView({ block: 'nearest', inline: 'center' });
+          }
+        });
+      });
+    }, { rootMargin: '-96px 0px -66% 0px', threshold: 0 });
+    sections.forEach(function (s) { io.observe(s); });
+  }
+
+  /* 回到顶部 */
+  var top = document.getElementById('totop');
+  if (top) {
+    window.addEventListener('scroll', function () {
+      top.classList.toggle('is-on', window.scrollY > 420);
+    }, { passive: true });
+    top.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+})();
+</script>
+
+<script>
+(function () {
+  var ANS = {
+    topo: [
+      { cap: '有向无环图（DAG）才能做拓扑排序。先数出每个顶点的入度，写在结点下方紫色小字里。',
+        kv: [['入度 0', 'V1'], ['当前序列', '（空）'], ['已输出', '0 / 5']], hot: [], ind: { V1: '0', V2: '1', V3: '1', V4: '2', V5: '2' } },
+      { cap: '入度为 0 的 V1 入栈。栈里放的是「没有前驱、可以马上输出」的顶点。',
+        kv: [['栈', 'V1'], ['说明', '入度 0 先入栈'], ['已输出', '0 / 5']], hot: ['V1'], ind: { V1: '0', V2: '1', V3: '1', V4: '2', V5: '2' } },
+      { cap: '弹出 V1 并输出；删掉 V1 的两条出边，V2、V3 入度各减 1，都变成 0，依次入栈。',
+        kv: [['输出', 'V1'], ['序列', 'V1'], ['新入栈', 'V2、V3']], done: ['V1'], pathE: ['V1-V2', 'V1-V3'], ind: { V1: '—', V2: '0', V3: '0', V4: '2', V5: '2' } },
+      { cap: '栈顶是 V3，弹出输出。删去 V3 的两条出边：V4 入度 2→1，V5 入度 2→1。',
+        kv: [['输出', 'V3'], ['序列', 'V1 V3'], ['变化', 'V4 2→1，V5 2→1']], done: ['V1'], pathE: ['V1-V2', 'V1-V3', 'V3-V4', 'V3-V5'], hot: ['V3'], ind: { V1: '—', V2: '0', V3: '—', V4: '1', V5: '1' } },
+      { cap: 'V3 的出边删完后没有新的入度 0 顶点，继续弹栈顶 V2 输出。',
+        kv: [['输出', 'V2'], ['序列', 'V1 V3 V2'], ['栈', '空']], done: ['V1', 'V3'], pathE: ['V1-V2', 'V1-V3', 'V3-V4', 'V3-V5', 'V2-V4'], hot: ['V2'], ind: { V1: '—', V2: '—', V3: '—', V4: '0', V5: '1' } },
+      { cap: 'V2 的出边让 V4 入度 1→0，V4 入栈，随即弹出输出。',
+        kv: [['输出', 'V4'], ['序列', 'V1 V3 V2 V4'], ['新入栈', 'V4']], done: ['V1', 'V2', 'V3'], pathE: ['V1-V2', 'V1-V3', 'V3-V4', 'V3-V5', 'V2-V4', 'V4-V5'], hot: ['V4'], ind: { V1: '—', V2: '—', V3: '—', V4: '—', V5: '0' } },
+      { cap: 'V4 出边使 V5 入度 1→0，V5 入栈。',
+        kv: [['变化', 'V5 1→0'], ['序列', 'V1 V3 V2 V4'], ['待输出', 'V5']], done: ['V1', 'V2', 'V3', 'V4'], pathE: ['V1-V2', 'V1-V3', 'V3-V4', 'V3-V5', 'V2-V4', 'V4-V5'], ind: { V1: '—', V2: '—', V3: '—', V4: '—', V5: '0' } },
+      { cap: '弹出最后一个顶点 V5，输出。已输出 5 个 = 顶点总数，拓扑排序正常结束。',
+        kv: [['输出', 'V5'], ['拓扑序列', 'V1 V3 V2 V4 V5'], ['已输出', '5 / 5']], done: ['V1', 'V2', 'V3', 'V4', 'V5'], pathE: ['V1-V2', 'V1-V3', 'V3-V4', 'V3-V5', 'V2-V4', 'V4-V5'], hot: ['V5'], ind: { V1: '—', V2: '—', V3: '—', V4: '—', V5: '—' } },
+      { cap: '若结束时输出顶点数小于 n，说明剩下的顶点互相牵制、找不到入度 0 的点 —— 图中必有有向环。',
+        kv: [['判环', '输出数 < n → 有环'], ['复杂度', 'O(n + e)'], ['用途', '线性化 + 判环']], done: ['V1', 'V2', 'V3', 'V4', 'V5'] }
+    ]
+  };
+
+  Array.prototype.forEach.call(document.querySelectorAll('.anim7[data-anim]'), function (root) {
+    var S = ANS[root.dataset.anim];
+    if (!S) return;
+    var nodes = root.querySelectorAll('[data-n]');
+    var edges = root.querySelectorAll('[data-e]');
+    var inds = root.querySelectorAll('[data-ind]');
+    var capEl = root.querySelector('.js-cap');
+    var kvEl = root.querySelector('.js-kv');
+    var stepEl = root.querySelector('.js-step');
+    var dotsEl = root.querySelector('.js-dots');
+    var prevBtn = root.querySelector('.js-prev');
+    var nextBtn = root.querySelector('.js-next');
+    var playBtn = root.querySelector('.js-play');
+    var cur = 0, timer = null;
+
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+    S.forEach(function (_, k) {
+      var d = document.createElement('button');
+      d.className = 'anim7__dot';
+      d.type = 'button';
+      d.dataset.i = k;
+      d.addEventListener('click', function () { stop(); go(Number(d.dataset.i)); });
+      if (dotsEl) dotsEl.appendChild(d);
+    });
+
+    function go(n) {
+      if (n < 0) n = 0;
+      if (n > S.length - 1) n = S.length - 1;
+      cur = n;
+      var s = S[cur];
+      Array.prototype.forEach.call(nodes, function (el) {
+        el.classList.toggle('is-hot', (s.hot || []).indexOf(el.dataset.n) >= 0);
+        el.classList.toggle('is-leaf', (s.done || []).indexOf(el.dataset.n) >= 0 && (s.hot || []).indexOf(el.dataset.n) < 0);
+      });
+      Array.prototype.forEach.call(edges, function (el) {
+        el.classList.toggle('is-hot', (s.hotE || []).indexOf(el.dataset.e) >= 0);
+        el.classList.toggle('is-path', (s.pathE || []).indexOf(el.dataset.e) >= 0);
+      });
+      Array.prototype.forEach.call(inds, function (el) {
+        var v = s.ind && s.ind[el.dataset.ind];
+        if (v != null) {
+          el.textContent = v;
+          el.classList.toggle('is-zero', v === '0');
+        } else {
+          el.textContent = '';
+          el.classList.remove('is-zero');
+        }
+      });
+      if (capEl) capEl.innerHTML = s.cap;
+      if (kvEl) kvEl.innerHTML = s.kv.map(function (r) {
+        return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>';
+      }).join('');
+      if (stepEl) stepEl.textContent = pad(cur + 1) + ' / ' + pad(S.length);
+      if (prevBtn) prevBtn.disabled = cur === 0;
+      if (nextBtn) nextBtn.disabled = cur === S.length - 1;
+      if (dotsEl) Array.prototype.forEach.call(dotsEl.children, function (d, j) {
+        d.classList.toggle('is-on', j === cur);
+      });
+    }
+    function stop() {
+      if (timer) { clearInterval(timer); timer = null; if (playBtn) playBtn.textContent = '自动播放'; }
+    }
+    if (prevBtn) prevBtn.addEventListener('click', function () { stop(); go(cur - 1); });
+    if (nextBtn) nextBtn.addEventListener('click', function () { stop(); go(cur + 1); });
+    if (playBtn) playBtn.addEventListener('click', function () {
+      if (timer) { stop(); return; }
+      if (cur >= S.length - 1) go(0);
+      playBtn.textContent = '暂停';
+      timer = setInterval(function () {
+        if (cur >= S.length - 1) { stop(); return; }
+        go(cur + 1);
+      }, 1700);
+    });
+    go(0);
+  });
+})();
+</script>
+
+<script>
+/* 8.4 最小生成树：Prim / Kruskal 双算法，同步演示「选边」与「建树」 */
+(function () {
+  var root = document.getElementById('mst7');
+  if (!root) return;
+
+  var DATA = {
+    prim: [
+      { cap: '带权无向图求 MST。从 a 出发，U = {a}；<b>候选边</b>是一端在 U、另一端不在 U 的边：a-b(6)、a-c(1)。右侧树盘先只有根 a。',
+        kv: [['已选边', '—'], ['候选边', 'a-b 6、a-c 1'], ['总权值', '0']],
+        hot: ['a'], done: ['a'], pathE: [], cand: ['a-b', 'a-c'], skip: [], treeDone: ['a'] },
+      { cap: '候选边里 a-c(1) 最小，选它，c 并入 U。树盘长出第 1 条边 <b>a—c</b>。',
+        kv: [['选边', 'a-c（1）'], ['U', '{a, c}'], ['总权值', '1']],
+        hot: ['c'], done: ['a', 'c'], pathE: ['a-c'], cand: ['a-b', 'b-c', 'c-d', 'c-f'], skip: [], treeDone: ['a', 'c'] },
+      { cap: 'U 扩大后出现新候选边 b-c(5)、c-d(5)、c-f(4)，最小是 c-f(4)，选它，f 并入。',
+        kv: [['选边', 'c-f（4）'], ['U', '{a, c, f}'], ['总权值', '5']],
+        hot: ['f'], done: ['a', 'c', 'f'], pathE: ['a-c', 'c-f'], cand: ['a-b', 'b-c', 'c-d', 'd-f', 'e-f'], skip: [], treeDone: ['a', 'c', 'f'] },
+      { cap: '新候选 d-f(2) 比 c-d(5) 小，选 d-f，d 并入。树盘已有 a—c—f—d 一条链。',
+        kv: [['选边', 'd-f（2）'], ['U', '{a, c, f, d}'], ['总权值', '7']],
+        hot: ['d'], done: ['a', 'c', 'f', 'd'], pathE: ['a-c', 'c-f', 'd-f'], cand: ['a-b', 'b-c', 'c-d', 'e-f'], skip: [], treeDone: ['a', 'c', 'f', 'd'] },
+      { cap: 'b 还不在 U，候选里 b-c(5) 最小（a-b 6），选 b-c，b 并入；树盘从 c 向下分叉出 b。',
+        kv: [['选边', 'b-c（5）'], ['U', '{a, c, f, d, b}'], ['总权值', '12']],
+        hot: ['b'], done: ['a', 'c', 'f', 'd', 'b'], pathE: ['a-c', 'c-f', 'd-f', 'b-c'], cand: ['a-b', 'b-e', 'e-f'], skip: [], treeDone: ['a', 'c', 'f', 'd', 'b'] },
+      { cap: '只剩 e，候选 b-e(3) 最小，选它；U = V，5 条边选齐。',
+        kv: [['选边', 'b-e（3）'], ['U', '6 个顶点全部在 U'], ['总权值', '15']],
+        hot: ['e'], done: ['a', 'c', 'f', 'd', 'b', 'e'], pathE: ['a-c', 'c-f', 'd-f', 'b-c', 'b-e'], cand: ['e-f'], skip: [], treeDone: ['a', 'c', 'f', 'd', 'b', 'e'] },
+      { cap: '<b>结果树</b>：a—c—f—d 与 c—b—e，共 n−1 = 5 条边，总权值 1+4+2+5+3 = <b>15</b>。Prim 每次并入一个顶点，复杂度 O(n²)。',
+        kv: [['边数', 'n − 1 = 5'], ['MST 权值', '15'], ['复杂度', 'O(n²)']],
+        hot: [], done: ['a', 'c', 'f', 'd', 'b', 'e'], pathE: ['a-c', 'c-f', 'd-f', 'b-c', 'b-e'], cand: [], skip: [], treeDone: ['a', 'c', 'f', 'd', 'b', 'e'] }
+    ],
+    kruskal: [
+      { cap: '先把 8 条边按权值升序排好：a-c1、d-f2、b-e3、c-f4、b-c5、c-d5、a-b6、e-f6。并查集初始是 6 个独立分量。',
+        kv: [['当前边', 'a-c（1）'], ['并查集', '6 个独立分量'], ['已选', '0 / 5']],
+        hot: [], done: [], pathE: [], cand: ['a-c'], skip: [], treeDone: [] },
+      { cap: '取最小的 a-c(1)：a、c 不在同一分量，<b>加入 MST</b>，合并成 {a, c}。树盘出现 a—c 两结点。',
+        kv: [['选边', 'a-c（1）'], ['分量', '{a,c}{b}{d}{e}{f}'], ['总权值', '1']],
+        hot: ['a', 'c'], done: ['a', 'c'], pathE: ['a-c'], cand: ['d-f'], skip: [], treeDone: ['a', 'c'] },
+      { cap: '取 d-f(2)：d、f 分属不同分量，加入，合并 {d, f}。树盘出现第二棵树 d—f。',
+        kv: [['选边', 'd-f（2）'], ['分量', '{a,c}{d,f}{b}{e}'], ['总权值', '3']],
+        hot: ['d', 'f'], done: ['a', 'c', 'd', 'f'], pathE: ['a-c', 'd-f'], cand: ['b-e'], skip: [], treeDone: ['a', 'c', 'd', 'f'] },
+      { cap: '取 b-e(3)：b、e 不同分量，加入，合并 {b, e}。树盘现在有三片森林。',
+        kv: [['选边', 'b-e（3）'], ['分量', '{a,c}{d,f}{b,e}'], ['总权值', '6']],
+        hot: ['b', 'e'], done: ['a', 'c', 'd', 'f', 'b', 'e'], pathE: ['a-c', 'd-f', 'b-e'], cand: ['c-f'], skip: [], treeDone: ['a', 'c', 'd', 'f', 'b', 'e'] },
+      { cap: '取 c-f(4)：{a,c} 与 {d,f} 不在同一分量，加入后合并成 {a,c,d,f}——森林开始连成一棵。',
+        kv: [['选边', 'c-f（4）'], ['分量', '{a,c,d,f}{b,e}'], ['总权值', '10']],
+        hot: [], done: ['a', 'c', 'd', 'f', 'b', 'e'], pathE: ['a-c', 'd-f', 'b-e', 'c-f'], cand: ['b-c'], skip: [], treeDone: ['a', 'c', 'd', 'f', 'b', 'e'] },
+      { cap: '取 b-c(5)：{b,e} 与 {a,c,d,f} 合并，全部顶点连通，已选 5 条 = n−1，<b>MST 完成</b>，可提前结束。',
+        kv: [['选边', 'b-c（5）'], ['分量', '{a,b,c,d,e,f}'], ['总权值', '15']],
+        hot: [], done: ['a', 'c', 'd', 'f', 'b', 'e'], pathE: ['a-c', 'd-f', 'b-e', 'c-f', 'b-c'], cand: ['c-d'], skip: [], treeDone: ['a', 'c', 'd', 'f', 'b', 'e'] },
+      { cap: '若继续检查 c-d(5)：c、d 已连通，加入会成环，<b>丢弃</b>。树盘不再变化。',
+        kv: [['丢弃', 'c-d（5）'], ['原因', 'c、d 已连通，加则成环'], ['已选', '5 / 5']],
+        hot: [], done: ['a', 'c', 'd', 'f', 'b', 'e'], pathE: ['a-c', 'd-f', 'b-e', 'c-f', 'b-c'], cand: [], skip: ['c-d'], treeDone: ['a', 'c', 'd', 'f', 'b', 'e'] },
+      { cap: '再看 a-b(6)：a、b 已在同一分量，丢弃。e-f(6) 同理也会被丢弃。',
+        kv: [['丢弃', 'a-b（6）'], ['原因', 'a、b 已连通'], ['已选', '5 / 5']],
+        hot: [], done: ['a', 'c', 'd', 'f', 'b', 'e'], pathE: ['a-c', 'd-f', 'b-e', 'c-f', 'b-c'], cand: [], skip: ['c-d', 'a-b'], treeDone: ['a', 'c', 'd', 'f', 'b', 'e'] },
+      { cap: '<b>结束</b>：MST 共 5 条边，总权值 1+2+3+4+5 = 15，与 Prim 得到的树完全相同（MST 权值唯一）。Kruskal 复杂度 O(e log e)。',
+        kv: [['丢弃', 'e-f（6）'], ['MST 权值', '1+2+3+4+5 = 15'], ['复杂度', 'O(e log e)']],
+        hot: [], done: ['a', 'c', 'd', 'f', 'b', 'e'], pathE: ['a-c', 'd-f', 'b-e', 'c-f', 'b-c'], cand: [], skip: ['c-d', 'a-b', 'e-f'], treeDone: ['a', 'c', 'd', 'f', 'b', 'e'] }
+    ]
+  };
+
+  var tabs = Array.prototype.slice.call(root.querySelectorAll('.mst7__tab'));
+  var gNodes = root.querySelectorAll('.mst7__graph [data-n]');
+  var gEdges = root.querySelectorAll('.mst7__graph [data-e]');
+  var tNodes = root.querySelectorAll('.mst7__tree [data-tn]');
+  var tEdges = root.querySelectorAll('.mst7__tree [data-te]');
+  var tWs = root.querySelectorAll('.mst7__tree [data-tw]');
+  var capEl = root.querySelector('.js-cap');
+  var kvEl = root.querySelector('.js-kv');
+  var stepEl = root.querySelector('.js-step');
+  var cntEl = root.querySelector('.js-treecnt');
+  var algEl = root.querySelector('.js-graph-alg');
+  var dotsEl = root.querySelector('.js-dots');
+  var prevBtn = root.querySelector('.js-prev');
+  var nextBtn = root.querySelector('.js-next');
+  var playBtn = root.querySelector('.js-play');
+  var alg = 'prim', cur = 0, timer = null;
+
+  function has(v, arr) { return (arr || []).indexOf(v) >= 0; }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  function buildDots() {
+    dotsEl.innerHTML = '';
+    DATA[alg].forEach(function (_, k) {
+      var d = document.createElement('button');
+      d.className = 'anim7__dot';
+      d.type = 'button';
+      d.dataset.i = k;
+      d.addEventListener('click', function () { stop(); go(Number(d.dataset.i)); });
+      dotsEl.appendChild(d);
+    });
+  }
+
+  function go(n) {
+    var S = DATA[alg];
+    if (n < 0) n = 0;
+    if (n > S.length - 1) n = S.length - 1;
+    cur = n;
+    var s = S[cur];
+    Array.prototype.forEach.call(gNodes, function (el) {
+      el.classList.toggle('is-hot', has(el.dataset.n, s.hot));
+      el.classList.toggle('is-leaf', has(el.dataset.n, s.done) && !has(el.dataset.n, s.hot));
+    });
+    Array.prototype.forEach.call(gEdges, function (el) {
+      el.classList.toggle('is-path', has(el.dataset.e, s.pathE));
+      el.classList.toggle('is-cand', has(el.dataset.e, s.cand));
+      el.classList.toggle('is-skip', has(el.dataset.e, s.skip));
+    });
+    Array.prototype.forEach.call(tEdges, function (el) { el.classList.toggle('is-on', has(el.dataset.te, s.pathE)); });
+    Array.prototype.forEach.call(tWs, function (el) { el.classList.toggle('is-on', has(el.dataset.tw, s.pathE)); });
+    Array.prototype.forEach.call(tNodes, function (el) { el.classList.toggle('is-on', has(el.dataset.tn, s.treeDone)); });
+    if (capEl) capEl.innerHTML = s.cap;
+    if (kvEl) kvEl.innerHTML = s.kv.map(function (r) {
+      return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>';
+    }).join('');
+    if (stepEl) stepEl.textContent = pad(cur + 1) + ' / ' + pad(S.length);
+    if (cntEl) cntEl.textContent = s.pathE.length + ' / 5 条边';
+    if (algEl) algEl.textContent = alg === 'prim' ? 'Prim' : 'Kruskal';
+    if (prevBtn) prevBtn.disabled = cur === 0;
+    if (nextBtn) nextBtn.disabled = cur === S.length - 1;
+    Array.prototype.forEach.call(dotsEl.children, function (d, j) { d.classList.toggle('is-on', j === cur); });
+  }
+
+  function stop() {
+    if (timer) { clearInterval(timer); timer = null; if (playBtn) playBtn.textContent = '自动播放'; }
+  }
+
+  tabs.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      stop();
+      alg = btn.dataset.alg;
+      tabs.forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      cur = 0;
+      buildDots();
+      go(0);
+    });
+  });
+  if (prevBtn) prevBtn.addEventListener('click', function () { stop(); go(cur - 1); });
+  if (nextBtn) nextBtn.addEventListener('click', function () { stop(); go(cur + 1); });
+  if (playBtn) playBtn.addEventListener('click', function () {
+    if (timer) { stop(); return; }
+    if (cur >= DATA[alg].length - 1) go(0);
+    playBtn.textContent = '暂停';
+    timer = setInterval(function () {
+      if (cur >= DATA[alg].length - 1) { stop(); return; }
+      go(cur + 1);
+    }, 1900);
+  });
+
+  buildDots();
+  go(0);
+})();
+</script>
+
+<script>
+/* 8.5 Dijkstra / Floyd 逐步动画 */
+(function () {
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  function mount(root, DATA, render) {
+    if (!root) return;
+    var stepEl = root.querySelector('.js-step');
+    var dotsEl = root.querySelector('.js-dots');
+    var prev = root.querySelector('.js-prev');
+    var next = root.querySelector('.js-next');
+    var play = root.querySelector('.js-play');
+    var cur = 0, timer = null;
+
+    function stop() {
+      if (timer) { clearInterval(timer); timer = null; play.textContent = '自动播放'; }
+    }
+    function buildDots() {
+      dotsEl.innerHTML = '';
+      DATA.forEach(function (_, k) {
+        var d = document.createElement('button');
+        d.className = 'anim7__dot';
+        d.type = 'button';
+        d.dataset.i = k;
+        d.addEventListener('click', function () { stop(); go(k); });
+        dotsEl.appendChild(d);
+      });
+    }
+    function go(n) {
+      if (n < 0) n = 0;
+      if (n > DATA.length - 1) n = DATA.length - 1;
+      cur = n;
+      render(DATA[cur], cur);
+      stepEl.textContent = pad(cur + 1) + ' / ' + pad(DATA.length);
+      prev.disabled = cur === 0;
+      next.disabled = cur === DATA.length - 1;
+      Array.prototype.forEach.call(dotsEl.children, function (d, j) { d.classList.toggle('is-on', j === cur); });
+    }
+    prev.addEventListener('click', function () { stop(); go(cur - 1); });
+    next.addEventListener('click', function () { stop(); go(cur + 1); });
+    play.addEventListener('click', function () {
+      if (timer) { stop(); return; }
+      if (cur >= DATA.length - 1) go(0);
+      play.textContent = '暂停';
+      timer = setInterval(function () {
+        if (cur >= DATA.length - 1) { stop(); return; }
+        go(cur + 1);
+      }, 1800);
+    });
+    buildDots();
+    go(0);
+  }
+
+  function kvHTML(rows) {
+    return rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('');
+  }
+
+  /* ---- Dijkstra：单源，图同 Q44 ---- */
+  var DIJ = [
+    { cap: '初始化：S = {V0}，dist = [0, 10, ∞, 30, 100]。V0 到 V1、V3、V4 有直连边，V2 暂时不可达。',
+      kv: [['S', '{V0}'], ['本轮选中', '—'], ['下一步最小', 'V1（10）']],
+      done: [0], cur: -1, upd: [], pathE: [], relax: [], dist: [0, 10, '∞', 30, 100] },
+    { cap: '在 V−S 中选 dist 最小的 <b>V1(10)</b> 并入 S；松弛 V1→V2：10 + 50 = 60，dist[V2] 由 ∞ 变 60。',
+      kv: [['S', '{V0, V1}'], ['本轮选中', 'V1（10）'], ['松弛', 'V2：10+50 = 60']],
+      done: [0, 1], cur: 1, upd: [2], pathE: ['0-1'], relax: ['1-2'], dist: [0, 10, 60, 30, 100] },
+    { cap: '选 <b>V3(30)</b>；松弛 V3→V2：min(60, 30+20) = 50；V3→V4：min(100, 30+60) = 90。',
+      kv: [['S', '{V0, V1, V3}'], ['本轮选中', 'V3（30）'], ['松弛', 'V2=50、V4=90']],
+      done: [0, 1, 3], cur: 3, upd: [2, 4], pathE: ['0-1', '0-3'], relax: ['3-2', '3-4'], dist: [0, 10, 50, 30, 90] },
+    { cap: '选 <b>V2(50)</b>；松弛 V2→V4：min(90, 50+10) = 60，V4 再被更新。',
+      kv: [['S', '{V0, V1, V3, V2}'], ['本轮选中', 'V2（50）'], ['松弛', 'V4：50+10 = 60']],
+      done: [0, 1, 3, 2], cur: 2, upd: [4], pathE: ['0-1', '0-3', '3-2'], relax: ['2-4'], dist: [0, 10, 50, 30, 60] },
+    { cap: '最后选 <b>V4(60)</b>，6 个顶点全部确定。',
+      kv: [['S', '全部顶点'], ['本轮选中', 'V4（60）'], ['松弛', '无']],
+      done: [0, 1, 2, 3, 4], cur: 4, upd: [], pathE: ['0-1', '0-3', '3-2', '2-4'], relax: [], dist: [0, 10, 50, 30, 60] },
+    { cap: '<b>结果</b>：dist = [0, 10, 50, 30, 60]；V4 的最短路径是 <b>V0→V3→V2→V4</b>，长度 30+20+10 = <b>60</b>。',
+      kv: [['dist', '0, 10, 50, 30, 60'], ['V4 路径', 'V0→V3→V2→V4'], ['复杂度', 'O(n²)']],
+      done: [0, 1, 2, 3, 4], cur: -1, upd: [], pathE: ['0-1', '0-3', '3-2', '2-4'], relax: [], dist: [0, 10, 50, 30, 60] }
+  ];
+  (function () {
+    var root = document.getElementById('dij7');
+    if (!root) return;
+    var nodes = root.querySelectorAll('[data-dn]');
+    var edges = root.querySelectorAll('[data-de]');
+    var rows = root.querySelectorAll('.dij7__tbl tbody tr');
+    var cap = root.querySelector('.js-cap');
+    var kv = root.querySelector('.js-kv');
+    mount(root, DIJ, function (s) {
+      Array.prototype.forEach.call(nodes, function (el) {
+        var v = Number(el.dataset.dn);
+        el.classList.toggle('is-leaf', s.done.indexOf(v) >= 0);
+        el.classList.toggle('is-hot', v === s.cur);
+      });
+      Array.prototype.forEach.call(edges, function (el) {
+        el.classList.toggle('is-path', s.pathE.indexOf(el.dataset.de) >= 0);
+        el.classList.toggle('is-relax', s.relax.indexOf(el.dataset.de) >= 0);
+      });
+      Array.prototype.forEach.call(rows, function (tr) {
+        var v = Number(tr.dataset.v);
+        var d = tr.querySelector('.js-d');
+        var st = tr.querySelector('.js-st');
+        tr.classList.toggle('is-done', s.done.indexOf(v) >= 0);
+        tr.classList.toggle('is-cur', v === s.cur);
+        d.textContent = s.dist[v];
+        d.classList.toggle('is-upd', s.upd.indexOf(v) >= 0);
+        d.classList.toggle('is-inf', s.dist[v] === '∞');
+        st.textContent = v === s.cur ? '当前' : (s.done.indexOf(v) >= 0 ? '已确定' : '—');
+      });
+      cap.innerHTML = s.cap;
+      kv.innerHTML = kvHTML(s.kv);
+    });
+  })();
+
+  /* ---- Floyd：4 顶点，图 + 矩阵逐轮更新 ---- */
+  var F0 = ['0', '5', '15', '∞', '∞', '0', '3', '20', '∞', '∞', '0', '1', '∞', '∞', '∞', '0'];
+  var FA = ['0', '5', '8', '∞', '∞', '0', '3', '20', '∞', '∞', '0', '1', '∞', '∞', '∞', '0'];
+  var FB = ['0', '5', '8', '25', '∞', '0', '3', '20', '∞', '∞', '0', '1', '∞', '∞', '∞', '0'];
+  var FC = ['0', '5', '8', '9', '∞', '0', '3', '20', '∞', '∞', '0', '1', '∞', '∞', '∞', '0'];
+  var FD = ['0', '5', '8', '9', '∞', '0', '3', '4', '∞', '∞', '0', '1', '∞', '∞', '∞', '0'];
+  var FLOYD = [
+    { cap: '初始化 D⁰：<b>有直连边就填权值，无边填 ∞</b>，对角线 D[i][i] = 0。右边矩阵就是这张图的邻接矩阵。',
+      kv: [['轮次', '初始 D⁰'], ['∞ 表示', '两点之间没有直连边'], ['对角线', 'D[i][i] = 0']],
+      k: -1, matrix: F0, src: [], upd: [], lit: [], pair: null },
+    { cap: 'k = 1：以顶点 1 为中转。第 1 列除了 D[1][1] 全是 ∞（没有边指向 1），所以 D[i][1] + D[1][j] 恒为 ∞，<b>本轮不产生更新</b>。',
+      kv: [['中转点', '顶点 1'], ['扫描', 'i = 1…4，j = 1…4'], ['更新', '无']],
+      k: 0, matrix: F0, src: [], upd: [], lit: [], pair: null },
+    { cap: 'k = 2，比较 (1,3)：D[1][2] + D[2][3] = 5 + 3 = <b>8</b> &lt; 15，于是把 D[1][3] 改为 8。图上就是路径 <b>1→2→3</b> 比直连边 1→3 更短。',
+      kv: [['中转点', '顶点 2'], ['比较', '(1,3)：5 + 3 = 8'], ['更新', 'D[1][3]：15 → 8']],
+      k: 1, matrix: FA, src: [1, 6], upd: [2], lit: ['e12', 'e23'], pair: [0, 2] },
+    { cap: 'k = 2，比较 (1,4)：原来没有直连边（∞），D[1][2] + D[2][4] = 5 + 20 = <b>25</b>，更新 D[1][4] = 25。图上出现路径 <b>1→2→4</b>。',
+      kv: [['中转点', '顶点 2'], ['比较', '(1,4)：5 + 20 = 25'], ['更新', 'D[1][4]：∞ → 25']],
+      k: 1, matrix: FB, src: [1, 7], upd: [3], lit: ['e12', 'e24'], pair: [0, 3] },
+    { cap: 'k = 3，比较 (1,4)：D[1][3] + D[3][4] = 8 + 1 = <b>9</b> &lt; 25，再更新为 9。注意 D[1][3] 本身是上一轮算出的 8，所以真实路径是 <b>1→2→3→4</b>。',
+      kv: [['中转点', '顶点 3'], ['比较', '(1,4)：8 + 1 = 9'], ['更新', 'D[1][4]：25 → 9']],
+      k: 2, matrix: FC, src: [2, 11], upd: [3], lit: ['e12', 'e23', 'e34'], pair: [0, 3], pn: [1] },
+    { cap: 'k = 3，比较 (2,4)：D[2][3] + D[3][4] = 3 + 1 = <b>4</b> &lt; 20，更新 D[2][4] = 4。路径 <b>2→3→4</b> 比直连边 2→4 更短。',
+      kv: [['中转点', '顶点 3'], ['比较', '(2,4)：3 + 1 = 4'], ['更新', 'D[2][4]：20 → 4']],
+      k: 2, matrix: FD, src: [6, 11], upd: [7], lit: ['e23', 'e34'], pair: [1, 3] },
+    { cap: 'k = 4：以顶点 4 为中转。第 4 行全是 ∞（4 没有出边），D[i][4] + D[4][j] 恒为 ∞，<b>矩阵不变</b>，算法结束。',
+      kv: [['中转点', '顶点 4'], ['扫描', '第 4 行全为 ∞'], ['更新', '无']],
+      k: 3, matrix: FD, src: [], upd: [], lit: [], pair: null },
+    { cap: '<b>结果</b>：D[1][4] = <b>9</b>，路径 <b>1→2→3→4</b>（5+3+1）。四条更新全部来自「经过中转点能省路」，这就是三重循环里 k 必须在最外层的原因。',
+      kv: [['答案 D[1][4]', '9（1→2→3→4）'], ['其他', 'D[1][3] = 8，D[2][4] = 4'], ['复杂度', 'O(n³)，空间 O(n²)']],
+      k: -1, matrix: FD, src: [], upd: [], lit: ['e12', 'e23', 'e34'], pair: [0, 3], pn: [1, 2], final: [3] }
+  ];
+  (function () {
+    var root = document.getElementById('fl7');
+    if (!root) return;
+    var cells = root.querySelectorAll('.fl7__tbl td');
+    var nodes = root.querySelectorAll('[data-fn]');
+    var edges = root.querySelectorAll('[data-fe]');
+    var cap = root.querySelector('.js-cap');
+    var kv = root.querySelector('.js-kv');
+    mount(root, FLOYD, function (s) {
+      Array.prototype.forEach.call(cells, function (td) {
+        var i = Number(td.dataset.i), j = Number(td.dataset.j), idx = i * 4 + j;
+        td.textContent = s.matrix[idx];
+        td.classList.toggle('is-k', s.k >= 0 && (i === s.k || j === s.k));
+        td.classList.toggle('is-src', s.src.indexOf(idx) >= 0);
+        td.classList.toggle('is-upd', s.upd.indexOf(idx) >= 0);
+        td.classList.toggle('is-final', (s.final || []).indexOf(idx) >= 0);
+      });
+      Array.prototype.forEach.call(nodes, function (el) {
+        var v = Number(el.dataset.fn);
+        var hot = (s.pair || []).concat(s.pn || []);
+        var inPair = hot.indexOf(v) >= 0;
+        el.classList.toggle('is-leaf', v === s.k);
+        el.classList.toggle('is-hot', inPair);
+      });
+      Array.prototype.forEach.call(edges, function (el) {
+        el.classList.toggle('is-path', s.lit.indexOf(el.dataset.fe) >= 0);
+      });
+      cap.innerHTML = s.cap;
+      kv.innerHTML = kvHTML(s.kv);
+    });
+  })();
+})();
+</script>
+
+<script>
+(function () {
+  var KW = 'typedef|struct|enum|class|union|int|char|void|float|double|long|short|unsigned|signed|bool|const|static|if|else|for|while|do|switch|case|default|break|continue|return|new|delete|using|namespace|template|typename|nullptr|NULL|true|false|public|private|protected|inline|sizeof';
+  var RE = new RegExp('(\\/\\*[\\s\\S]*?\\*\\/|\\/\\/[^\\n]*)' +      /* 1 注释 */
+    '|("(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\')' +           /* 2 字符串 */
+    '|(\\b\\d+\\b)' +                                               /* 3 数字 */
+    '|(\\b(?:' + KW + ')\\b)' +                                     /* 4 关键字 */
+    '|(\\b[A-Za-z_]\\w*)(?=\\s*\\()' +                              /* 5 函数名 */
+    '|(\\b[A-Z][A-Za-z0-9_]*\\b)' +                                 /* 6 类型名 */
+    '|([{}()\\[\\];,])' +                                           /* 7 标点 */
+    '|([+\\-*\\/%=<>!&|^~?:.]+)', 'g');                             /* 8 运算符 */
+  function esc(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function hl(src) {
+    var out = '', last = 0, m;
+    RE.lastIndex = 0;
+    while ((m = RE.exec(src))) {
+      out += esc(src.slice(last, m.index));
+      var cls = m[1] ? 'c' : m[2] ? 's' : m[3] ? 'n' : m[4] ? 'k' : (m[5] || m[6]) ? 't' : m[7] ? 'p' : 'o';
+      out += '<span class="cv-' + cls + '">' + esc(m[0]) + '</span>';
+      last = m.index + m[0].length;
+    }
+    return out + esc(src.slice(last)) + '\n';
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.q'), function (q) {
+    var tag = q.querySelector('.q__type');
+    if (!tag || !/代码|算法/.test(tag.textContent)) return;
+    var ta = q.querySelector('.openbox textarea');
+    if (!ta) return;
+    ta.spellcheck = false;
+    ta.setAttribute('autocapitalize', 'off');
+    ta.setAttribute('autocorrect', 'off');
+    var ph = ta.getAttribute('placeholder') || '在这里写代码';
+    ta.removeAttribute('placeholder');
+    var wrap = document.createElement('div');
+    wrap.className = 'cv-ed';
+    var box = document.createElement('div');
+    box.className = 'cv-ed__box';
+    var pre = document.createElement('pre');
+    pre.className = 'cv-ed__hl';
+    var code = document.createElement('code');
+    pre.appendChild(code);
+    ta.className = 'cv-ed__ta';
+    box.appendChild(pre);
+    box.appendChild(ta);
+    wrap.appendChild(box);
+    ta.parentNode.insertBefore(wrap, ta);
+    wrap.firstChild.appendChild(ta);
+    function render() {
+      var v = ta.value;
+      code.innerHTML = v ? hl(v) : '<span class="cv-ph">' + esc(ph) + '</span>';
+    }
+    function ins(txt) {
+      var s = ta.selectionStart, e = ta.selectionEnd;
+      ta.setRangeText(txt, s, e, 'end');
+      render();
+    }
+    ta.addEventListener('input', render);
+    ta.addEventListener('scroll', function () {
+      pre.scrollTop = ta.scrollTop;
+      pre.scrollLeft = ta.scrollLeft;
+    });
+    ta.addEventListener('keydown', function (ev) {
+      var s = ta.selectionStart;
+      var head = ta.value.slice(0, s);
+      var line = head.slice(head.lastIndexOf('\n') + 1);
+      if (ev.key === 'Tab') {
+        ev.preventDefault();
+        if (ev.shiftKey) {
+          var lead = line.match(/^ {1,4}/);
+          if (lead) ta.setRangeText('', s - lead[0].length, s, 'end');
+          render();
+        } else {
+          ins('    ');
+        }
+      } else if (ev.key === 'Enter') {
+        ev.preventDefault();
+        var ind = (line.match(/^[ \t]*/) || [''])[0];
+        ins('\n' + ind + (/\{\s*$/.test(line) ? '    ' : ''));
+      } else if (ev.key === '}') {
+        if (/^\s+$/.test(line) && / {4}$/.test(line)) {
+          ta.setRangeText('', s - 4, s, 'end');
+          render();
+        }
+      }
+    });
+    var proto = Object.getPrototypeOf(ta);
+    var desc = Object.getOwnPropertyDescriptor(proto, 'value');
+    Object.defineProperty(ta, 'value', {
+      configurable: true,
+      get: function () { return desc.get.call(ta); },
+      set: function (v) { desc.set.call(ta, v); render(); }
+    });
+    render();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.qa-code'), function (el) {
+    if (el.children.length) return;
+    el.innerHTML = hl(el.textContent);
+  });
+})();
+</script>
+</body>
+</html>

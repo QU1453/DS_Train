@@ -1,0 +1,2325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F6F8">
+<title>第9章 查找 · 讲义与练习</title>
+<style>
+:root{
+  --bg:#F4F6F9; --surface:#FFFFFF; --surface-2:#EDF1F5;
+  --ink:#16202B; --ink-2:#47576A; --ink-3:#6B7C8F;
+  --line:#E2E8EF; --line-2:#C9D4E0;
+  --accent:#0B7D6F; --accent-dim:rgba(11,125,111,.10);
+  --key:#B26A00; --ok:#1A7F4B; --err:#C0392B; --def:#0A66C2; --exam:#9B1FA8;
+  --mono:'JetBrains Mono','Cascadia Code',Consolas,'SF Mono',monospace;
+  --radius:14px; --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -18px rgba(16,24,40,.25);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 'Microsoft YaHei UI','PingFang SC','Noto Sans SC',system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{margin:0;line-height:1.35}
+p{margin:.55em 0}
+code,kbd,.mono{font-family:var(--mono);font-variant-ligatures:none}
+a{color:var(--accent);text-decoration:none}
+
+/* ---------- 顶栏 ---------- */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  display:flex;align-items:center;gap:14px;
+  padding:10px 20px;padding-top:max(10px,env(safe-area-inset-top));
+  background:rgba(248,250,252,.88);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+.brand__ch{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--accent);text-transform:uppercase}
+.brand__t{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar__sp{flex:1}
+.score{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;color:var(--ink-2)}
+.score__bar{width:96px;height:5px;background:var(--line);border-radius:5px;overflow:hidden}
+.score__fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#16A896);transition:width .35s ease}
+.tbtn{
+  font:inherit;font-size:12.5px;padding:6px 11px;border-radius:8px;cursor:pointer;
+  background:var(--surface);border:1px solid var(--line-2);color:var(--ink-2);
+  white-space:nowrap;transition:.16s;
+}
+.tbtn:hover{border-color:var(--accent);color:var(--accent)}
+.tbtn--ghost{background:transparent}
+
+/* ---------- 布局 ---------- */
+.layout{display:grid;grid-template-columns:246px minmax(0,1fr);gap:0;align-items:start}
+.toc{
+  position:sticky;top:57px;height:calc(100vh - 57px);overflow-y:auto;
+  padding:20px 12px 36px;border-right:1px solid var(--line);
+}
+.toc__t{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--ink-3);padding:0 10px 8px}
+.toc a{
+  display:flex;gap:9px;align-items:baseline;
+  padding:7px 10px;border-radius:8px;color:var(--ink-2);font-size:13.5px;
+  border:1px solid transparent;
+}
+.toc a b{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--ink-3);min-width:34px}
+.toc a:hover{background:var(--surface);border-color:var(--line);color:var(--ink)}
+.toc a.is-on{background:var(--accent-dim);border-color:rgba(11,125,111,.24);color:var(--accent);font-weight:600}
+.toc a.is-on b{color:var(--accent)}
+main{min-width:0;padding:26px 40px 96px;max-width:1060px;margin:0 auto;width:100%}
+
+/* ---------- 章节 ---------- */
+.hero{padding:8px 0 22px;border-bottom:1px solid var(--line)}
+.hero h1{font-size:clamp(22px,4.2vw,30px);letter-spacing:-.01em}
+.hero p{color:var(--ink-2);font-size:14.5px;margin-top:8px}
+.hero__meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.chip{font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:99px;background:var(--surface);border:1px solid var(--line-2);color:var(--ink-2)}
+.sec{padding:30px 0 8px;border-bottom:1px solid var(--line);scroll-margin-top:72px}
+.sec:last-of-type{border-bottom:0}
+.sec__no{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;color:var(--accent);text-transform:uppercase}
+.sec h2{font-size:clamp(19px,3.4vw,24px);margin:4px 0 6px}
+.sec__lead{color:var(--ink-2);font-size:15px;max-width:74ch}
+h3{font-size:15.5px;margin:22px 0 8px;display:flex;align-items:center;gap:8px}
+h3::before{content:'';width:3px;height:15px;border-radius:2px;background:var(--accent)}
+h4{font-size:14.5px;margin:14px 0 6px;color:var(--ink-2)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin:14px 0}
+.grid--2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+.card__t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--ink-3);text-transform:uppercase;margin-bottom:6px}
+.card p:first-of-type{margin-top:0}
+.card p:last-child{margin-bottom:0}
+.note{border-left:3px solid var(--accent);background:var(--accent-dim);border-radius:0 10px 10px 0;padding:12px 15px;margin:14px 0;font-size:14.5px}
+.note--warn{border-left-color:var(--err);background:rgba(192,57,43,.07)}
+.note--key{border-left-color:var(--key);background:rgba(178,106,0,.08)}
+.note b{color:var(--ink)}
+.tag{font-family:var(--mono);font-size:10.5px;padding:1px 7px;border-radius:5px;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}
+.fml{
+  font-family:var(--mono);font-size:14px;line-height:1.9;
+  background:#EFF4F8;border:1px solid var(--line);border-left:3px solid var(--key);
+  border-radius:0 10px 10px 0;padding:11px 14px;margin:12px 0;overflow-x:auto;white-space:pre-wrap;
+}
+.tbl-wrap{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:420px}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line)}
+th{background:var(--surface-2);font-weight:600;font-size:12.5px;color:var(--ink-2);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.mono,th.mono{font-family:var(--mono)}
+.hl{background:rgba(11,125,111,.13);border-radius:4px;padding:0 4px;font-weight:600}
+.hl--key{background:rgba(178,106,0,.16)}
+.hl--err{background:rgba(192,57,43,.13)}
+ul.tight{margin:.5em 0;padding-left:1.3em}
+ul.tight li{margin:.18em 0}
+ul.tight li::marker{color:var(--accent)}
+
+/* ---------- 练习 ---------- */
+.q{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 17px;margin:13px 0;box-shadow:var(--shadow);transition:border-color .18s}
+.q.is-done{border-color:rgba(26,127,75,.4)}
+.q__top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.q__no{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);letter-spacing:.08em}
+.q__type{font-family:var(--mono);font-size:10.5px;padding:1px 7px;border-radius:5px;background:var(--surface-2);color:var(--ink-2)}
+.q__type--fill{background:rgba(10,102,194,.10);color:var(--def)}
+.q__type--choice{background:rgba(11,125,111,.12);color:var(--accent)}
+.q__type--calc{background:rgba(178,106,0,.12);color:var(--key)}
+.q__from{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);margin-left:auto}
+.q__stem{font-size:15px}
+.opts{display:grid;gap:8px;margin-top:11px}
+.opt{
+  display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;
+  font:inherit;font-size:14.5px;color:var(--ink);
+  background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;
+  cursor:pointer;transition:.15s;
+}
+.opt b{font-family:var(--mono);font-size:12px;color:var(--accent);padding-top:2px}
+.opt:hover{border-color:var(--line-2);background:var(--surface)}
+.opt.is-sel{border-color:var(--accent);background:var(--accent-dim)}
+.opt.is-key{border-color:var(--ok);background:rgba(26,127,75,.09)}
+.opt.is-key b{color:var(--ok)}
+.opt.is-bad{border-color:var(--err);background:rgba(192,57,43,.07)}
+.opt.is-bad b{color:var(--err)}
+.opt:disabled{cursor:default}
+.fillrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px;align-items:center}
+.fillrow input{
+  flex:1 1 180px;min-width:110px;padding:9px 12px;font:inherit;font-size:14.5px;
+  border:1px solid var(--line-2);border-radius:9px;background:var(--surface);color:var(--ink);
+}
+.fillrow input:focus{outline:2px solid var(--accent-dim);border-color:var(--accent)}
+.fillrow input.is-ok{border-color:var(--ok);background:rgba(26,127,75,.06)}
+.fillrow input.is-bad{border-color:var(--err);background:rgba(192,57,43,.05)}
+.q__foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:11px}
+.btn{
+  font:inherit;font-size:12.5px;padding:6px 12px;border-radius:8px;cursor:pointer;
+  background:var(--surface);border:1px solid var(--line-2);color:var(--ink-2);transition:.15s;
+}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn--main{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn--main:hover{background:#096B5F;color:#fff}
+.verdict{font-family:var(--mono);font-size:12px;color:var(--ok)}
+.verdict.bad{color:var(--err)}
+.ans{display:none;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line-2)}
+.q.is-open .ans{display:block}
+.ans__k{font-family:var(--mono);font-weight:700;color:var(--ok)}
+.ans__k.bad{color:var(--err)}
+.exp{font-size:14px;color:var(--ink-2);margin-top:6px}
+.exp p{margin:.45em 0}
+.exp b{color:var(--ink)}
+.qa-code{
+  margin-top:8px;padding:12px 14px;max-height:340px;overflow:auto;
+  background:var(--surface-2);border:1px solid var(--line);border-radius:10px;
+  font-family:var(--mono);font-size:12.5px;line-height:1.65;color:var(--ink);white-space:pre;
+}
+
+/* ---------- 图解 ---------- */
+.qfig{margin:10px 0 4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 6px 2px}
+.qfig svg{display:block;width:100%;height:auto;max-width:560px;margin:0 auto}
+.qfig__cap{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);text-align:center;padding:4px 8px 8px;line-height:1.6}
+.qfig--wide svg{max-width:100%}
+.figrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.figrow .qfig{margin:0}
+.figrow .qfig svg{max-width:100%}
+.t9n circle,.t9n rect{fill:#fff;stroke:var(--line-2);stroke-width:1.6;transition:fill .3s,stroke .3s}
+.t9n text{font-family:var(--mono);font-size:11.5px;fill:var(--ink-2);text-anchor:middle;dominant-baseline:central;transition:fill .3s}
+.t9n rect.bx{rx:7}
+.t9n.is-hot circle,.t9n.is-hot rect{fill:rgba(178,106,0,.16);stroke:var(--key);stroke-width:2.6}
+.t9n.is-hot text{fill:var(--key);font-weight:700}
+.t9n.is-path circle,.t9n.is-path rect{stroke:var(--accent);stroke-width:2.4;fill:rgba(11,125,111,.10)}
+.t9n.is-path text{fill:var(--accent);font-weight:700}
+.t9n.is-dim{opacity:.30}
+.t9n.is-off{opacity:0}
+.t9e{stroke:var(--line-2);stroke-width:1.6;transition:stroke .3s,stroke-width .3s,opacity .3s}
+.t9e.is-path{stroke:var(--accent);stroke-width:2.8}
+.t9e.is-off{opacity:0}
+.a9c rect{fill:#fff;stroke:var(--line-2);stroke-width:1.4;transition:fill .3s,stroke .3s}
+.a9c text{font-family:var(--mono);font-size:12px;fill:var(--ink-2);text-anchor:middle;dominant-baseline:central;transition:fill .3s}
+.a9c.is-range rect{fill:rgba(11,125,111,.07)}
+.a9c.is-mid rect{fill:rgba(178,106,0,.16);stroke:var(--key);stroke-width:2.4}
+.a9c.is-mid text{fill:var(--key);font-weight:700}
+.a9c.is-hit rect{fill:rgba(26,127,75,.14);stroke:var(--ok);stroke-width:2.6}
+.a9c.is-hit text{fill:var(--ok);font-weight:700}
+.a9c.is-dim{opacity:.38}
+.a9i{font-family:var(--mono);font-size:9px;fill:var(--ink-3);text-anchor:middle}
+.a9mk text{font-family:var(--mono);font-size:9.5px;fill:var(--accent);text-anchor:middle}
+.a9mk.mid text{fill:var(--key);font-weight:700}
+.a9mk.hit text{fill:var(--ok);font-weight:700}
+.h9c rect{fill:#fff;stroke:var(--line-2);stroke-width:1.4;transition:fill .3s,stroke .3s}
+.h9c text{font-family:var(--mono);font-size:11.5px;fill:var(--ink-2);text-anchor:middle;dominant-baseline:central;transition:fill .3s}
+.h9c.is-probe rect{fill:rgba(178,106,0,.17);stroke:var(--key);stroke-width:2.2}
+.h9c.is-probe text{fill:var(--key)}
+.h9c.is-new rect{fill:rgba(26,127,75,.15);stroke:var(--ok);stroke-width:2.4}
+.h9c.is-new text{fill:var(--ok);font-weight:700}
+.h9c.is-empty text{fill:var(--line-2)}
+
+/* ---------- 分步动画 ---------- */
+.anim9{margin:18px 0 6px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.anim9__head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 14px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fff,#F8FAFC)}
+.anim9__head b{font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;color:var(--ink-3);font-weight:600;text-transform:uppercase}
+.anim9__tabs{display:flex;gap:6px}
+.anim9__tab{font-family:var(--mono);font-size:11px;padding:5px 11px;border-radius:7px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);cursor:pointer;transition:.15s}
+.anim9__tab:hover{border-color:var(--accent);color:var(--accent)}
+.anim9__tab.is-on{background:var(--accent);border-color:var(--accent);color:#fff}
+.anim9__step{font-family:var(--mono);font-size:11px;color:var(--accent)}
+.anim9__body{display:grid;grid-template-columns:minmax(0,1fr) 250px}
+.anim9__stage{padding:6px 10px 0;min-width:0;background:radial-gradient(120% 95% at 32% 0%,rgba(11,125,111,.05),transparent 66%)}
+.anim9__stage svg{display:block;width:100%;height:auto}
+.anim9__panel{border-left:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.anim9__cap{font-size:13.5px;line-height:1.62;color:var(--ink-2);min-height:96px}
+.anim9__cap b{color:var(--ink)}
+.anim9__kv{display:grid;gap:6px;margin:0;font-family:var(--mono);font-size:11.5px}
+.anim9__kv>div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding-bottom:4px}
+.anim9__kv dt{color:var(--ink-3);white-space:nowrap}
+.anim9__kv dd{margin:0;color:var(--ink);font-weight:600;text-align:right}
+.anim9__ctrl{display:flex;align-items:center;gap:7px;padding:9px 14px;border-top:1px solid var(--line);background:var(--bg)}
+.anim9__btn{font:inherit;font-size:12px;padding:5px 10px;border-radius:7px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);cursor:pointer;transition:.15s;white-space:nowrap}
+.anim9__btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.anim9__btn:disabled{opacity:.38;cursor:default}
+.anim9__dots{display:flex;flex-wrap:wrap;gap:5px;margin-left:auto}
+.anim9__dot{width:7px;height:7px;border-radius:50%;background:var(--line-2);border:0;padding:0;cursor:pointer;transition:.18s}
+.anim9__dot.is-on{background:var(--accent);transform:scale(1.4)}
+.anim9__legend{display:flex;flex-wrap:wrap;gap:12px;padding:2px 4px 9px;font-family:var(--mono);font-size:10px;color:var(--ink-3)}
+.anim9__legend span{display:inline-flex;align-items:center;gap:5px}
+.anim9__legend i{display:inline-block;width:14px;height:14px;border-radius:50%;border:1.6px solid var(--line-2);background:#fff}
+.anim9__legend i.done{border-color:var(--accent);background:rgba(11,125,111,.15)}
+.anim9__legend i.cur{border-color:var(--key);background:rgba(178,106,0,.18)}
+
+/* ---------- 页脚 / 回顶 ---------- */
+.foot{padding:30px 0 10px;color:var(--ink-3);font-size:12.5px;text-align:center}
+.totop{
+  position:fixed;right:18px;bottom:18px;z-index:30;width:42px;height:42px;border-radius:50%;
+  display:grid;place-items:center;background:var(--surface);border:1px solid var(--line-2);
+  color:var(--ink-2);box-shadow:0 6px 20px -10px rgba(16,24,40,.5);opacity:0;pointer-events:none;transition:.2s;
+}
+.totop.is-on{opacity:1;pointer-events:auto}
+
+@media (max-width:760px){
+  .anim9__body{grid-template-columns:1fr}
+  .anim9__panel{border-left:0;border-top:1px solid var(--line);padding:12px 13px;gap:9px}
+  .anim9__cap{min-height:0;font-size:13px}
+  .anim9__stage{padding:0}
+  .anim9__ctrl{padding:8px 11px;gap:6px}
+  .anim9__btn{font-size:11.5px;padding:5px 8px}
+  .anim9__dot{width:6px;height:6px}
+  .figrow{grid-template-columns:1fr}
+  .grid--2{grid-template-columns:1fr}
+}
+@media (max-width: 900px){
+  body{font-size:15.5px}
+  .topbar{padding:9px 13px;gap:9px}
+  .brand__t{font-size:13.5px}
+  .score__bar{display:none}
+  .tbtn{padding:5px 8px;font-size:11.5px}
+  .tbtn__txt{display:none}
+  .layout{grid-template-columns:1fr}
+  .toc{
+    position:sticky;top:50px;z-index:30;height:auto;
+    display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;
+    padding:8px 12px;background:rgba(248,250,252,.94);backdrop-filter:blur(10px);
+    border-right:0;border-bottom:1px solid var(--line);
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  }
+  .toc::-webkit-scrollbar{display:none}
+  .toc__t{display:none}
+  .toc a{white-space:nowrap;padding:5px 10px;font-size:12.5px;border:1px solid var(--line);background:var(--surface)}
+  .toc a b{display:none}
+  main{padding:16px 14px 84px;max-width:none}
+  .hero{padding-bottom:16px}
+  .sec{padding:24px 0 6px;scroll-margin-top:104px}
+  .grid{grid-template-columns:1fr}
+  .q{padding:14px}
+  .opts{gap:7px}
+  .opt{font-size:14px;padding:9px 10px}
+  .q__from{display:none}
+  .fml{font-size:12.5px}
+  table{font-size:13px}
+  .totop{right:12px;bottom:12px;width:38px;height:38px}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand__ch">CH 09</span>
+    <span class="brand__t">查找</span>
+  </div>
+  <div class="topbar__sp"></div>
+  <div class="score">
+    <span id="scoreTxt">0 / 0</span>
+    <span class="score__bar"><span class="score__fill" id="scoreFill"></span></span>
+  </div>
+  <button class="tbtn" id="btnAll">显示全部答案</button>
+  <button class="tbtn tbtn--ghost" id="btnReset">重置<span class="tbtn__txt">作答</span></button>
+</header>
+
+<div class="layout">
+  <nav class="toc" id="toc">
+    <div class="toc__t">目录 · CONTENTS</div>
+    <a href="#s1"><b>9.1</b>查找基本概念</a>
+    <a href="#s2"><b>9.2.1</b>顺序查找</a>
+    <a href="#s3"><b>9.2.2</b>折半查找</a>
+    <a href="#s4"><b>9.2.3</b>分块查找</a>
+    <a href="#s5"><b>9.3.1</b>二叉排序树</a>
+    <a href="#s6"><b>9.3.2</b>平衡二叉树</a>
+    <a href="#s7"><b>9.3.3</b>B 树 / B+ 树</a>
+    <a href="#s8"><b>9.4</b>散列表查找</a>
+    <a href="#s9"><b>小结</b>本章串讲</a>
+  </nav>
+
+  <main>
+    <header class="hero">
+      <div class="sec__no">DATA STRUCTURES · CHAPTER 09</div>
+      <h1>第 9 章　查找</h1>
+      <p>从“逐个比较”到“直接定位”：顺序查找、折半查找、分块查找、二叉排序树、平衡二叉树、B 树 / B+ 树，以及散列表。每道题都配图解，核心过程可逐步播放。</p>
+      <div class="hero__meta">
+        <span class="chip">9.1–9.4</span>
+        <span class="chip">43 题 · 全配图</span>
+        <span class="chip">5 组逐步动画</span>
+        <span class="chip">ASL 专项</span>
+      </div>
+    </header>
+
+    <!-- ================= 9.1 ================= -->
+    <section class="sec" id="s1">
+      <div class="sec__no">9.1</div>
+      <h2>查找的基本概念</h2>
+      <p class="sec__lead">查找不是“把表看一遍”这么简单：先明确查找对象、查找依据，再用<strong>比较次数</strong>衡量算法好坏。</p>
+
+      <div class="grid">
+        <div class="card">
+          <div class="card__t">查找表</div>
+          <p>由同一类型的数据元素（记录）组成的集合。可以理解成一张“按行存放记录”的表。</p>
+        </div>
+        <div class="card">
+          <div class="card__t">关键字 Key</div>
+          <p>记录中能标识该记录的项。能<strong>唯一</strong>确定记录的叫<span class="hl">主关键字</span>；不能唯一的叫<span class="hl--key hl">次关键字</span>。</p>
+        </div>
+        <div class="card">
+          <div class="card__t">查找</div>
+          <p>给定值 k，在查找表中找出关键字等于 k 的记录；找到返回位置，找不到给出失败信息。</p>
+        </div>
+      </div>
+
+      <h3>怎么衡量一个查找算法？</h3>
+      <p>用<strong>关键码的比较次数</strong>度量。比较次数与四件事有关：算法本身、问题规模 n、待查记录在表中的位置、各记录的查找频率。</p>
+      <div class="fml">ASL = Σ<sub>i=1..n</sub> P<sub>i</sub> · C<sub>i</sub>
+
+n  ：查找表中记录的个数
+P<sub>i</sub>：查找第 i 个记录的概率（ΣP<sub>i</sub> = 1）
+C<sub>i</sub>：找到第 i 个记录需要比较的关键码次数</div>
+      <div class="note note--key">
+        <b>结论：</b>C<sub>i</sub> 由算法决定；P<sub>i</sub> 与算法无关，由具体应用决定。若 P<sub>i</sub> 已知，ASL 只随问题规模 n 变化。考试里最常见的是<b>等概率</b>，即 P<sub>i</sub> = 1/n。
+      </div>
+
+      <h3>静态查找与动态查找</h3>
+      <div class="grid grid--2">
+        <div class="card">
+          <div class="card__t">静态查找</div>
+          <p>只查找，不插入、不删除。适用于查找集合生成后长期只读，或隔一段时间集中修改。</p>
+        </div>
+        <div class="card">
+          <div class="card__t">动态查找</div>
+          <p>查找与插入 / 删除在同一阶段进行：查到就删，查不到就插入。二叉排序树、B 树属于动态查找结构。</p>
+        </div>
+      </div>
+
+      <div class="q" data-type="choice" data-answer="B">
+        <div class="q__top"><span class="q__no">Q01</span><span class="q__type q__type--choice">选择</span><span class="q__from">9.1</span></div>
+        <div class="q__stem">在记录中，能<strong>唯一</strong>确定一个记录的关键字称为（　　）。</div>
+        <div class="opts">
+          <button class="opt" type="button"><b>A</b><span>次关键字</span></button>
+          <button class="opt" type="button"><b>B</b><span>主关键字</span></button>
+          <button class="opt" type="button"><b>C</b><span>查找表</span></button>
+          <button class="opt" type="button"><b>D</b><span>索引项</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：B</div>
+          <div class="exp"><p>唯一标识记录的是<b>主关键字</b>；姓名、年龄可能重复，只能作次关键字。学号能唯一确定一名学生，就是主关键字。</p></div>
+          <div class="qfig" data-arr="101,张三,20" data-mark="0">
+            <div class="qfig__cap">图 9-1　一条记录：101（学号）唯一确定该记录 → 主关键字</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="choice" data-answer="B">
+        <div class="q__top"><span class="q__no">Q02</span><span class="q__type q__type--choice">选择</span><span class="q__from">9.1</span></div>
+        <div class="q__stem">平均查找长度 ASL 的准确含义是（　　）。</div>
+        <div class="opts">
+          <button class="opt" type="button"><b>A</b><span>查找过程中最多比较多少次</span></button>
+          <button class="opt" type="button"><b>B</b><span>关键码比较次数的数学期望</span></button>
+          <button class="opt" type="button"><b>C</b><span>查找表的平均存储空间</span></button>
+          <button class="opt" type="button"><b>D</b><span>查找失败的概率</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：B</div>
+          <div class="exp"><p>ASL 是<b>期望值</b>：把每个记录的比较次数 C<sub>i</sub> 按它的查找概率 P<sub>i</sub> 加权求和，而不是最大值。</p></div>
+          <div class="qfig" data-arr="C1,C2,C3,C4" data-mark="1">
+            <div class="qfig__cap">图 9-2　ASL = P1·C1 + P2·C2 + … + Pn·Cn，每个 C<sub>i</sub> 都带一个概率权重</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="fill" data-answer="静态">
+        <div class="q__top"><span class="q__no">Q03</span><span class="q__type q__type--fill">填空</span><span class="q__from">9.1</span></div>
+        <div class="q__stem">查找集合生成后只查找、不插入也不删除，这种查找称为<strong>____</strong>查找。</div>
+        <div class="fillrow"><input type="text" placeholder="填写答案"><button class="btn btn--main" type="button">判分</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：静态</div>
+          <div class="exp"><p>只读不改是<b>静态查找</b>；边查边插、边查边删是<b>动态查找</b>。</p></div>
+          <div class="qfig" data-arr="静态：只查不改,动态：边查边改" data-mark="0">
+            <div class="qfig__cap">图 9-3　静态查找与动态查找的区别：是否伴随插入 / 删除</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="fill" data-answer="查找第i个记录的概率|第i个记录的概率|查找第i个元素的概率">
+        <div class="q__top"><span class="q__no">Q04</span><span class="q__type q__type--fill">填空</span><span class="q__from">9.1</span></div>
+        <div class="q__stem">在 ASL = Σ P<sub>i</sub>C<sub>i</sub> 中，P<sub>i</sub> 表示<strong>____</strong>，C<sub>i</sub> 表示查找第 i 个记录所需的关键码比较次数。</div>
+        <div class="fillrow"><input type="text" placeholder="填写答案"><button class="btn btn--main" type="button">判分</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：查找第 i 个记录的概率</div>
+          <div class="exp"><p>P<sub>i</sub> 是“查第 i 个记录”的可能性，所有 P<sub>i</sub> 之和为 1；C<sub>i</sub> 才由具体查找算法决定。</p></div>
+          <div class="qfig" data-arr="P1,C1,P2,C2,P3,C3" data-mark="0,2,4">
+            <div class="qfig__cap">图 9-4　每一项都是“概率 × 该记录的比较次数”</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 9.2.1 ================= -->
+    <section class="sec" id="s2">
+      <div class="sec__no">9.2.1</div>
+      <h2>顺序查找</h2>
+      <p class="sec__lead">从表的一端开始，逐个把关键字与给定值 k 比较；相等就成功，走到表尾还没有就失败。</p>
+
+      <h3>基本算法与“哨兵”改进</h3>
+      <div class="qa-code">int SeqSearch(Record r[], int n, int k) {
+    int i = 0;
+    while (i &lt; n &amp;&amp; r[i].key != k) i++;
+    if (i &lt; n) return i;      // 找到
+    else return -1;           // 没找到
+}</div>
+      <p>普通写法每比较一次都要判断 <code>i &lt; n</code> 是否越界。改进办法是把待查值 k 放到查找方向的尽头作为<strong>哨兵</strong>，这样循环里只需比较关键字，不必再判越界。</p>
+      <div class="qa-code">int SeqSearch2(Record r[], int n, int k) {
+    int i = 0;
+    r[n].key = k;              // 哨兵：一定能在尽头停住
+    while (r[i].key != k) i++;
+    if (i &lt; n) return i;
+    else return -1;
+}</div>
+      <div class="note">
+        <b>ASL（等概率、查找成功）：</b>第 1 个记录比较 1 次，第 2 个 2 次……第 n 个 n 次，所以
+        <span class="mono">ASL = (1+2+…+n)/n = (n+1)/2</span>。查找失败则要比较 n+1 次（含哨兵）。
+      </div>
+      <div class="grid grid--2">
+        <div class="card"><div class="card__t">优点</div><p>算法简单、使用面广；对存储结构没有要求（顺序、链式都可以），对有序性也没有要求。</p></div>
+        <div class="card"><div class="card__t">缺点</div><p>ASL 大，n 越大效率越低；n 个记录平均要比较约 n/2 次。</p></div>
+      </div>
+
+      <div class="q" data-type="choice" data-answer="C">
+        <div class="q__top"><span class="q__no">Q05</span><span class="q__type q__type--choice">选择</span><span class="q__from">9.2.1</span></div>
+        <div class="q__stem">关于顺序查找，下列说法正确的是（　　）。</div>
+        <div class="opts">
+          <button class="opt" type="button"><b>A</b><span>要求记录必须按关键字有序</span></button>
+          <button class="opt" type="button"><b>B</b><span>只能用于顺序存储，不能用于链表</span></button>
+          <button class="opt" type="button"><b>C</b><span>顺序存储和链式存储都能用，且不要求有序</span></button>
+          <button class="opt" type="button"><b>D</b><span>平均查找长度比折半查找小</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：C</div>
+          <div class="exp"><p>顺序查找的优点是“不挑存储、不挑有序性”；代价是 ASL 大，效率低于折半查找。</p></div>
+          <div class="qfig" data-arr="10,15,24,6,12,35" data-mark="5">
+            <div class="qfig__cap">图 9-5　表可以无序、可以链式，从一端逐个比较即可</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="fill" data-answer="尽头|表尾|表尾处|尽头处">
+        <div class="q__top"><span class="q__no">Q06</span><span class="q__type q__type--fill">填空</span><span class="q__from">9.2.1</span></div>
+        <div class="q__stem">设置哨兵时，把待查值 k 放在查找方向的<strong>____</strong>，其作用是免去循环中每次比较后的越界判断。</div>
+        <div class="fillrow"><input type="text" placeholder="填写答案"><button class="btn btn--main" type="button">判分</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：尽头（表尾）</div>
+          <div class="exp"><p>例：查 k=35，把 35 放到 r[9] 作哨兵。即使表中没有 35，循环也会在 r[9] 停住，不必写 <code>i &lt; n</code>。</p></div>
+          <div class="qfig" data-arr="10,15,24,6,12,35,40,98,55,35" data-mark="9">
+            <div class="qfig__cap">图 9-6　r[9] 放哨兵 35，查找方向从左到右</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="fill" data-answer="(n+1)/2|（n+1）/2|(n+1)/2次">
+        <div class="q__top"><span class="q__no">Q07</span><span class="q__type q__type--fill">填空</span><span class="q__from">9.2.1</span></div>
+        <div class="q__stem">在等概率条件下，对 n 个记录进行顺序查找，查找成功的平均查找长度 ASL = <strong>____</strong>。</div>
+        <div class="fillrow"><input type="text" placeholder="填写答案"><button class="btn btn--main" type="button">判分</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：(n+1)/2</div>
+          <div class="exp"><p>ASL = (1+2+…+n)/n = n(n+1)/2 ÷ n = <b>(n+1)/2</b>。例如 n=9 时 ASL=5。</p></div>
+          <div class="qfig" data-arr="1次,2次,3次,4次,5次" data-mark="2">
+            <div class="qfig__cap">图 9-7　第 i 个记录比较 i 次，等概率取平均得 (n+1)/2</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 9.2.2 ================= -->
+    <section class="sec" id="s3">
+      <div class="sec__no">9.2.2</div>
+      <h2>折半查找（二分查找）</h2>
+      <p class="sec__lead">每次取中间记录比较，把查找区间砍掉一半。前提是<strong>记录按关键字有序</strong>且<strong>顺序存储</strong>。</p>
+
+      <h3>查找过程</h3>
+      <div class="fml">low = 0, high = n-1
+while (low &lt;= high) {
+    mid = (low + high) / 2;          // 向下取整
+    if (r[mid].key == k)  return mid;         // 成功
+    else if (r[mid].key &lt; k)  low = mid + 1; // 去右半区
+    else                      high = mid - 1;// 去左半区
+}
+return -1;                                     // 失败</div>
+      <p>递归写法只是把“去左 / 右半区”改成对 <code>r, low, mid-1</code> 或 <code>r, mid+1, high</code> 的递归调用，比较逻辑完全相同。</p>
+
+      <div class="anim9" id="bs9">
+        <div class="anim9__head">
+          <div class="anim9__tabs">
+            <button class="anim9__tab js-ds is-on" type="button" data-ds="0">查找 14（成功）</button>
+            <button class="anim9__tab js-ds" type="button" data-ds="1">查找 22（失败）</button>
+          </div>
+          <span class="anim9__step js-step">01 / 04</span>
+        </div>
+        <div class="anim9__body">
+          <div class="anim9__stage js-stage"></div>
+          <div class="anim9__panel">
+            <div class="anim9__cap js-cap"></div>
+            <dl class="anim9__kv js-kv"></dl>
+          </div>
+        </div>
+        <div class="anim9__ctrl">
+          <button class="anim9__btn js-prev" type="button">上一步</button>
+          <button class="anim9__btn js-next" type="button">下一步</button>
+          <button class="anim9__btn js-play" type="button">自动播放</button>
+          <div class="anim9__dots js-dots"></div>
+        </div>
+      </div>
+      <div class="note note--key">
+        <b>有序表：</b>7, 14, 18, 21, 23, 29, 31, 35, 38, 42, 46, 49, 52（下标 0–12）。mid 用整数除法向下取整。
+      </div>
+
+      <h3>折半查找判定树</h3>
+      <p>把每次比较的 mid 记录作为根，左半区递归成左子树，右半区递归成右子树，就得到一棵<strong>二叉判定树</strong>：</p>
+      <ul class="tight">
+        <li>树中每个结点对应有序表中的一个记录，结点的值是该记录在表中的位置（图中直接写关键字）。</li>
+        <li>查找成功：从根走到该记录结点的路径，<b>比较次数 = 结点层数</b>。</li>
+        <li>查找失败：从根走到某个外部空指针，<b>比较次数 = 路径上内部结点个数</b>。</li>
+        <li>具有 n 个结点的判定树深度为 ⌊log<sub>2</sub>n⌋ + 1，因此折半查找时间复杂度 O(log n)。</li>
+      </ul>
+
+      <div class="anim9" id="dt9">
+        <div class="anim9__head">
+          <b>判定树 · 查找 22 的失败路径</b>
+          <span class="anim9__step js-step">01 / 05</span>
+        </div>
+        <div class="anim9__body">
+          <div class="anim9__stage js-stage"></div>
+          <div class="anim9__panel">
+            <div class="anim9__cap js-cap"></div>
+            <dl class="anim9__kv js-kv"></dl>
+          </div>
+        </div>
+        <div class="anim9__ctrl">
+          <button class="anim9__btn js-prev" type="button">上一步</button>
+          <button class="anim9__btn js-next" type="button">下一步</button>
+          <button class="anim9__btn js-play" type="button">自动播放</button>
+          <div class="anim9__dots js-dots"></div>
+        </div>
+      </div>
+
+      <div class="q" data-type="choice" data-answer="B">
+        <div class="q__top"><span class="q__no">Q08</span><span class="q__type q__type--choice">选择</span><span class="q__from">9.2.2</span></div>
+        <div class="q__stem">使用折半查找必须同时满足的两个条件是（　　）。</div>
+        <div class="opts">
+          <button class="opt" type="button"><b>A</b><span>记录有序 + 链式存储</span></button>
+          <button class="opt" type="button"><b>B</b><span>记录按关键字有序 + 顺序存储</span></button>
+          <button class="opt" type="button"><b>C</b><span>记录无序 + 顺序存储</span></button>
+          <button class="opt" type="button"><b>D</b><span>记录无序 + 链式存储</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：B</div>
+          <div class="exp"><p>折半查找靠下标 <code>mid=(low+high)/2</code> 定位，必须顺序存储；靠大小关系决定去左还是去右，必须按关键字有序。</p></div>
+          <div class="qfig" data-arr="7,14,18,21,23,29,31,35,38,42,46,49,52" data-low="0" data-high="12" data-mid="6">
+            <div class="qfig__cap">图 9-8　有序 + 顺序存储，才能用下标直接取到 mid 记录</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="fill" data-answer="(low+high)/2|（low+high）/2|low+(high-low)/2">
+        <div class="q__top"><span class="q__no">Q09</span><span class="q__type q__type--fill">填空</span><span class="q__from">9.2.2</span></div>
+        <div class="q__stem">折半查找中，中间记录下标的计算公式是 mid = <strong>____</strong>（结果向下取整）。</div>
+        <div class="fillrow"><input type="text" placeholder="填写答案"><button class="btn btn--main" type="button">判分</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：(low + high) / 2</div>
+          <div class="exp"><p>整数除法自动向下取整。例如 low=0、high=12 时 mid=6；low=3、high=5 时 mid=4。</p></div>
+          <div class="qfig" data-arr="7,14,18,21,23,29,31,35,38,42,46,49,52" data-low="0" data-high="12" data-mid="6">
+            <div class="qfig__cap">图 9-9　low=0、high=12 → mid=(0+12)/2=6，对应 31</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="choice" data-answer="C">
+        <div class="q__top"><span class="q__no">Q10</span><span class="q__type q__type--choice">选择</span><span class="q__from">9.2.2</span></div>
+        <div class="q__stem">在上述 13 个元素的有序表中折半查找 14，需要比较的关键码依次是（　　）。</div>
+        <div class="opts">
+          <button class="opt" type="button"><b>A</b><span>31, 18, 14</span></button>
+          <button class="opt" type="button"><b>B</b><span>31, 18, 7, 14</span></button>
+          <button class="opt" type="button"><b>C</b><span>31, 18, 7, 14（共 4 次）</span></button>
+          <button class="opt" type="button"><b>D</b><span>7, 14（共 2 次）</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：C</div>
+          <div class="exp"><p>mid=6 比较 31 → 14&lt;31 去左半区；mid=2 比较 18 → 14&lt;18；mid=0 比较 7 → 14&gt;7；mid=1 比较 14 → 相等。共 4 次。</p></div>
+          <div class="qfig" data-arr="7,14,18,21,23,29,31,35,38,42,46,49,52" data-low="1" data-high="1" data-mid="1" data-hit="1">
+            <div class="qfig__cap">图 9-10　最终 low=high=mid=1，命中 14</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="fill" data-answer="4,3,low>high|4,3,low&gt;high|4,3">
+        <div class="q__top"><span class="q__no">Q11</span><span class="q__type q__type--fill">填空</span><span class="q__from">9.2.2</span></div>
+        <div class="q__stem">在同一有序表中折半查找 22，最后一次比较后 low = <strong>____</strong>，high = <strong>____</strong>，此时循环条件 low ≤ high 不再成立，查找失败。</div>
+        <div class="fillrow"><input type="text" placeholder="格式：low,high"><button class="btn btn--main" type="button">判分</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：low=4，high=3</div>
+          <div class="exp"><p>比较路径：31 → 18 → 23 → 21。22&gt;21 后 low=mid+1=4，而 high 仍为 3，于是 low&gt;high，区间为空，查找失败。</p></div>
+          <div class="qfig" data-arr="7,14,18,21,23,29,31,35,38,42,46,49,52" data-low="4" data-high="3" data-mark="0,2,4,3">
+            <div class="qfig__cap">图 9-11　low 越过 high：4 &gt; 3，说明 22 不在表中</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="fill" data-answer="41/13|41/13≈3.15|3.15">
+        <div class="q__top"><span class="q__no">Q12</span><span class="q__type q__type--calc">计算</span><span class="q__from">9.2.2</span></div>
+        <div class="q__stem">对含 13 个记录的有序表建立二叉判定树，各层结点数为 1、2、4、6。等概率下查找<strong>成功</strong>的平均查找长度 ASL = <strong>____</strong>（用分数表示）。</div>
+        <div class="fillrow"><input type="text" placeholder="如 41/13"><button class="btn btn--main" type="button">判分</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：41/13 ≈ 3.15</div>
+          <div class="exp"><p>ASL = (1×1 + 2×2 + 3×4 + 4×6) / 13 = (1+4+12+24)/13 = <b>41/13</b>。失败 ASL = 54/14 ≈ 3.86（14 个外部结点）。</p></div>
+          <div class="qfig" data-tree="31(18(7(,14),23(21,29)),42(35(,38),49(46,52)))">
+            <div class="qfig__cap">图 9-12　13 个结点的判定树：第 1 层 1 个、第 2 层 2 个、第 3 层 4 个、第 4 层 6 个</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="choice" data-answer="C">
+        <div class="q__top"><span class="q__no">Q13</span><span class="q__type q__type--choice">选择</span><span class="q__from">9.2.2</span></div>
+        <div class="q__stem">具有 n 个结点的折半查找判定树，其深度为（　　）。</div>
+        <div class="opts">
+          <button class="opt" type="button"><b>A</b><span>n</span></button>
+          <button class="opt" type="button"><b>B</b><span>n/2</span></button>
+          <button class="opt" type="button"><b>C</b><span>⌊log<sub>2</sub>n⌋ + 1</span></button>
+          <button class="opt" type="button"><b>D</b><span>2<sup>n</sup></span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：C</div>
+          <div class="exp"><p>每比较一次区间减半，最多走 ⌊log<sub>2</sub>n⌋+1 层。n=13 时深度为 ⌊3.7⌋+1=4，与上图的 4 层一致。</p></div>
+          <div class="qfig" data-tree="31(18(7,23),42(35,49))">
+            <div class="qfig__cap">图 9-13　每向下一层，查找区间规模减半</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="fill" data-answer="层数|层次|所在层数">
+        <div class="q__top"><span class="q__no">Q14</span><span class="q__type q__type--fill">填空</span><span class="q__from">9.2.2</span></div>
+        <div class="q__stem">折半查找成功时，与给定值比较的关键码次数等于该记录结点在判定树中的<strong>____</strong>。</div>
+        <div class="fillrow"><input type="text" placeholder="填写答案"><button class="btn btn--main" type="button">判分</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：层数</div>
+          <div class="exp"><p>根结点第 1 层比较 1 次；它的孩子第 2 层比较 2 次……所以比较次数就是结点层数。</p></div>
+          <div class="qfig" data-tree="31(18,42)" data-path="31,42">
+            <div class="qfig__cap">图 9-14　查找 42 走 31→42，共 2 次比较，42 在第 2 层</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="fill" data-answer="low<=high|low≤high|low&lt;=high">
+        <div class="q__top"><span class="q__no">Q15</span><span class="q__type q__type--fill">代码填空</span><span class="q__from">9.2.2</span></div>
+        <div class="q__stem">补全折半查找非递归算法的循环条件：<code>while (____) { mid = (low+high)/2; … }</code>。</div>
+        <div class="fillrow"><input type="text" placeholder="填写答案"><button class="btn btn--main" type="button">判分</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：low &lt;= high</div>
+          <div class="exp"><p>只要区间里还有元素就继续；一旦 low &gt; high，说明区间为空，查找失败。注意不能写成 low &lt; high，否则会漏掉 low==high 的最后一个元素。</p></div>
+          <div class="qfig" data-arr="7,14,18,21,23,29,31" data-low="3" data-high="3" data-mid="3" data-hit="3">
+            <div class="qfig__cap">图 9-15　low=high 时区间仍有 1 个元素，必须继续比较</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 9.2.3 ================= -->
+    <section class="sec" id="s4">
+      <div class="sec__no">9.2.3</div>
+      <h2>分块查找（索引顺序查找）</h2>
+      <p class="sec__lead">把表按关键字大小分成若干块，再建一张索引表。先查索引定位“在哪一块”，再在块内顺序查找。性能介于顺序查找与折半查找之间。</p>
+
+      <h3>什么叫“分块有序”</h3>
+      <p>把查找表分成若干子表（块），要求<span class="hl">前一块中的最大关键字小于后一块中的最小关键字</span>；但<strong>块内部不要求有序</strong>。</p>
+      <div class="grid grid--2">
+        <div class="card">
+          <div class="card__t">索引项</div>
+          <p><b>关键字字段：</b>存放该块的最大关键字。<br><b>指针字段：</b>存放该块的起始下标（序号）。</p>
+        </div>
+        <div class="card">
+          <div class="card__t">查找两步</div>
+          <p>① 用 k 在索引表中确定所在块；<br>② 在该块内顺序查找具体记录。</p>
+        </div>
+      </div>
+
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>块号</th><th>块内元素</th><th>最大关键字</th><th>起始下标</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td class="mono">10, 30, 8, 22</td><td class="mono">30</td><td class="mono">0</td></tr>
+            <tr><td>2</td><td class="mono">38, 46, 61, 47</td><td class="mono">61</td><td class="mono">4</td></tr>
+            <tr><td>3</td><td class="mono">65, 62, 80, 78</td><td class="mono">80</td><td class="mono">8</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">
+        查找 38：索引表中 30 &lt; 38 ≤ 61，定位第 2 块（2 次比较）；块内顺序查到第 1 个就是 38（1 次），共 <b>3 次</b>。若块内元素很多，可对索引表用折半查找。
+      </div>
+
+      <div class="q" data-type="choice" data-answer="C">
+        <div class="q__top"><span class="q__no">Q16</span><span class="q__type q__type--choice">选择</span><span class="q__from">9.2.3</span></div>
+        <div class="q__stem">分块查找的平均查找长度（性能）大致处于什么位置？</div>
+        <div class="opts">
+          <button class="opt" type="button"><b>A</b><span>优于折半查找</span></button>
+          <button class="opt" type="button"><b>B</b><span>与顺序查找完全相同</span></button>
+          <button class="opt" type="button"><b>C</b><span>介于顺序查找与折半查找之间</span></button>
+          <button class="opt" type="button"><b>D</b><span>与哈希查找相同</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：C</div>
+          <div class="exp"><p>分块查找先查索引（块间有序，可折半）再块内顺序查找，综合性能介于顺序查找与折半查找之间。</p></div>
+          <div class="qfig" data-arr="10,30,8,22,38,46,61,47,65,62,80,78" data-blocks="4,4,4" data-mark="4">
+            <div class="qfig__cap">图 9-16　三块：块间有序（30 &lt; 61 &lt; 80），块内可以无序</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="fill" data-answer="关键字,指针|最大关键字,起始序号|关键字字段,指针字段">
+        <div class="q__top"><span class="q__no">Q17</span><span class="q__type q__type--fill">填空</span><span class="q__from">9.2.3</span></div>
+        <div class="q__stem">分块查找的索引项包括两个字段：<strong>____</strong>字段（存放对应子表的最大关键字）和<strong>____</strong>字段（存放子表的起始序号）。</div>
+        <div class="fillrow"><input type="text" placeholder="格式：字段1,字段2"><button class="btn btn--main" type="button">判分</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：关键字，指针</div>
+          <div class="exp"><p>索引项 = 最大关键字 + 该块起始下标。查找时先比最大关键字确定块，再按起始下标进入块内。</p></div>
+          <div class="qfig" data-arr="30@0,61@4,80@8" data-mark="1">
+            <div class="qfig__cap">图 9-17　索引表：30→第 0 块，61→第 4 块，80→第 8 块</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="fill" data-answer="最大关键字,最小关键字|最大值,最小值|最大,最小">
+        <div class="q__top"><span class="q__no">Q18</span><span class="q__type q__type--fill">填空</span><span class="q__from">9.2.3</span></div>
+        <div class="q__stem">“分块有序”是指：前一块中的<strong>____</strong>小于后一块中的<strong>____</strong>，而各块内部的关键字不一定有序。</div>
+        <div class="fillrow"><input type="text" placeholder="格式：前者,后者"><button class="btn btn--main" type="button">判分</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：最大关键字，最小关键字</div>
+          <div class="exp"><p>只要保证“前块最大 &lt; 后块最小”，就能通过最大关键字唯一确定 k 可能落在哪一块，块内无序不影响定位。</p></div>
+          <div class="qfig" data-arr="8,10,22,30,38,46,47,61,62,65,78,80" data-blocks="4,4,4" data-mark="4">
+            <div class="qfig__cap">图 9-18　块间严格递增：30 &lt; 38 &lt; 62；块内顺序任意</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="fill" data-answer="3|3次">
+        <div class="q__top"><span class="q__no">Q19</span><span class="q__type q__type--calc">计算</span><span class="q__from">9.2.3</span></div>
+        <div class="q__stem">对图 9-16 的分块表查找 38：在索引表中比较 30、61 共 2 次，块内第 1 个元素即为 38。总比较次数是<strong>____</strong>次。</div>
+        <div class="fillrow"><input type="text" placeholder="填写次数"><button class="btn btn--main" type="button">判分</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：3</div>
+          <div class="exp"><p>索引比较 2 次（30 &lt; 38 ≤ 61）+ 块内比较 1 次（38 是块内第 1 个）= <b>3 次</b>。若块内 38 排在末尾，则要 4 次。</p></div>
+          <div class="qfig" data-arr="10,30,8,22,38,46,61,47,65,62,80,78" data-blocks="4,4,4" data-mark="4">
+            <div class="qfig__cap">图 9-19　38 落在第 2 块（下标 4–7），且是块内第 1 个</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 9.3.1 ================= -->
+    <section class="sec" id="s5">
+      <div class="sec__no">9.3.1</div>
+      <h2>二叉排序树（BST）</h2>
+      <p class="sec__lead">树表查找的代表。它把“有序”写进树的结构里：左小右大，于是查找、插入都能像折半一样一路向下。</p>
+
+      <h3>定义（递归定义）</h3>
+      <div class="note note--key">
+        二叉排序树或者是一棵空树，或者是满足下列性质的二叉树：<br>
+        ⑴ 左子树不空时，左子树上<b>所有结点</b>的值均小于根；<br>
+        ⑵ 右子树不空时，右子树上<b>所有结点</b>的值均大于根；<br>
+        ⑶ 左、右子树本身也都是二叉排序树。
+      </div>
+      <p>注意是“所有结点”，不是“左孩子 / 右孩子”。因此 BST 有一个非常重要的性质：<span class="hl">中序遍历二叉排序树，得到一个按关键字递增的有序序列</span>。</p>
+
+      <div class="figrow">
+        <div class="qfig" data-tree="63(42(10,55(,58)),90(67(,83),))" data-mark="58,83">
+          <div class="qfig__cap">图 9-20　二叉排序树：中序 10,42,55,58,63,67,83,90</div>
+        </div>
+        <div class="qfig" data-tree="63(42(10,55(58,)),90(67(,83),))" data-mark="55,58">
+          <div class="qfig__cap">图 9-21　非二叉排序树：58 挂在 55 左边，破坏了“左小”性质</div>
+        </div>
+      </div>
+
+      <h3>插入与构造</h3>
+      <p>从空树开始，逐个插入：k 小于根就进左子树，大于根就进右子树，等于根则不插入（关键字不重复）。每次插入的新结点一定成为<strong>叶子</strong>，只修改某个空指针，不移动已有结点。</p>
+      <div class="qa-code">void BiSortTree::Insert(BiNode *&amp;ptr, int k) {
+    if (ptr == NULL) {                 // 找到空位置
+        ptr = new BiNode;
+        ptr-&gt;key = k;
+        ptr-&gt;lchild = ptr-&gt;rchild = NULL;
+    } else {
+        if (k &lt; ptr-&gt;key)       Insert(ptr-&gt;lchild, k);  // 左子树
+        else if (k &gt; ptr-&gt;key)  Insert(ptr-&gt;rchild, k);  // 右子树
+    }
+}</div>
+
+      <div class="anim9" id="bst9">
+        <div class="anim9__head">
+          <div class="anim9__tabs">
+            <button class="anim9__tab js-ds is-on" type="button" data-ds="0">建树 {46,25,78,62,12,37,70,29}</button>
+            <button class="anim9__tab js-ds" type="button" data-ds="1">查找 35 / 95</button>
+          </div>
+          <span class="anim9__step js-step">01 / 09</span>
+        </div>
+        <div class="anim9__body">
+          <div class="anim9__stage js-stage"></div>
+          <div class="anim9__panel">
+            <div class="anim9__cap js-cap"></div>
+            <dl class="anim9__kv js-kv"></dl>
+          </div>
+        </div>
+        <div class="anim9__ctrl">
+          <button class="anim9__btn js-prev" type="button">上一步</button>
+          <button class="anim9__btn js-next" type="button">下一步</button>
+          <button class="anim9__btn js-play" type="button">自动播放</button>
+          <div class="anim9__dots js-dots"></div>
+        </div>
+      </div>
+
+      <h3>查找</h3>
+      <p>从根开始：k 等于当前结点则成功；k 小就走左孩子；k 大就走右孩子；走到空指针则失败。比较次数等于路径上的结点数。</p>
+      <div class="qa-code">BiNode* BiSortTree::Search(BiNode *ptr, int k) {
+    if (ptr == NULL) return NULL;               // 失败
+    if (ptr-&gt;key == k) return ptr;              // 成功
+    if (k &lt; ptr-&gt;key) return Search(ptr-&gt;lchild, k);
+    else              return Search(ptr-&gt;rchild, k);
+}</div>
+
+      <h3>查找性能：形状决定一切</h3>
+      <div class="figrow">
+        <div class="qfig" data-tree="1(,2(,3(,4(,5))))" data-mark="5">
+          <div class="qfig__cap">图 9-22　{1,2,3,4,5} 建树退化成单支树：ASL=(1+2+3+4+5)/5=3</div>
+        </div>
+        <div class="qfig" data-tree="3(1(,2),5(4,))" data-mark="4">
+          <div class="qfig__cap">图 9-23　{3,1,2,5,4} 形态较平衡：ASL=(1+2+3+2+3)/5=2.2</div>
+        </div>
+      </div>
+      <div class="note note--warn">
+        BST 的查找性能取决于树的形状：最好接近 O(log n)，最坏退化成链表 O(n)。插入序列有序时最危险。
+      </div>
+
+      <h3>删除：分三种情况</h3>
+      <p>删除后必须仍然满足“左小右大”。关键是把“断掉的子树”重新接回去。</p>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+        <div class="card">
+          <div class="card__t">① 删除叶子</div>
+          <div class="qfig" data-tree="50(30(20,40),80(90(85(,88),)))" data-mark="20">
+            <div class="qfig__cap">图 9-24　删 20：双亲的左指针置空</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card__t">② 只有左 / 右子树</div>
+          <div class="qfig" data-tree="50(30(20,40),80(90(85(,88),)))" data-mark="90">
+            <div class="qfig__cap">图 9-25　删 90：让唯一的孩子 85 顶替 90</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card__t">③ 左右子树都有</div>
+          <div class="qfig" data-tree="50(30(20,40(35,)),80)" data-mark="30">
+            <div class="qfig__cap">图 9-26　删 30：用前驱 20（左子树最大）或后继 35（右子树最小）替代</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="choice" data-answer="B">
+        <div class="q__top"><span class="q__no">Q20</span><span class="q__type q__type--choice">选择</span><span class="q__from">9.3.1</span></div>
+        <div class="q__stem">对二叉排序树进行（　　）遍历，可以得到按关键字递增的有序序列。</div>
+        <div class="opts">
+          <button class="opt" type="button"><b>A</b><span>先序</span></button>
+          <button class="opt" type="button"><b>B</b><span>中序</span></button>
+          <button class="opt" type="button"><b>C</b><span>后序</span></button>
+          <button class="opt" type="button"><b>D</b><span>层次</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：B</div>
+          <div class="exp"><p>中序是“左—根—右”，而 BST 恰好左小、根中、右大，所以中序序列递增。这也是判断一棵二叉树是否为 BST 的常用方法。</p></div>
+          <div class="qfig" data-tree="46(25(12,37),78(62,70))" data-mark="12,25,37,46,62,70,78">
+            <div class="qfig__cap">图 9-27　中序：12 → 25 → 37 → 46 → 62 → 70 → 78</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="fill" data-answer="小于,大于|&lt;, &gt;|小于,大于根">
+        <div class="q__top"><span class="q__no">Q21</span><span class="q__type q__type--fill">填空</span><span class="q__from">9.3.1</span></div>
+        <div class="q__stem">二叉排序树中，若左子树不空，则左子树上所有结点的值均<strong>____</strong>根结点的值；右子树上所有结点的值均<strong>____</strong>根结点的值。</div>
+        <div class="fillrow"><input type="text" placeholder="格式：前者,后者"><button class="btn btn--main" type="button">判分</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：小于，大于</div>
+          <div class="exp"><p>强调“所有结点”，不只是左右孩子。检查时要把整棵左子树的最大值和根比较、整棵右子树的最小值和根比较。</p></div>
+          <div class="qfig" data-tree="46(25(12,37),78(62,70))" data-mark="12,37,62,70">
+            <div class="qfig__cap">图 9-28　左子树全部 &lt; 46，右子树全部 &gt; 46</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="fill" data-answer="11/4|2.75|11/4=2.75">
+        <div class="q__top"><span class="q__no">Q22</span><span class="q__type q__type--calc">计算</span><span class="q__from">9.3.1</span></div>
+        <div class="q__stem">按序列 {46, 25, 78, 62, 12, 37, 70, 29} 依次插入构造 BST，等概率下查找成功的 ASL = <strong>____</strong>。</div>
+        <div class="fillrow"><input type="text" placeholder="如 11/4"><button class="btn btn--main" type="button">判分</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：11/4 = 2.75</div>
+          <div class="exp"><p>各结点层数：46(1)、25(2)、78(2)、62(3)、12(3)、37(3)、70(4)、29(4)。ASL=(1+2+2+3+3+3+4+4)/8 = 22/8 = <b>11/4</b>。</p></div>
+          <div class="qfig" data-tree="46(25(12,37(29,)),78(62(,70),))">
+            <div class="qfig__cap">图 9-29　建树结果：8 个结点，总层数和为 22</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="choice" data-answer="A">
+        <div class="q__top"><span class="q__no">Q23</span><span class="q__type q__type--choice">选择</span><span class="q__from">9.3.1</span></div>
+        <div class="q__stem">在二叉排序树中插入一个新结点，该结点一定是（　　）。</div>
+        <div class="opts">
+          <button class="opt" type="button"><b>A</b><span>叶子结点</span></button>
+          <button class="opt" type="button"><b>B</b><span>根结点</span></button>
+          <button class="opt" type="button"><b>C</b><span>某个结点的双亲</span></button>
+          <button class="opt" type="button"><b>D</b><span>度为 2 的结点</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：A</div>
+          <div class="exp"><p>插入总是走到某个空指针处挂上新结点，所以新结点没有孩子，一定是叶子。插入只改指针，不移动其他结点。</p></div>
+          <div class="qfig" data-tree="46(25(12,37(29,)),78(62(,70),))" data-mark="29">
+            <div class="qfig__cap">图 9-30　插入 29：走到 37 的左空指针，29 成为新叶子</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="fill" data-answer="前驱,后继|直接前驱,直接后继">
+        <div class="q__top"><span class="q__no">Q24</span><span class="q__type q__type--fill">填空</span><span class="q__from">9.3.1</span></div>
+        <div class="q__stem">删除左右子树都有的结点时，可以用它的<strong>____</strong>（左子树中最大结点）或<strong>____</strong>（右子树中最小结点）替代它，再删除替代结点。</div>
+        <div class="fillrow"><input type="text" placeholder="格式：前者,后者"><button class="btn btn--main" type="button">判分</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：前驱，后继</div>
+          <div class="exp"><p>中序前驱 = 左子树最右下的结点；中序后继 = 右子树最左下的结点。用它们替代被删结点，仍能保持中序有序。</p></div>
+          <div class="qfig" data-tree="50(30(20,40(35,)),80)" data-mark="20,35">
+            <div class="qfig__cap">图 9-31　删 30：前驱 20 或后继 35 都可以顶上</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="choice" data-answer="C">
+        <div class="q__top"><span class="q__no">Q25</span><span class="q__type q__type--choice">选择</span><span class="q__from">9.3.1</span></div>
+        <div class="q__stem">含 n 个结点的二叉排序树，其查找时间复杂度在最坏情况下是（　　）。</div>
+        <div class="opts">
+          <button class="opt" type="button"><b>A</b><span>O(1)</span></button>
+          <button class="opt" type="button"><b>B</b><span>O(log n)</span></button>
+          <button class="opt" type="button"><b>C</b><span>O(n)</span></button>
+          <button class="opt" type="button"><b>D</b><span>O(n log n)</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：C</div>
+          <div class="exp"><p>最好 O(log n)，最坏 O(n)。当插入序列有序时，BST 退化成一条单支链，查找就变成顺序查找。</p></div>
+          <div class="figrow">
+            <div class="qfig" data-arr="1,2,3,4,5" data-mark="4"><div class="qfig__cap">单支：5 层，退化为链表</div></div>
+            <div class="qfig" data-tree="3(1(,2),5(4,))"><div class="qfig__cap">平衡：3 层，接近 log₂n</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="fill" data-answer="ptr->lchild|ptr->lchild,|左子树|lchild">
+        <div class="q__top"><span class="q__no">Q26</span><span class="q__type q__type--fill">代码填空</span><span class="q__from">9.3.1</span></div>
+        <div class="q__stem">补全 BST 递归插入的核心语句：当 <code>k &lt; ptr-&gt;key</code> 时，应执行 <code>Insert(____, k)</code>，进入左子树继续找位置。</div>
+        <div class="fillrow"><input type="text" placeholder="填写答案"><button class="btn btn--main" type="button">判分</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：ptr-&gt;lchild</div>
+          <div class="exp"><p>参数是“指针的引用”<code>BiNode *&amp;ptr</code>，所以递归传入 <code>ptr-&gt;lchild</code>，在空指针处直接挂上新结点。</p></div>
+          <div class="qfig" data-tree="50(30,70)" data-path="50,30">
+            <div class="qfig__cap">图 9-32　k&lt;50 走左孩子 30；若 30 的左指针为空，就在这里插入</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 9.3.2 ================= -->
+    <section class="sec" id="s6">
+      <div class="sec__no">9.3.2</div>
+      <h2>平衡二叉树（AVL 树）</h2>
+      <p class="sec__lead">BST 怕“一边倒”。AVL 树给每个结点加一个平衡因子，一旦失衡就用旋转把树“扶正”，把查找稳定在 O(log n)。</p>
+
+      <h3>平衡因子 BF</h3>
+      <div class="fml">BF(结点) = 左子树深度 H<sub>L</sub> − 右子树深度 H<sub>R</sub>
+
+AVL 树：每个结点的 |BF| ≤ 1，即 BF ∈ { −1, 0, 1 }</div>
+      <p>插入新结点后，从插入位置向上回溯，找到<strong>第一个</strong> |BF| = 2 的结点，以它为根的子树称为<strong>最小不平衡子树</strong>，只需调整这棵子树。</p>
+
+      <h3>四种旋转</h3>
+      <div class="grid grid--2">
+        <div class="card">
+          <div class="card__t">LL 型 → 右旋（顺时针）</div>
+          <div class="qfig" data-tree="20(10,30(25,40))">
+            <div class="qfig__cap">图 9-33　30(20(10,25),40) 插入后失衡，绕 20 右旋 → 20 上升为根</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card__t">RR 型 → 左旋（逆时针）</div>
+          <div class="qfig" data-tree="40(20(10,30),50)">
+            <div class="qfig__cap">图 9-34　20(10,40(30,50)) 失衡，绕 40 左旋 → 40 上升为根</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card__t">LR 型 → 先左旋再右旋</div>
+          <div class="qfig" data-tree="20(10,30(,40))">
+            <div class="qfig__cap">图 9-35　30(10(,20),40)：先对 10 左旋，再对 30 右旋 → 20 为根</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card__t">RL 型 → 先右旋再左旋</div>
+          <div class="qfig" data-tree="20(10(5,),30(,40))">
+            <div class="qfig__cap">图 9-36　10(5,30(20,40))：先对 30 右旋，再对 10 左旋 → 20 为根</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="note">
+        <b>判断口诀：</b>看“插入位置”在最小不平衡子树的哪一侧——LL / RR 一次旋转，LR / RL 两次旋转。旋转只改变指针，不影响中序序列。
+      </div>
+
+      <h3>构造示例：{4, 5, 7, 2, 1, 3, 6}</h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>插入</th><th>动作</th><th>得到的树（括号内为子树）</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">4, 5</td><td>正常插入</td><td class="mono">4(,5)</td></tr>
+            <tr><td class="mono">7</td><td>RR 型，对 4 左旋</td><td class="mono">5(4,7)</td></tr>
+            <tr><td class="mono">2</td><td>正常插入</td><td class="mono">5(4(2,),7)</td></tr>
+            <tr><td class="mono">1</td><td>LL 型，对 4 右旋</td><td class="mono">5(2(1,4),7)</td></tr>
+            <tr><td class="mono">3</td><td>LR 型，先左旋后右旋</td><td class="mono">4(2(1,3),5(,7))</td></tr>
+            <tr><td class="mono">6</td><td>正常插入，仍平衡</td><td class="mono">4(2(1,3),5(,7(6,)))</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="q" data-type="choice" data-answer="B">
+        <div class="q__top"><span class="q__no">Q27</span><span class="q__type q__type--choice">选择</span><span class="q__from">9.3.2</span></div>
+        <div class="q__stem">AVL 树中任一结点的平衡因子 BF 的可能取值是（　　）。</div>
+        <div class="opts">
+          <button class="opt" type="button"><b>A</b><span>0, 1, 2</span></button>
+          <button class="opt" type="button"><b>B</b><span>−1, 0, 1</span></button>
+          <button class="opt" type="button"><b>C</b><span>−2, −1, 0, 1, 2</span></button>
+          <button class="opt" type="button"><b>D</b><span>任意整数</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：B</div>
+          <div class="exp"><p>平衡要求左右子树深度差不超过 1，所以 BF 只能取 −1、0、1；一旦出现 ±2 就必须旋转调整。</p></div>
+          <div class="qfig" data-tree="20(10,30)" data-mark="20">
+            <div class="qfig__cap">图 9-37　根 20 的 BF = 1−1 = 0；10、30 的 BF 都为 0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="fill" data-answer="HL-HR|左子树深度-右子树深度|左子树高度-右子树高度|左高-右高">
+        <div class="q__top"><span class="q__no">Q28</span><span class="q__type q__type--fill">填空</span><span class="q__from">9.3.2</span></div>
+        <div class="q__stem">结点平衡因子的计算公式是 BF = <strong>____</strong>。</div>
+        <div class="fillrow"><input type="text" placeholder="填写答案"><button class="btn btn--main" type="button">判分</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：H<sub>L</sub> − H<sub>R</sub>（左子树深度 − 右子树深度）</div>
+          <div class="exp"><p>BF &gt; 0 表示左高右低；BF &lt; 0 表示右高左低。|BF| = 2 即失衡。</p></div>
+          <div class="qfig" data-tree="30(20(10,25),40)" data-mark="30">
+            <div class="qfig__cap">图 9-38　30 的 H<sub>L</sub>=2、H<sub>R</sub>=1，BF=1，仍然平衡</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="choice" data-answer="A">
+        <div class="q__top"><span class="q__no">Q29</span><span class="q__type q__type--choice">选择</span><span class="q__from">9.3.2</span></div>
+        <div class="q__stem">最小不平衡子树为 LL 型时，应进行的调整是（　　）。</div>
+        <div class="opts">
+          <button class="opt" type="button"><b>A</b><span>一次右旋（顺时针）</span></button>
+          <button class="opt" type="button"><b>B</b><span>一次左旋（逆时针）</span></button>
+          <button class="opt" type="button"><b>C</b><span>先左旋再右旋</span></button>
+          <button class="opt" type="button"><b>D</b><span>先右旋再左旋</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：A</div>
+          <div class="exp"><p>LL 是“左孩子的左子树过高”，对最小不平衡子树的根做一次<b>右旋</b>即可。RR 对称，做一次左旋；LR / RL 需要两次。</p></div>
+          <div class="qfig" data-tree="20(10,30(25,40))" data-mark="20,10">
+            <div class="qfig__cap">图 9-39　LL 调整后：20 上升为根，10 作左孩子，30 作右孩子</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="fill" data-answer="4">
+        <div class="q__top"><span class="q__no">Q30</span><span class="q__type q__type--calc">计算</span><span class="q__from">9.3.2</span></div>
+        <div class="q__stem">依次插入 {4, 5, 7, 2, 1, 3, 6} 构造 AVL 树，最终根结点的值是<strong>____</strong>。</div>
+        <div class="fillrow"><input type="text" placeholder="填写根的值"><button class="btn btn--main" type="button">判分</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：4</div>
+          <div class="exp"><p>插入 3 时在 5 的左子树发生 LR 型失衡，调整后 4 成为根：左 2(1,3)，右 5(,7(6,))；再插入 6 仍平衡。</p></div>
+          <div class="qfig" data-tree="4(2(1,3),5(,7(6,)))" data-mark="4">
+            <div class="qfig__cap">图 9-40　最终 AVL：根 4，左右子树深度都为 3</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 9.3.3 / 9.3.4 ================= -->
+    <section class="sec" id="s7">
+      <div class="sec__no">9.3.3 / 9.3.4</div>
+      <h2>B 树与 B+ 树</h2>
+      <p class="sec__lead">磁盘上的查找不能像内存里那样“跳一次算一次”。B 树让一个结点装多个关键字、分多路，把树高压低，减少磁盘 I/O。</p>
+
+      <h3>m 阶 B 树的定义</h3>
+      <ul class="tight">
+        <li>每个结点最多有 <b>m</b> 棵子树、<b>m−1</b> 个关键字。</li>
+        <li>根结点不是叶子时至少有 <b>2</b> 棵子树；非根非叶结点至少有 <b>⌈m/2⌉</b> 棵子树，即至少 <b>⌈m/2⌉−1</b> 个关键字。</li>
+        <li>所有叶结点都在同一层，并且不带信息（可视为查找失败的空指针）。</li>
+        <li>结点内关键字递增，子树关键字落在相邻两个关键字之间。</li>
+      </ul>
+      <div class="note note--key">
+        <b>插入的核心动作是“分裂”：</b>关键字插入到叶结点后若超过 m−1 个，就把中间关键字上移到双亲，左右两半各成一个新结点；双亲若也溢出，继续向上分裂，直到根。
+      </div>
+
+      <div class="anim9" id="bt9">
+        <div class="anim9__head">
+          <b>3 阶 B 树 · 依次插入 65, 24, 50, 38</b>
+          <span class="anim9__step js-step">01 / 05</span>
+        </div>
+        <div class="anim9__body">
+          <div class="anim9__stage js-stage"></div>
+          <div class="anim9__panel">
+            <div class="anim9__cap js-cap"></div>
+            <dl class="anim9__kv js-kv"></dl>
+          </div>
+        </div>
+        <div class="anim9__ctrl">
+          <button class="anim9__btn js-prev" type="button">上一步</button>
+          <button class="anim9__btn js-next" type="button">下一步</button>
+          <button class="anim9__btn js-play" type="button">自动播放</button>
+          <div class="anim9__dots js-dots"></div>
+        </div>
+      </div>
+
+      <h3>B+ 树与 B 树的区别</h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>对比项</th><th>B 树</th><th>B+ 树</th></tr></thead>
+          <tbody>
+            <tr><td>关键字位置</td><td>每个结点都存关键字</td><td>所有关键字都出现在叶子</td></tr>
+            <tr><td>非叶结点作用</td><td>既存关键字也存记录位置</td><td>只作索引，不存记录</td></tr>
+            <tr><td>叶子之间</td><td>没有链表</td><td>叶子按关键字大小链接成有序链表</td></tr>
+            <tr><td>查找</td><td>可能在非叶结点命中</td><td>每次都要走到叶子，路径长度稳定</td></tr>
+            <tr><td>典型用途</td><td>文件索引</td><td>数据库索引（范围查询友好）</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="q" data-type="choice" data-answer="C">
+        <div class="q__top"><span class="q__no">Q31</span><span class="q__type q__type--choice">选择</span><span class="q__from">9.3.3</span></div>
+        <div class="q__stem">一棵 m 阶 B 树的每个结点最多含有（　　）。</div>
+        <div class="opts">
+          <button class="opt" type="button"><b>A</b><span>m 个关键字、m 棵子树</span></button>
+          <button class="opt" type="button"><b>B</b><span>m−1 个关键字、m−1 棵子树</span></button>
+          <button class="opt" type="button"><b>C</b><span>m−1 个关键字、m 棵子树</span></button>
+          <button class="opt" type="button"><b>D</b><span>m+1 个关键字、m+1 棵子树</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：C</div>
+          <div class="exp"><p>关键字把结点分成“子树间隔”，k 个关键字对应 k+1 棵子树；k 最大为 m−1，所以子树最多 m 棵。</p></div>
+          <div class="qfig" data-tree="50(24,65)" data-box="1" data-mark="50">
+            <div class="qfig__cap">图 9-41　3 阶 B 树：根 1 个关键字、2 棵子树；每个结点最多 2 个关键字</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="fill" data-answer="3">
+        <div class="q__top"><span class="q__no">Q32</span><span class="q__type q__type--fill">填空</span><span class="q__from">9.3.3</span></div>
+        <div class="q__stem">一棵 7 阶 B 树中，非根非叶结点最少含有<strong>____</strong>个关键字。</div>
+        <div class="fillrow"><input type="text" placeholder="填写个数"><button class="btn btn--main" type="button">判分</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：3</div>
+          <div class="exp"><p>最少子树数 ⌈7/2⌉=4，关键字数 = 子树数−1 = <b>3</b>。所以 7 阶 B 树非根结点关键字数为 3～6 个。</p></div>
+          <div class="qfig" data-arr="最少3,最多6" data-mark="0">
+            <div class="qfig__cap">图 9-42　7 阶 B 树：⌈7/2⌉−1 = 3 个下限，7−1 = 6 个上限</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="choice" data-answer="B">
+        <div class="q__top"><span class="q__no">Q33</span><span class="q__type q__type--choice">选择</span><span class="q__from">9.3.4</span></div>
+        <div class="q__stem">与 B 树相比，B+ 树的显著特点是（　　）。</div>
+        <div class="opts">
+          <button class="opt" type="button"><b>A</b><span>非叶结点存放全部关键字</span></button>
+          <button class="opt" type="button"><b>B</b><span>所有关键字都在叶子，叶子按大小链接成链表</span></button>
+          <button class="opt" type="button"><b>C</b><span>叶子不在同一层</span></button>
+          <button class="opt" type="button"><b>D</b><span>不支持范围查找</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：B</div>
+          <div class="exp"><p>B+ 树把全部关键字放在叶子，并把叶子串成有序链表；非叶结点只是索引。范围查询只要找到起点后沿叶子链表扫即可。</p></div>
+          <div class="qfig" data-tree="30(15(5,20),50(40,60))" data-box="1" data-mark="5,20,40,60">
+            <div class="qfig__cap">图 9-43　B+ 树的查找最终都落到叶子；叶子之间可以顺序链接</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="fill" data-answer="索引|索引作用|索引结点">
+        <div class="q__top"><span class="q__no">Q34</span><span class="q__type q__type--fill">填空</span><span class="q__from">9.3.4</span></div>
+        <div class="q__stem">B+ 树的非叶结点只起<strong>____</strong>作用，不存放记录的实际存储地址。</div>
+        <div class="fillrow"><input type="text" placeholder="填写答案"><button class="btn btn--main" type="button">判分</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：索引</div>
+          <div class="exp"><p>非叶结点只保存“往哪个孩子走”的分界关键字，真正记录（或记录指针）都在叶子上。</p></div>
+          <div class="qfig" data-tree="30(15,50)" data-box="1" data-mark="30">
+            <div class="qfig__cap">图 9-44　30 只是分界：&lt;30 走左，≥30 走右，真正数据在叶子</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="fill" data-answer="50">
+        <div class="q__top"><span class="q__no">Q35</span><span class="q__type q__type--calc">计算</span><span class="q__from">9.3.3</span></div>
+        <div class="q__stem">向空 3 阶 B 树依次插入 65、24、50、38，最终根结点中的关键字是<strong>____</strong>。</div>
+        <div class="fillrow"><input type="text" placeholder="填写关键字"><button class="btn btn--main" type="button">判分</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：50</div>
+          <div class="exp"><p>[65] → [24,65] → 插入 50 后溢出 [24,50,65]，中间关键字 50 上移成根，24、65 分成两个孩子；插入 38 并入左孩子得 [24,38]。</p></div>
+          <div class="qfig" data-tree='50("24,38",65)' data-box="1" data-mark="50">
+            <div class="qfig__cap">图 9-45　3 阶 B 树：根 50，左孩子 24,38，右孩子 65</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 9.4 ================= -->
+    <section class="sec" id="s8">
+      <div class="sec__no">9.4</div>
+      <h2>散列表查找</h2>
+      <p class="sec__lead">前面的方法都靠“比较”找位置；散列表换了个思路——用关键字直接算出地址，理想情况下一次就能取到记录。</p>
+
+      <h3>基本概念</h3>
+      <div class="grid">
+        <div class="card"><div class="card__t">散列函数</div><p>把关键字 key 映射为存储下标的函数 H(key)。</p></div>
+        <div class="card"><div class="card__t">散列地址</div><p>H(key) 算出的下标，就是记录应该存放的位置。</p></div>
+        <div class="card"><div class="card__t">冲突 / 同义词</div><p>不同关键字算出相同地址叫冲突；这些关键字互称同义词。</p></div>
+      </div>
+
+      <h3>常用散列函数</h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>方法</th><th>做法</th><th>特点</th></tr></thead>
+          <tbody>
+            <tr><td>直接定址法</td><td class="mono">H(key) = key 或 a·key+b</td><td>不产生冲突，但要求关键字连续、空间浪费大</td></tr>
+            <tr><td>除留余数法</td><td class="mono">H(key) = key % p</td><td>最常用；p 取不大于表长 m 的质数</td></tr>
+            <tr><td>数字分析法</td><td>取关键字中分布均匀的若干位</td><td>适合位数多、已知全部关键字的场合</td></tr>
+            <tr><td>平方取中法</td><td>key² 后取中间几位</td><td>让每一位都影响结果，分布较均匀</td></tr>
+            <tr><td>折叠法</td><td>把 key 分段相加</td><td>适合位数很多的关键字</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>冲突处理</h3>
+      <div class="grid grid--2">
+        <div class="card">
+          <div class="card__t">开放定址法 · 线性探测</div>
+          <p class="mono">H<sub>i</sub> = (H(key) + i) mod m　(i = 1,2,…)</p>
+          <p>冲突就往后找下一个空位，容易产生“堆积”。</p>
+        </div>
+        <div class="card">
+          <div class="card__t">开放定址法 · 二次探测</div>
+          <p class="mono">H<sub>i</sub> = (H(key) ± i²) mod m</p>
+          <p>探测序列 1, −1, 4, −4, 9, −9…，减少堆积，但不一定探遍全表。</p>
+        </div>
+        <div class="card" style="grid-column:1/-1">
+          <div class="card__t">链地址法（拉链法）</div>
+          <p>表头数组只存指针，所有散列地址相同的记录挂成一条单链表；冲突再多也只是链表变长，不占用别的地址。</p>
+          <div class="qfig" data-chain="11|0:11>22|3:36>14|4:81|5:16|7:7>40|8:8">
+            <div class="qfig__cap">图 9-46　同一关键字集合改用链地址法：0、3、7、8 号槽各挂两条同义词链</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="note note--key">
+        <b>装填因子：</b>α = 表中记录数 n ÷ 散列表长度 m。α 越大，冲突越多，ASL 越大。散列表的 ASL 主要取决于 α，而不是直接取决于 n。
+      </div>
+
+      <div class="anim9" id="hs9">
+        <div class="anim9__head">
+          <b>线性探测 · m = 11，H(key) = key % 11</b>
+          <span class="anim9__step js-step">01 / 11</span>
+        </div>
+        <div class="anim9__body">
+          <div class="anim9__stage js-stage"></div>
+          <div class="anim9__panel">
+            <div class="anim9__cap js-cap"></div>
+            <dl class="anim9__kv js-kv"></dl>
+          </div>
+        </div>
+        <div class="anim9__ctrl">
+          <button class="anim9__btn js-prev" type="button">上一步</button>
+          <button class="anim9__btn js-next" type="button">下一步</button>
+          <button class="anim9__btn js-play" type="button">自动播放</button>
+          <div class="anim9__dots js-dots"></div>
+        </div>
+      </div>
+      <div class="note">
+        <b>插入序列：</b>36, 7, 40, 11, 16, 81, 22, 8, 14。表长 m=11。注意 40、22、8、14 都要探测，14 甚至连续探测 3 次才找到空位。
+      </div>
+
+      <div class="q" data-type="choice" data-answer="C">
+        <div class="q__top"><span class="q__no">Q36</span><span class="q__type q__type--choice">选择</span><span class="q__from">9.4</span></div>
+        <div class="q__stem">散列表查找的基本思想是（　　）。</div>
+        <div class="opts">
+          <button class="opt" type="button"><b>A</b><span>把关键字排序后用折半查找</span></button>
+          <button class="opt" type="button"><b>B</b><span>从表头开始逐个比较</span></button>
+          <button class="opt" type="button"><b>C</b><span>由关键字通过散列函数直接计算存储地址</span></button>
+          <button class="opt" type="button"><b>D</b><span>按关键字建立二叉排序树</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：C</div>
+          <div class="exp"><p>散列表用 H(key) 直接算出地址，理想情况下不需要比较；发生冲突时才按约定规则继续探测或查链。</p></div>
+          <div class="qfig" data-arr="36,7,40,11,16,81,22,8,14" data-mark="0">
+            <div class="qfig__cap">图 9-47　关键字 36 → H(36)=36%11=3，直接落到 3 号地址</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="fill" data-answer="质数|素数|不大于m的质数|≤m的质数">
+        <div class="q__top"><span class="q__no">Q37</span><span class="q__type q__type--fill">填空</span><span class="q__from">9.4</span></div>
+        <div class="q__stem">采用除留余数法 H(key) = key % p 时，p 通常取<strong>____</strong>，以减少冲突。</div>
+        <div class="fillrow"><input type="text" placeholder="填写答案"><button class="btn btn--main" type="button">判分</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：不大于表长 m 的质数</div>
+          <div class="exp"><p>质数作模能减少关键字规律性造成的聚集；若 p 取 m 的因子，很多地址会永远取不到。</p></div>
+          <div class="qfig" data-arr="0,1,2,3,4,5,6,7,8,9,10" data-mark="7">
+            <div class="qfig__cap">图 9-48　m=11 是质数，H(key)=key%11 可以把地址均匀铺开到 0–10</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="choice" data-answer="B">
+        <div class="q__top"><span class="q__no">Q38</span><span class="q__type q__type--choice">选择</span><span class="q__from">9.4</span></div>
+        <div class="q__stem">线性探测法处理冲突时，第 i 次探测的地址公式是（　　）。</div>
+        <div class="opts">
+          <button class="opt" type="button"><b>A</b><span>(H(key) + i²) mod m</span></button>
+          <button class="opt" type="button"><b>B</b><span>(H(key) + i) mod m</span></button>
+          <button class="opt" type="button"><b>C</b><span>(H(key) − i) mod m</span></button>
+          <button class="opt" type="button"><b>D</b><span>H(key) × i mod m</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：B</div>
+          <div class="exp"><p>线性探测逐个往后挪：+1、+2、+3……并模 m 回到表头。二次探测才是 ±i²。</p></div>
+          <div class="qfig" data-arr="0,1,2,3,4,5,6,7,8,9,10" data-mark="7,8,9">
+            <div class="qfig__cap">图 9-49　H=7 冲突后依次探测 8、9、10…（到表尾回绕到 0）</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="fill" data-answer="n/m|记录数/表长|表中记录数/散列表长度|n÷m">
+        <div class="q__top"><span class="q__no">Q39</span><span class="q__type q__type--fill">填空</span><span class="q__from">9.4</span></div>
+        <div class="q__stem">散列表的装填因子 α = <strong>____</strong>，它直接影响冲突的多少和平均查找长度。</div>
+        <div class="fillrow"><input type="text" placeholder="填写答案"><button class="btn btn--main" type="button">判分</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：n / m（记录数 ÷ 表长）</div>
+          <div class="exp"><p>α 越大表越满，冲突概率越高，ASL 越大。散列表 ASL 主要随 α 变化，而不直接随 n 变化。</p></div>
+          <div class="qfig" data-arr="n=9,m=11,α≈0.82" data-mark="2">
+            <div class="qfig__cap">图 9-50　本例 9 个记录、表长 11，装填因子 α = 9/11 ≈ 0.82</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="fill" data-answer="15/9|5/3|15/9≈1.67|1.67">
+        <div class="q__top"><span class="q__no">Q40</span><span class="q__type q__type--calc">计算</span><span class="q__from">9.4</span></div>
+        <div class="q__stem">按图 9-51 的线性探测结果，9 个记录查找成功的平均查找长度 ASL = <strong>____</strong>（用分数表示）。</div>
+        <div class="fillrow"><input type="text" placeholder="如 15/9"><button class="btn btn--main" type="button">判分</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：15/9 = 5/3 ≈ 1.67</div>
+          <div class="exp"><p>各记录比较次数：36(1)、7(1)、40(2)、11(1)、16(1)、81(1)、22(2)、8(2)、14(4)，总和 15，ASL = 15/9。</p></div>
+          <div class="qfig" data-hash="11|0:11,1:22,3:36,4:81,5:16,6:14,7:7,8:40,9:8" data-mark="1,3,4,5,6,7,8,9,0">
+            <div class="qfig__cap">图 9-51　最终散列表：14 因连续冲突被放到 6 号位，比较了 4 次</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="fill" data-answer="1,-1,4,-4,9,-9|1，-1，4，-4，9，-9">
+        <div class="q__top"><span class="q__no">Q41</span><span class="q__type q__type--fill">填空</span><span class="q__from">9.4</span></div>
+        <div class="q__stem">二次探测法的探测增量序列（前 6 项）是<strong>____</strong>。</div>
+        <div class="fillrow"><input type="text" placeholder="用逗号分隔"><button class="btn btn--main" type="button">判分</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：1, −1, 4, −4, 9, −9</div>
+          <div class="exp"><p>即 ±1²、±2²、±3²……左右交替探测，能缓解线性探测的“堆积”问题。</p></div>
+          <div class="qfig" data-arr="+1,-1,+4,-4,+9,-9" data-mark="0,2,4">
+            <div class="qfig__cap">图 9-52　二次探测：先右后左，增量按平方增长</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="choice" data-answer="B">
+        <div class="q__top"><span class="q__no">Q42</span><span class="q__type q__type--choice">选择</span><span class="q__from">9.4</span></div>
+        <div class="q__stem">用链地址法处理冲突时，散列地址相同的所有记录（　　）。</div>
+        <div class="opts">
+          <button class="opt" type="button"><b>A</b><span>存放在相邻的地址中</span></button>
+          <button class="opt" type="button"><b>B</b><span>挂在与该地址对应的同一条单链表上</span></button>
+          <button class="opt" type="button"><b>C</b><span>只能保留一个，其余丢弃</span></button>
+          <button class="opt" type="button"><b>D</b><span>必须重新计算散列地址</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：B</div>
+          <div class="exp"><p>链地址法把同义词串成单链表，表头数组存链头指针。查找时先算地址，再在链表里顺序找。</p></div>
+          <div class="qfig" data-chain="11|0:11>22|3:36>14|4:81|5:16|7:7>40|8:8">
+            <div class="qfig__cap">图 9-53　0 号槽：11 → 22；3 号槽：36 → 14，同义词各成一条链</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q" data-type="fill" data-answer="(pos+1)%m|(pos+1)%m;|（pos+1）%m">
+        <div class="q__top"><span class="q__no">Q43</span><span class="q__type q__type--fill">代码填空</span><span class="q__from">9.4</span></div>
+        <div class="q__stem">线性探测查找中，若当前位置 <code>pos</code> 被占用且关键字不等，则下一个探测位置为 <code>pos = ____</code>。</div>
+        <div class="fillrow"><input type="text" placeholder="填写答案"><button class="btn btn--main" type="button">判分</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal" type="button">看答案</button></div>
+        <div class="ans">
+          <div class="ans__k">答案：(pos + 1) % m</div>
+          <div class="exp"><p><code>% m</code> 保证走到表尾后回到 0 号地址。循环最多 m 次；若整表探完仍无空位或未命中，则失败。</p></div>
+          <div class="qfig" data-hash="11|0:11,1:22,3:36,4:81,5:16,6:14,7:7,8:40,9:8" data-mark="10,0,1">
+            <div class="qfig__cap">图 9-54　10 号位之后回绕到 0、1，地址按 mod m 循环</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 小结 ================= -->
+    <section class="sec" id="s9">
+      <div class="sec__no">SUMMARY</div>
+      <h2>本章串讲：一张表选对方法</h2>
+      <p class="sec__lead">考试常把“适用条件 + ASL + 动态/静态”放在一起考。先看表是否有序、能否顺序存储，再决定用哪种查找。</p>
+
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>方法</th><th>前提</th><th>成功 ASL（等概率）</th><th>类型</th></tr></thead>
+          <tbody>
+            <tr><td>顺序查找</td><td>无序也可，顺序 / 链式均可</td><td class="mono">(n+1)/2</td><td>静态</td></tr>
+            <tr><td>折半查找</td><td>有序 + 顺序存储</td><td class="mono">≈ log₂(n+1) − 1</td><td>静态</td></tr>
+            <tr><td>分块查找</td><td>块间有序，块内可无序</td><td class="mono">索引 ASL + 块内 ASL</td><td>静态</td></tr>
+            <tr><td>二叉排序树</td><td>左小右大</td><td class="mono">与树形有关，O(log n)～O(n)</td><td>动态</td></tr>
+            <tr><td>平衡二叉树</td><td>|BF| ≤ 1</td><td class="mono">O(log n)</td><td>动态</td></tr>
+            <tr><td>B 树 / B+ 树</td><td>多路平衡，叶同层</td><td class="mono">O(log<sub>m</sub>n)</td><td>动态</td></tr>
+            <tr><td>散列表</td><td>设计散列函数 + 冲突处理</td><td class="mono">取决于装填因子 α</td><td>动态</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid grid--2">
+        <div class="card">
+          <div class="card__t">三个最容易错的点</div>
+          <ul class="tight">
+            <li>折半查找必须<b>有序 + 顺序存储</b>，链表不行。</li>
+            <li>BST 的“左小右大”针对<b>整棵子树</b>，不是左右孩子。</li>
+            <li>散列表 ASL 主要看<b>装填因子</b>，不是只看 n。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card__t">计算题套路</div>
+          <ul class="tight">
+            <li>先画结构（判定树 / BST / 散列表）。</li>
+            <li>标出每个记录的<b>比较次数</b>或层数。</li>
+            <li>等概率时直接求平均：ΣC<sub>i</sub> / n。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot">第 9 章 查找 · 讲义与练习　|　顺序 → 折半 → 分块 → 树表 → 散列</footer>
+  </main>
+</div>
+
+<a class="totop" id="totop" href="#s1" aria-label="回到顶部">↑</a>
+
+<script>
+/* ============ 静态图渲染：data-arr / data-tree / data-hash / data-chain ============ */
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function nums(v) {
+    if (!v) return [];
+    return String(v).split(',').map(function (x) { return x.trim(); }).filter(function (x) { return x !== ''; });
+  }
+  function ints(v) {
+    return nums(v).map(Number).filter(function (n) { return !isNaN(n); });
+  }
+
+  /* ---- 数组 / 分块 / 折半指针 ---- */
+  function arrSVG(items, o) {
+    o = o || {};
+    var pad = 12;
+    var hasLow = typeof o.low === 'number';
+    var hasHigh = typeof o.high === 'number';
+    var low = hasLow ? o.low : -1;
+    var high = hasHigh ? o.high : items.length;
+    var mid = typeof o.mid === 'number' ? o.mid : -1;
+    var hit = typeof o.hit === 'number' ? o.hit : -1;
+    var marks = o.mark || [];
+    var blocks = o.blocks || [];
+    var widths = items.map(function (c) {
+      var w = Math.max(34, c.t.length * 12 + 16);
+      if (c.sub) w = Math.max(w, c.sub.length * 8 + 16);
+      return w;
+    });
+    var sum = 0;
+    widths.forEach(function (w) { sum += w; });
+    if (sum + pad * 2 < 500) {
+      var add = (500 - pad * 2 - sum) / items.length;
+      widths = widths.map(function (w) { return w + add; });
+      sum += add * items.length;
+    }
+    var W = sum + pad * 2;
+    var top = blocks.length ? 22 : 8;
+    var hasPtr = hasLow || hasHigh || mid >= 0 || hit >= 0;
+    var H = top + 34 + (hasPtr ? 26 : 0) + 8;
+    var out = ['<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="' + NS + '" role="img">'];
+    var xs = [], x = pad;
+    items.forEach(function (c, i) {
+      var cls = 'is-range';
+      if (i < low || i > high) cls = 'is-dim';
+      if (marks.indexOf(i) >= 0) cls = 'is-mid';
+      if (i === mid) cls = 'is-mid';
+      if (i === hit) cls = 'is-hit';
+      xs.push(x + widths[i] / 2);
+      out.push('<g class="a9c ' + cls + '"><rect x="' + x + '" y="' + top + '" width="' + widths[i] + '" height="34" rx="6"/>');
+      if (c.sub) {
+        out.push('<text x="' + (x + widths[i] / 2) + '" y="' + (top + 13) + '">' + esc(c.t) + '</text>');
+        out.push('<text class="a9i" x="' + (x + widths[i] / 2) + '" y="' + (top + 26) + '">' + esc(c.sub) + '</text>');
+      } else {
+        out.push('<text x="' + (x + widths[i] / 2) + '" y="' + (top + 17) + '">' + esc(c.t) + '</text>');
+      }
+      out.push('</g>');
+      x += widths[i];
+    });
+    if (blocks.length) {
+      var bx = pad, bi = 0;
+      blocks.forEach(function (cnt, b) {
+        var w = 0;
+        for (var j = 0; j < cnt && bi + j < widths.length; j++) w += widths[bi + j];
+        out.push('<text x="' + (bx + w / 2) + '" y="9" style="font:9px var(--mono);fill:var(--ink-3);text-anchor:middle">块' + (b + 1) + '</text>');
+        out.push('<line x1="' + bx + '" y1="16" x2="' + (bx + w) + '" y2="16" stroke="#C9D4E0" stroke-width="1"/>');
+        bx += w; bi += cnt;
+      });
+    }
+    if (hasPtr) {
+      var tags = {};
+      function put(i, t) { if (i < 0 || i >= items.length) return; (tags[i] = tags[i] || []).push(t); }
+      if (hasLow) put(low, 'low');
+      if (hasHigh) put(high, 'high');
+      put(mid, 'mid');
+      put(hit, 'hit');
+      Object.keys(tags).forEach(function (k) {
+        var i = Number(k);
+        out.push('<text x="' + xs[i] + '" y="' + (top + 48) + '" style="font:9.5px var(--mono);fill:#0B7D6F;text-anchor:middle">' + tags[k].join('/') + '</text>');
+      });
+    }
+    out.push('</svg>');
+    return out.join('');
+  }
+
+  /* ---- 二叉树 / B 树结点 ---- */
+  function parseTree(str) {
+    var s = String(str || ''), i = 0;
+    function lab() {
+      while (s[i] === ' ') i++;
+      if (s[i] === '"') {
+        i++;
+        var st = i;
+        while (i < s.length && s[i] !== '"') i++;
+        var v = s.slice(st, i);
+        i++;
+        return v;
+      }
+      var st2 = i;
+      while (i < s.length && '(),'.indexOf(s[i]) < 0) i++;
+      return s.slice(st2, i).trim();
+    }
+    function node() {
+      var n = { v: lab(), l: null, r: null };
+      while (s[i] === ' ') i++;
+      if (s[i] === '(') {
+        i++;
+        n.l = (s[i] === ',') ? null : node();
+        if (s[i] === ',') i++;
+        n.r = (s[i] === ')') ? null : node();
+        if (s[i] === ')') i++;
+      }
+      return n;
+    }
+    return node();
+  }
+
+  function treeSVG(spec, o) {
+    o = o || {};
+    var root = parseTree(spec);
+    var isBox = !!o.box;
+    var mark = o.mark || [], path = o.path || [];
+    var nodes = [], cursor = 0, maxD = 0;
+    var gapX = isBox ? 18 : 12;
+    function nw(l) { return isBox ? Math.max(44, l.length * 9 + 22) : 36; }
+    (function walk(n, d) {
+      if (!n || !n.v) return;
+      walk(n.l, d + 1);
+      n.w = nw(n.v); n.x = cursor + n.w / 2; n.d = d;
+      cursor += n.w + gapX;
+      if (d > maxD) maxD = d;
+      nodes.push(n);
+      walk(n.r, d + 1);
+    })(root, 0);
+    var gapY = isBox ? 60 : 54;
+    var topY = 24;
+    var W = Math.max(cursor + 8, 220);
+    var H = topY + maxD * gapY + 44;
+    nodes.forEach(function (n) { n.y = topY + n.d * gapY; });
+    var out = ['<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="' + NS + '" role="img">'];
+    nodes.forEach(function (n) {
+      [n.l, n.r].forEach(function (c) {
+        if (!c || !c.v) return;
+        var on = path.indexOf(n.v) >= 0 && path.indexOf(c.v) >= 0;
+        out.push('<line class="t9e' + (on ? ' is-path' : '') + '" x1="' + n.x + '" y1="' + (n.y + 15) + '" x2="' + c.x + '" y2="' + (c.y - 15) + '" stroke-linecap="round"/>');
+      });
+    });
+    nodes.forEach(function (n) {
+      var cls = 't9n';
+      if (path.indexOf(n.v) >= 0) cls += ' is-path';
+      if (mark.indexOf(n.v) >= 0) cls += ' is-hot';
+      out.push('<g class="' + cls + '">');
+      if (isBox) out.push('<rect class="bx" x="' + (n.x - n.w / 2) + '" y="' + (n.y - 15) + '" width="' + n.w + '" height="30" rx="7"/>');
+      else out.push('<circle cx="' + n.x + '" cy="' + n.y + '" r="17"/>');
+      out.push('<text x="' + n.x + '" y="' + n.y + '">' + esc(n.v) + '</text></g>');
+    });
+    out.push('</svg>');
+    return out.join('');
+  }
+
+  /* ---- 散列表 ---- */
+  function hashSVG(spec, o) {
+    o = o || {};
+    var parts = String(spec).split('|');
+    var m = Number(parts[0]) || 11;
+    var map = {};
+    nums(parts[1] || '').forEach(function (t) {
+      var p = t.split(':');
+      map[Number(p[0])] = p[1];
+    });
+    var mark = o.mark || [], probe = o.probe || [];
+    var add = typeof o.add === 'number' ? o.add : -1;
+    var pad = 10, cw = Math.floor(496 / m), ch = 34;
+    var W = m * cw + pad * 2, H = 62;
+    var out = ['<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="' + NS + '" role="img">',
+      '<text x="' + pad + '" y="10" style="font:9px var(--mono);fill:#6B7C8F">地址</text>'];
+    for (var i = 0; i < m; i++) {
+      var x = pad + i * cw;
+      var val = Object.prototype.hasOwnProperty.call(map, i) ? map[i] : '';
+      var cls = '';
+      if (i === add) cls = 'is-new';
+      else if (probe.indexOf(i) >= 0) cls = 'is-probe';
+      else if (mark.indexOf(i) >= 0) cls = val ? 'is-new' : 'is-probe';
+      if (!val && !cls) cls = 'is-empty';
+      out.push('<text class="a9i" x="' + (x + cw / 2) + '" y="24">' + i + '</text>');
+      out.push('<g class="h9c ' + cls + '"><rect x="' + (x + 1) + '" y="30" width="' + (cw - 2) + '" height="' + ch + '" rx="5"/>' +
+        '<text x="' + (x + cw / 2) + '" y="' + (30 + ch / 2) + '">' + (val || '—') + '</text></g>');
+    }
+    out.push('</svg>');
+    return out.join('');
+  }
+
+  /* ---- 拉链（链地址法） ---- */
+  function chainSVG(spec) {
+    var parts = String(spec).split('|');
+    var m = Number(parts[0]) || 11;
+    var lists = {};
+    nums(parts[1] || '').forEach(function (t) {
+      var p = t.split(':');
+      lists[Number(p[0])] = p[1].split('>');
+    });
+    var rowH = 26, pad = 10, bw = 34, bh = 20, nw = 52;
+    var W = 520, H = m * rowH + pad * 2;
+    var out = ['<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="' + NS + '" role="img">',
+      '<defs><marker id="ar9" markerWidth="8" markerHeight="8" refX="7" refY="3.5" orient="auto">' +
+      '<path d="M0,0 L7,3.5 L0,7 z" fill="#C9D4E0"/></marker></defs>'];
+    for (var i = 0; i < m; i++) {
+      var y = pad + i * rowH;
+      out.push('<g class="h9c"><rect x="' + pad + '" y="' + y + '" width="' + bw + '" height="' + bh + '" rx="5"/>' +
+        '<text x="' + (pad + bw / 2) + '" y="' + (y + bh / 2) + '">' + i + '</text></g>');
+      var list = lists[i];
+      if (list) {
+        var sx = pad + bw;
+        list.forEach(function (k, j) {
+          var nx = sx + 20 + j * (nw + 30);
+          out.push('<line x1="' + (sx + j * (nw + 30)) + '" y1="' + (y + bh / 2) + '" x2="' + (nx - 5) + '" y2="' + (y + bh / 2) +
+            '" stroke="#C9D4E0" stroke-width="1.4" marker-end="url(#ar9)"/>');
+          out.push('<g class="h9c"><rect x="' + nx + '" y="' + y + '" width="' + nw + '" height="' + bh + '" rx="5"/>' +
+            '<text x="' + (nx + nw / 2) + '" y="' + (y + bh / 2) + '">' + k + '</text></g>');
+        });
+      }
+    }
+    out.push('</svg>');
+    return out.join('');
+  }
+
+  function paint(box) {
+    var cap = box.querySelector('.qfig__cap');
+    var capHTML = cap ? cap.outerHTML : '';
+    var svg = '';
+    if (box.hasAttribute('data-tree')) {
+      svg = treeSVG(box.dataset.tree, { box: box.hasAttribute('data-box'), mark: nums(box.dataset.mark), path: nums(box.dataset.path) });
+    } else if (box.hasAttribute('data-arr')) {
+      svg = arrSVG(nums(box.dataset.arr).map(function (t) {
+        var p = t.split('@');
+        return { t: p[0], sub: p.length > 1 ? '→' + p[1] : '' };
+      }), {
+        mark: ints(box.dataset.mark),
+        low: box.hasAttribute('data-low') ? Number(box.dataset.low) : undefined,
+        high: box.hasAttribute('data-high') ? Number(box.dataset.high) : undefined,
+        mid: box.hasAttribute('data-mid') ? Number(box.dataset.mid) : undefined,
+        hit: box.hasAttribute('data-hit') ? Number(box.dataset.hit) : undefined,
+        blocks: ints(box.dataset.blocks)
+      });
+    } else if (box.hasAttribute('data-hash')) {
+      svg = hashSVG(box.dataset.hash, { mark: ints(box.dataset.mark) });
+    } else if (box.hasAttribute('data-chain')) {
+      svg = chainSVG(box.dataset.chain);
+    }
+    if (svg) box.innerHTML = svg + capHTML;
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.qfig'), paint);
+})();
+</script>
+
+<script>
+/* ============ 判分 / 展开 / 重置 / 目录 ============ */
+(function () {
+  'use strict';
+  var qs = Array.prototype.slice.call(document.querySelectorAll('.q'));
+  var total = qs.length;
+  var done = new Set();
+  var scoreTxt = document.getElementById('scoreTxt');
+  var scoreFill = document.getElementById('scoreFill');
+  var btnAll = document.getElementById('btnAll');
+  var btnReset = document.getElementById('btnReset');
+
+  function norm(s) {
+    return String(s == null ? '' : s)
+      .replace(/\s+/g, '')
+      .replace(/[\u2212\u2013\u2014]/g, '-')
+      .replace(/[×xX]/g, '*')
+      .replace(/[，、；;]/g, ',')
+      .toLowerCase();
+  }
+  function updateScore() {
+    if (scoreTxt) scoreTxt.textContent = done.size + ' / ' + total;
+    if (scoreFill) scoreFill.style.width = (total ? (done.size / total) * 100 : 0) + '%';
+  }
+  function markDone(q, i) {
+    q.classList.add('is-done');
+    done.add(i);
+    updateScore();
+  }
+
+  qs.forEach(function (q, i) {
+    var type = q.dataset.type;
+    var answer = q.dataset.answer || '';
+    var verdict = q.querySelector('.verdict');
+    var reveal = q.querySelector('.js-reveal');
+    if (reveal) reveal.dataset.label = reveal.textContent.trim();
+
+    function open(right) {
+      q.classList.add('is-open');
+      markDone(q, i);
+      if (verdict) {
+        if (right === true) { verdict.textContent = '✓ 回答正确'; verdict.classList.remove('bad'); }
+        else if (right === false) { verdict.textContent = '✗ 再看解析'; verdict.classList.add('bad'); }
+      }
+      if (reveal) reveal.textContent = '收起';
+    }
+
+    if (type === 'choice') {
+      var opts = Array.prototype.slice.call(q.querySelectorAll('.opt'));
+      opts.forEach(function (opt) {
+        opt.addEventListener('click', function () {
+          if (q.dataset.locked === '1') return;
+          q.dataset.locked = '1';
+          var letter = opt.querySelector('b').textContent.trim();
+          opts.forEach(function (o) {
+            o.disabled = true;
+            var l = o.querySelector('b').textContent.trim();
+            if (l === answer) o.classList.add('is-key');
+            else if (l === letter) o.classList.add('is-bad');
+          });
+          open(letter === answer);
+        });
+      });
+    } else if (type === 'fill') {
+      var input = q.querySelector('.fillrow input');
+      var check = q.querySelector('.fillrow .btn');
+      var accept = answer.split('|').map(norm);
+      if (input && check) {
+        check.addEventListener('click', function () {
+          var val = norm(input.value);
+          if (!val) { input.focus(); return; }
+          var right = accept.indexOf(val) !== -1;
+          input.classList.toggle('is-ok', right);
+          input.classList.toggle('is-bad', !right);
+          open(right);
+        });
+        input.addEventListener('keydown', function (e) { if (e.key === 'Enter') check.click(); });
+      }
+    }
+
+    if (reveal) {
+      reveal.addEventListener('click', function () {
+        var willOpen = !q.classList.contains('is-open');
+        q.classList.toggle('is-open', willOpen);
+        if (willOpen) markDone(q, i);
+        reveal.textContent = willOpen ? '收起' : (reveal.dataset.label || '看答案');
+      });
+    }
+  });
+
+  if (btnAll) {
+    btnAll.addEventListener('click', function () {
+      var anyClosed = qs.some(function (q) { return !q.classList.contains('is-open'); });
+      qs.forEach(function (q, i) {
+        q.classList.toggle('is-open', anyClosed);
+        var r = q.querySelector('.js-reveal');
+        if (anyClosed) { markDone(q, i); if (r) r.textContent = '收起'; }
+        else if (r) r.textContent = r.dataset.label || '看答案';
+      });
+      btnAll.textContent = anyClosed ? '收起全部答案' : '显示全部答案';
+    });
+  }
+
+  if (btnReset) {
+    btnReset.addEventListener('click', function () {
+      done.clear();
+      qs.forEach(function (q) {
+        q.classList.remove('is-open', 'is-done');
+        delete q.dataset.locked;
+        var r = q.querySelector('.js-reveal');
+        if (r) r.textContent = r.dataset.label || '看答案';
+        var v = q.querySelector('.verdict');
+        if (v) { v.textContent = ''; v.classList.remove('bad'); }
+        var input = q.querySelector('.fillrow input');
+        if (input) { input.value = ''; input.classList.remove('is-ok', 'is-bad'); }
+        Array.prototype.forEach.call(q.querySelectorAll('.opt'), function (o) {
+          o.disabled = false;
+          o.classList.remove('is-key', 'is-bad', 'is-sel');
+        });
+      });
+      if (btnAll) btnAll.textContent = '显示全部答案';
+      updateScore();
+    });
+  }
+
+  updateScore();
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+  var sections = links.map(function (a) { return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var id = '#' + en.target.id;
+        links.forEach(function (a) {
+          var on = a.getAttribute('href') === id;
+          a.classList.toggle('is-on', on);
+          if (on && a.parentNode.scrollWidth > a.parentNode.clientWidth + 4) {
+            a.scrollIntoView({ block: 'nearest', inline: 'center' });
+          }
+        });
+      });
+    }, { rootMargin: '-96px 0px -66% 0px', threshold: 0 });
+    sections.forEach(function (s) { io.observe(s); });
+  }
+
+  var top = document.getElementById('totop');
+  if (top) {
+    window.addEventListener('scroll', function () {
+      top.classList.toggle('is-on', window.scrollY > 420);
+    }, { passive: true });
+  }
+})();
+</script>
+
+<script>
+/* ============ 5 组逐步动画 ============ */
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function cellsOf(arr) { return arr.map(function (v) { return { t: String(v) }; }); }
+
+  /* ---- 复用的图元 ---- */
+  function aCell(x, y, w, h, txt, cls) {
+    return '<g class="a9c ' + cls + '"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="6"/>' +
+      '<text x="' + (x + w / 2) + '" y="' + (y + h / 2) + '">' + esc(txt) + '</text></g>';
+  }
+  function arrStage(items, s) {
+    var pad0 = 10, cw = 38, y = 14, h = 34;
+    var W = items.length * cw + pad0 * 2, H = y + h + 28;
+    var out = ['<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="' + NS + '" style="max-width:' + W + 'px;margin:0 auto">'];
+    var ptr = {};
+    items.forEach(function (c, i) {
+      var cls = 'is-range';
+      if (i < s.low || i > s.high) cls = 'is-dim';
+      if (i === s.mid) cls = 'is-mid';
+      if (typeof s.hit === 'number' && i === s.hit) cls = 'is-hit';
+      out.push(aCell(pad0 + i * cw + 2, y, cw - 4, h, c.t, cls));
+      if (i === s.low) (ptr[i] = ptr[i] || []).push('low');
+      if (i === s.high) (ptr[i] = ptr[i] || []).push('high');
+      if (i === s.mid) (ptr[i] = ptr[i] || []).push('mid');
+      if (typeof s.hit === 'number' && i === s.hit) (ptr[i] = ptr[i] || []).push('hit');
+    });
+    Object.keys(ptr).forEach(function (k) {
+      var i = Number(k);
+      out.push('<text x="' + (pad0 + i * cw + cw / 2) + '" y="' + (y + h + 16) + '" style="font:9.5px var(--mono);fill:#0B7D6F;text-anchor:middle">' + ptr[k].join('/') + '</text>');
+    });
+    out.push('</svg>');
+    return out.join('');
+  }
+  function parseTree(str) {
+    var s = String(str || ''), i = 0;
+    function lab() {
+      while (s[i] === ' ') i++;
+      if (s[i] === '"') {
+        i++; var st = i;
+        while (i < s.length && s[i] !== '"') i++;
+        var v = s.slice(st, i); i++; return v;
+      }
+      var st2 = i;
+      while (i < s.length && '(),'.indexOf(s[i]) < 0) i++;
+      return s.slice(st2, i).trim();
+    }
+    function node() {
+      var n = { v: lab(), l: null, r: null };
+      while (s[i] === ' ') i++;
+      if (s[i] === '(') {
+        i++;
+        n.l = (s[i] === ',') ? null : node();
+        if (s[i] === ',') i++;
+        n.r = (s[i] === ')') ? null : node();
+        if (s[i] === ')') i++;
+      }
+      return n;
+    }
+    return node();
+  }
+  function treeStage(spec, o) {
+    o = o || {};
+    var root = parseTree(spec);
+    var isBox = !!o.box;
+    var mark = o.mark || [], path = o.path || [];
+    var nodes = [], cursor = 0, maxD = 0;
+    var gapX = isBox ? 20 : 12;
+    function nw(l) { return isBox ? Math.max(46, l.length * 9 + 24) : 34; }
+    (function walk(n, d) {
+      if (!n || !n.v) return;
+      walk(n.l, d + 1);
+      n.w = nw(n.v); n.x = cursor + n.w / 2; n.d = d;
+      cursor += n.w + gapX;
+      if (d > maxD) maxD = d;
+      nodes.push(n);
+      walk(n.r, d + 1);
+    })(root, 0);
+    var gapY = isBox ? 62 : 54, topY = 22;
+    var W = Math.max(cursor + 8, 240);
+    var H = topY + maxD * gapY + 42;
+    nodes.forEach(function (n) { n.y = topY + n.d * gapY; });
+    var out = ['<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="' + NS + '" style="max-width:' + W + 'px;margin:0 auto">'];
+    nodes.forEach(function (n) {
+      [n.l, n.r].forEach(function (c) {
+        if (!c || !c.v) return;
+        var on = path.indexOf(n.v) >= 0 && path.indexOf(c.v) >= 0;
+        out.push('<line class="t9e' + (on ? ' is-path' : '') + '" x1="' + n.x + '" y1="' + (n.y + 14) + '" x2="' + c.x + '" y2="' + (c.y - 14) + '" stroke-linecap="round"/>');
+      });
+    });
+    nodes.forEach(function (n) {
+      var cls = 't9n';
+      if (path.indexOf(n.v) >= 0) cls += ' is-path';
+      if (mark.indexOf(n.v) >= 0) cls += ' is-hot';
+      out.push('<g class="' + cls + '">');
+      if (isBox) out.push('<rect class="bx" x="' + (n.x - n.w / 2) + '" y="' + (n.y - 15) + '" width="' + n.w + '" height="30" rx="7"/>');
+      else out.push('<circle cx="' + n.x + '" cy="' + n.y + '" r="16"/>');
+      out.push('<text x="' + n.x + '" y="' + n.y + '">' + esc(n.v) + '</text></g>');
+    });
+    out.push('</svg>');
+    return out.join('');
+  }
+  function hashStage(spec, o) {
+    o = o || {};
+    var parts = String(spec).split('|');
+    var m = Number(parts[0]) || 11;
+    var map = {};
+    (parts[1] ? parts[1].split(',') : []).forEach(function (t) {
+      var p = t.split(':');
+      map[Number(p[0])] = p[1];
+    });
+    var probe = o.probe || [], add = typeof o.add === 'number' ? o.add : -1;
+    var pad0 = 10, cw = Math.floor(496 / m), ch = 34, W = m * cw + pad0 * 2, H = 64;
+    var out = ['<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="' + NS + '" style="max-width:' + W + 'px;margin:0 auto">',
+      '<text x="' + pad0 + '" y="10" style="font:9px var(--mono);fill:#6B7C8F">地址</text>'];
+    for (var i = 0; i < m; i++) {
+      var x = pad0 + i * cw;
+      var val = Object.prototype.hasOwnProperty.call(map, i) ? map[i] : '';
+      var cls = '';
+      if (i === add) cls = 'is-new';
+      else if (probe.indexOf(i) >= 0) cls = 'is-probe';
+      if (!val && !cls) cls = 'is-empty';
+      out.push('<text class="a9i" x="' + (x + cw / 2) + '" y="24">' + i + '</text>');
+      out.push('<g class="h9c ' + cls + '"><rect x="' + (x + 1) + '" y="30" width="' + (cw - 2) + '" height="' + ch + '" rx="5"/>' +
+        '<text x="' + (x + cw / 2) + '" y="' + (30 + ch / 2) + '">' + (val || '—') + '</text></g>');
+    }
+    out.push('</svg>');
+    return out.join('');
+  }
+
+  function mount(root, SETS, render) {
+    if (!root) return;
+    var stage = root.querySelector('.js-stage');
+    var cap = root.querySelector('.js-cap');
+    var kv = root.querySelector('.js-kv');
+    var stepEl = root.querySelector('.js-step');
+    var dotsEl = root.querySelector('.js-dots');
+    var prev = root.querySelector('.js-prev');
+    var next = root.querySelector('.js-next');
+    var play = root.querySelector('.js-play');
+    var tabs = Array.prototype.slice.call(root.querySelectorAll('.js-ds'));
+    var si = 0, cur = 0, timer = null;
+    if (stage) { stage.style.display = 'flex'; stage.style.alignItems = 'center'; stage.style.justifyContent = 'center'; }
+
+    function data() { return SETS[si]; }
+    function stop() { if (timer) { clearInterval(timer); timer = null; if (play) play.textContent = '自动播放'; } }
+    function buildDots() {
+      dotsEl.innerHTML = '';
+      data().forEach(function (_, k) {
+        var d = document.createElement('button');
+        d.type = 'button';
+        d.className = 'anim9__dot';
+        d.dataset.i = k;
+        d.addEventListener('click', function () { stop(); go(k); });
+        dotsEl.appendChild(d);
+      });
+    }
+    function go(n) {
+      var D = data();
+      if (n < 0) n = 0;
+      if (n > D.length - 1) n = D.length - 1;
+      cur = n;
+      var s = D[cur];
+      stage.innerHTML = render(s, cur);
+      cap.innerHTML = s.cap;
+      kv.innerHTML = (s.kv || []).map(function (r) {
+        return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>';
+      }).join('');
+      stepEl.textContent = pad(cur + 1) + ' / ' + pad(D.length);
+      prev.disabled = cur === 0;
+      next.disabled = cur === D.length - 1;
+      Array.prototype.forEach.call(dotsEl.children, function (d, j) { d.classList.toggle('is-on', j === cur); });
+    }
+    if (prev) prev.addEventListener('click', function () { stop(); go(cur - 1); });
+    if (next) next.addEventListener('click', function () { stop(); go(cur + 1); });
+    if (play) play.addEventListener('click', function () {
+      if (timer) { stop(); return; }
+      if (cur >= data().length - 1) go(0);
+      play.textContent = '暂停';
+      timer = setInterval(function () {
+        if (cur >= data().length - 1) { stop(); return; }
+        go(cur + 1);
+      }, 1900);
+    });
+    tabs.forEach(function (btn, k) {
+      btn.addEventListener('click', function () {
+        if (Number(btn.dataset.ds) === si) return;
+        stop();
+        si = k;
+        tabs.forEach(function (b, j) { b.classList.toggle('is-on', j === si); });
+        buildDots();
+        go(0);
+      });
+    });
+    buildDots();
+    go(0);
+  }
+
+  /* ---------- 9.2.2 折半查找 ---------- */
+  var BS_ARR = cellsOf([7, 14, 18, 21, 23, 29, 31, 35, 38, 42, 46, 49, 52]);
+  var BS = [
+    [
+      { cap: '第 1 次比较：<b>mid = (0+12)/2 = 6</b>，r[6] = 31 &gt; 14，目标只可能在左半区，<b>high = 6−1 = 5</b>。',
+        kv: [['目标', '14'], ['low / high', '0 / 12'], ['mid', '6（31）'], ['比较次数', '1']], low: 0, high: 12, mid: 6 },
+      { cap: '第 2 次比较：mid = (0+5)/2 = 2，r[2] = 18 &gt; 14，继续向左，<b>high = 1</b>。',
+        kv: [['目标', '14'], ['low / high', '0 / 5'], ['mid', '2（18）'], ['比较次数', '2']], low: 0, high: 5, mid: 2 },
+      { cap: '第 3 次比较：mid = (0+1)/2 = 0，r[0] = 7 &lt; 14，转向右半区，<b>low = 1</b>。',
+        kv: [['目标', '14'], ['low / high', '0 / 1'], ['mid', '0（7）'], ['比较次数', '3']], low: 0, high: 1, mid: 0 },
+      { cap: '第 4 次比较：mid = (1+1)/2 = 1，r[1] = 14，<b>查找成功</b>，返回下标 1。',
+        kv: [['目标', '14'], ['low / high', '1 / 1'], ['mid', '1（14）'], ['结果', '成功 · 4 次']], low: 1, high: 1, mid: 1, hit: 1 }
+    ],
+    [
+      { cap: '第 1 次比较：mid = 6，r[6] = 31 &gt; 22，<b>high = 5</b>。',
+        kv: [['目标', '22'], ['low / high', '0 / 12'], ['mid', '6（31）'], ['比较次数', '1']], low: 0, high: 12, mid: 6 },
+      { cap: '第 2 次比较：mid = 2，r[2] = 18 &lt; 22，<b>low = 3</b>。',
+        kv: [['目标', '22'], ['low / high', '0 / 5'], ['mid', '2（18）'], ['比较次数', '2']], low: 0, high: 5, mid: 2 },
+      { cap: '第 3 次比较：mid = (3+5)/2 = 4，r[4] = 23 &gt; 22，<b>high = 3</b>。',
+        kv: [['目标', '22'], ['low / high', '3 / 5'], ['mid', '4（23）'], ['比较次数', '3']], low: 3, high: 5, mid: 4 },
+      { cap: '第 4 次比较：mid = 3，r[3] = 21 &lt; 22，<b>low = 4</b>。',
+        kv: [['目标', '22'], ['low / high', '3 / 3'], ['mid', '3（21）'], ['比较次数', '4']], low: 3, high: 3, mid: 3 },
+      { cap: '此时 <b>low = 4 &gt; high = 3</b>，区间已空，<b>查找失败</b>。失败也需要 4 次比较。',
+        kv: [['目标', '22'], ['low / high', '4 / 3'], ['区间', '空 → 失败'], ['比较次数', '4']], low: 4, high: 3, mid: -1 }
+    ]
+  ];
+  (function () {
+    var root = document.getElementById('bs9');
+    if (!root) return;
+    mount(root, BS, function (s) { return arrStage(BS_ARR, s); });
+  })();
+
+  /* ---------- 9.2.2 判定树 ---------- */
+  var DT_TREE = '31(18(7(,14),23(21,29)),42(35(,38),49(46,52)))';
+  var DT = [
+    { cap: '从根 <b>31</b> 开始：22 &lt; 31，走<b>左</b>子树。',
+      kv: [['当前结点', '31'], ['判断', '22 &lt; 31 → 左'], ['累计比较', '1']], path: ['31'], mark: ['31'] },
+    { cap: '到达 <b>18</b>：22 &gt; 18，走<b>右</b>子树。',
+      kv: [['当前结点', '18'], ['判断', '22 &gt; 18 → 右'], ['累计比较', '2']], path: ['31', '18'], mark: ['18'] },
+    { cap: '到达 <b>23</b>：22 &lt; 23，走<b>左</b>子树。',
+      kv: [['当前结点', '23'], ['判断', '22 &lt; 23 → 左'], ['累计比较', '3']], path: ['31', '18', '23'], mark: ['23'] },
+    { cap: '到达 <b>21</b>：22 &gt; 21，应走<b>右</b>子树。',
+      kv: [['当前结点', '21'], ['判断', '22 &gt; 21 → 右'], ['累计比较', '4']], path: ['31', '18', '23', '21'], mark: ['21'] },
+    { cap: '21 的右孩子是空指针，<b>查找失败</b>。失败时比较次数 = 路径上内部结点个数 = <b>4</b>。',
+      kv: [['结果', '失败'], ['路径', '31→18→23→21'], ['比较次数', '4']], path: ['31', '18', '23', '21'], mark: [] }
+  ];
+  (function () {
+    var root = document.getElementById('dt9');
+    if (!root) return;
+    mount(root, [DT], function (s) { return treeStage(DT_TREE, { path: s.path, mark: s.mark }); });
+  })();
+
+  /* ---------- 9.3.1 二叉排序树 ---------- */
+  var BST_FULL = '46(25(12,37(29,)),78(62(,70),))';
+  var BST = [
+    [
+      { cap: '插入 <b>46</b>：树为空，46 直接作为根结点。',
+        kv: [['插入', '46'], ['位置', '根'], ['中序', '46']], tree: '46', mark: ['46'] },
+      { cap: '插入 <b>25</b>：25 &lt; 46，成为 46 的<b>左孩子</b>。',
+        kv: [['插入', '25'], ['比较', '25 &lt; 46'], ['中序', '25, 46']], tree: '46(25,)', mark: ['25'] },
+      { cap: '插入 <b>78</b>：78 &gt; 46，成为 46 的<b>右孩子</b>。',
+        kv: [['插入', '78'], ['比较', '78 &gt; 46'], ['中序', '25, 46, 78']], tree: '46(25,78)', mark: ['78'] },
+      { cap: '插入 <b>62</b>：62 &gt; 46 → 右；62 &lt; 78 → 78 的左孩子。',
+        kv: [['插入', '62'], ['路径', '46 → 78 → 左'], ['中序', '25, 46, 62, 78']], tree: '46(25,78(62,))', mark: ['62'] },
+      { cap: '插入 <b>12</b>：12 &lt; 46 → 左；12 &lt; 25 → 25 的左孩子。',
+        kv: [['插入', '12'], ['路径', '46 → 25 → 左'], ['中序', '12, 25, 46, 62, 78']], tree: '46(25(12,),78(62,))', mark: ['12'] },
+      { cap: '插入 <b>37</b>：46 → 25 → 37 &gt; 25 走右，成为 25 的右孩子。',
+        kv: [['插入', '37'], ['路径', '46 → 25 → 右'], ['中序', '12, 25, 37, 46, 62, 78']], tree: '46(25(12,37),78(62,))', mark: ['37'] },
+      { cap: '插入 <b>70</b>：46 → 78 → 62，70 &gt; 62 成为 62 的右孩子。',
+        kv: [['插入', '70'], ['路径', '46 → 78 → 62 → 右'], ['中序', '12, 25, 37, 46, 62, 70, 78']], tree: '46(25(12,37),78(62,70))', mark: ['70'] },
+      { cap: '插入 <b>29</b>：46 → 25 → 37 → 29 &lt; 37，成为 37 的<b>左孩子</b>。',
+        kv: [['插入', '29'], ['路径', '46 → 25 → 37 → 左'], ['中序', '12, 25, 29, 37, 46, 62, 70, 78']], tree: BST_FULL, mark: ['29'] },
+      { cap: '建树完成：<b>中序遍历</b>得 12, 25, 29, 37, 46, 62, 70, 78，恰好有序——这就是 BST 最重要的性质。',
+        kv: [['结点数', '8'], ['中序序列', '12 25 29 37 46 62 70 78'], ['性质', '中序 = 升序']], tree: BST_FULL, mark: [] }
+    ],
+    [
+      { cap: '查 <b>35</b>：35 &lt; 46，进入左子树。',
+        kv: [['目标', '35'], ['当前', '46'], ['比较', '1']], path: ['46'], mark: ['46'] },
+      { cap: '35 &gt; 25，进入 25 的右子树。',
+        kv: [['目标', '35'], ['当前', '25'], ['比较', '2']], path: ['46', '25'], mark: ['25'] },
+      { cap: '35 &lt; 37，进入 37 的左子树。',
+        kv: [['目标', '35'], ['当前', '37'], ['比较', '3']], path: ['46', '25', '37'], mark: ['37'] },
+      { cap: '35 &gt; 29，应进入 29 的右子树，但右孩子为空 → <b>查找失败</b>（共比较 4 次）。',
+        kv: [['目标', '35'], ['当前', '29'], ['结果', '失败 · 4 次']], path: ['46', '25', '37', '29'], mark: [] },
+      { cap: '换查 <b>95</b>：95 &gt; 46，进入右子树。',
+        kv: [['目标', '95'], ['当前', '46'], ['比较', '1']], path: ['46'], mark: ['46'] },
+      { cap: '95 &gt; 78，右孩子为空 → <b>查找失败</b>（共比较 2 次）。可见同样失败，比较次数并不相同。',
+        kv: [['目标', '95'], ['当前', '78'], ['结果', '失败 · 2 次']], path: ['46', '78'], mark: [] }
+    ]
+  ];
+  (function () {
+    var root = document.getElementById('bst9');
+    if (!root) return;
+    mount(root, BST, function (s) { return treeStage(s.tree, { mark: s.mark, path: s.path }); });
+  })();
+
+  /* ---------- 9.3.3 3 阶 B 树插入 ---------- */
+  var BT = [
+    { cap: '插入 <b>65</b>：树为空，65 成为根结点（同时也是叶结点）。',
+      kv: [['插入', '65'], ['根结点', '[65]'], ['关键字数', '1 ≤ 2']], tree: '65', box: true, mark: ['65'] },
+    { cap: '插入 <b>24</b>：24 &lt; 65，放进同一个结点，结点内按升序排列。',
+      kv: [['插入', '24'], ['根结点', '[24, 65]'], ['关键字数', '2 = m−1']], tree: '"24,65"', box: true, mark: ['24'] },
+    { cap: '插入 <b>50</b>：结点变成 [24, 50, 65]，关键字数 3 &gt; m−1 = 2，<b>溢出，必须分裂</b>。',
+      kv: [['插入', '50'], ['临时结点', '[24, 50, 65]'], ['状态', '溢出 → 分裂']], tree: '"24,50,65"', box: true, mark: ['50'] },
+    { cap: '分裂：中间关键字 <b>50 上移</b>成为新的根，左半 [24]、右半 [65] 各成一个结点。',
+      kv: [['上移关键字', '50'], ['左孩子', '[24]'], ['右孩子', '[65]']], tree: '50("24",65)', box: true, mark: ['50'] },
+    { cap: '插入 <b>38</b>：38 &lt; 50 进左孩子，得 [24, 38]，关键字数 2 不溢出，<b>插入完成</b>。',
+      kv: [['插入', '38'], ['左孩子', '[24, 38]'], ['根', '[50]']], tree: '50("24,38",65)', box: true, mark: ['38'] }
+  ];
+  (function () {
+    var root = document.getElementById('bt9');
+    if (!root) return;
+    mount(root, [BT], function (s) { return treeStage(s.tree, { box: true, mark: s.mark }); });
+  })();
+
+  /* ---------- 9.4 线性探测 ---------- */
+  var HS = [
+    { cap: '表长 m = 11，散列函数 <b>H(key) = key % 11</b>。初始时 11 个槽全部为空。',
+      kv: [['m', '11'], ['H(k)', 'k % 11'], ['已插入', '0 / 9']], tbl: '', probe: [] },
+    { cap: '插入 <b>36</b>：H(36) = 36 % 11 = <b>3</b>，3 号槽为空，直接放入。',
+      kv: [['插入键', '36'], ['H(36)', '3'], ['比较次数', '1']], tbl: '3:36', add: 3 },
+    { cap: '插入 <b>7</b>：H(7) = <b>7</b>，7 号槽空，直接放入。',
+      kv: [['插入键', '7'], ['H(7)', '7'], ['比较次数', '1']], tbl: '3:36,7:7', add: 7 },
+    { cap: '插入 <b>40</b>：H(40) = 7 已被 7 占用，<b>冲突</b>！线性探测下一个 (7+1)%11 = <b>8</b> 空，放入。',
+      kv: [['插入键', '40'], ['H(40)', '7（冲突）'], ['比较次数', '2']], tbl: '3:36,7:7,8:40', probe: [7], add: 8 },
+    { cap: '插入 <b>11</b>：H(11) = <b>0</b>，0 号槽空，放入。',
+      kv: [['插入键', '11'], ['H(11)', '0'], ['比较次数', '1']], tbl: '0:11,3:36,7:7,8:40', add: 0 },
+    { cap: '插入 <b>16</b>：H(16) = <b>5</b>，5 号槽空，放入。',
+      kv: [['插入键', '16'], ['H(16)', '5'], ['比较次数', '1']], tbl: '0:11,3:36,5:16,7:7,8:40', add: 5 },
+    { cap: '插入 <b>81</b>：H(81) = <b>4</b>，4 号槽空，放入。',
+      kv: [['插入键', '81'], ['H(81)', '4'], ['比较次数', '1']], tbl: '0:11,3:36,4:81,5:16,7:7,8:40', add: 4 },
+    { cap: '插入 <b>22</b>：H(22) = 0 已被 11 占用 → 探测 1 号槽为空，放入（比较 2 次）。',
+      kv: [['插入键', '22'], ['H(22)', '0（冲突）'], ['比较次数', '2']], tbl: '0:11,1:22,3:36,4:81,5:16,7:7,8:40', probe: [0], add: 1 },
+    { cap: '插入 <b>8</b>：H(8) = 8 已被 40 占用 → 探测 9 号槽为空，放入（比较 2 次）。',
+      kv: [['插入键', '8'], ['H(8)', '8（冲突）'], ['比较次数', '2']], tbl: '0:11,1:22,3:36,4:81,5:16,7:7,8:40,9:8', probe: [8], add: 9 },
+    { cap: '插入 <b>14</b>：H(14) = 3 被 36 占 → 4 被 81 占 → 5 被 16 占 → <b>6</b> 空，放入。连续探测 3 次，比较 4 次。',
+      kv: [['插入键', '14'], ['探测序列', '3 → 4 → 5 → 6'], ['比较次数', '4']],
+      tbl: '0:11,1:22,3:36,4:81,5:16,6:14,7:7,8:40,9:8', probe: [3, 4, 5], add: 6 },
+    { cap: '9 个记录全部插入。比较次数 1+1+2+1+1+1+2+2+4 = 15，故 <b>ASL = 15/9 = 5/3 ≈ 1.67</b>；装填因子 α = 9/11 ≈ 0.82。',
+      kv: [['总比较次数', '15'], ['ASL', '15/9 ≈ 1.67'], ['装填因子 α', '9/11 ≈ 0.82']],
+      tbl: '0:11,1:22,3:36,4:81,5:16,6:14,7:7,8:40,9:8' }
+  ];
+  (function () {
+    var root = document.getElementById('hs9');
+    if (!root) return;
+    mount(root, [HS], function (s) {
+      return hashStage('11|' + (s.tbl || ''), { probe: s.probe || [], add: s.add });
+    });
+  })();
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,2716 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F6F8">
+<title>第7章 树和二叉树 · 讲义与练习</title>
+<style>
+:root{
+  --bg:#F4F6F9; --surface:#FFFFFF; --surface-2:#EDF1F5;
+  --ink:#16202B; --ink-2:#47576A; --ink-3:#6B7C8F;
+  --line:#E2E8EF; --line-2:#C9D4E0;
+  --accent:#0B7D6F; --accent-dim:rgba(11,125,111,.10);
+  --key:#B26A00; --ok:#1A7F4B; --err:#C0392B; --def:#0A66C2; --exam:#9B1FA8;
+  --mono:'JetBrains Mono','Cascadia Code',Consolas,'SF Mono',monospace;
+  --radius:14px; --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -18px rgba(16,24,40,.25);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.75 'Microsoft YaHei UI','PingFang SC','Noto Sans SC',system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{margin:0;line-height:1.35}
+p{margin:.55em 0}
+code,kbd,.mono{font-family:var(--mono);font-variant-ligatures:none}
+a{color:var(--accent);text-decoration:none}
+
+/* ---------- 顶栏 ---------- */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  display:flex;align-items:center;gap:14px;
+  padding:10px 20px;padding-top:max(10px,env(safe-area-inset-top));
+  background:rgba(248,250,252,.88);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+.brand__ch{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--accent);text-transform:uppercase}
+.brand__t{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar__sp{flex:1}
+.score{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;color:var(--ink-2)}
+.score__bar{width:96px;height:5px;background:var(--line);border-radius:5px;overflow:hidden}
+.score__fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#16A896);transition:width .35s ease}
+.tbtn{
+  font:inherit;font-size:12.5px;padding:6px 11px;border-radius:8px;cursor:pointer;
+  background:var(--surface);border:1px solid var(--line-2);color:var(--ink-2);
+  white-space:nowrap;transition:.16s;
+}
+.tbtn:hover{border-color:var(--accent);color:var(--accent)}
+.tbtn--ghost{background:transparent}
+
+/* ---------- 布局 ---------- */
+.layout{display:grid;grid-template-columns:246px minmax(0,1fr);gap:0;align-items:start}
+.toc{
+  position:sticky;top:57px;height:calc(100vh - 57px);overflow-y:auto;
+  padding:20px 12px 36px;border-right:1px solid var(--line);
+}
+.toc__t{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--ink-3);padding:0 10px 8px}
+.toc a{
+  display:flex;gap:9px;align-items:baseline;
+  padding:7px 10px;border-radius:8px;color:var(--ink-2);font-size:13.5px;
+  border:1px solid transparent;
+}
+.toc a b{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--ink-3);min-width:22px}
+.toc a:hover{background:var(--surface);border-color:var(--line);color:var(--ink)}
+.toc a.is-on{background:var(--accent-dim);border-color:rgba(11,125,111,.24);color:var(--accent);font-weight:600}
+.toc a.is-on b{color:var(--accent)}
+main{min-width:0;padding:26px 40px 96px;max-width:1060px;margin:0 auto;width:100%}
+
+/* ---------- 章节 ---------- */
+.hero{padding:8px 0 22px;border-bottom:1px solid var(--line)}
+.hero h1{font-size:clamp(22px,4.2vw,30px);letter-spacing:-.01em}
+.hero p{color:var(--ink-2);font-size:14.5px;margin-top:8px}
+.hero__meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.chip{font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:99px;background:var(--surface);border:1px solid var(--line-2);color:var(--ink-2)}
+.sec{padding:30px 0 8px;border-bottom:1px solid var(--line);scroll-margin-top:72px}
+.sec:last-of-type{border-bottom:0}
+.sec__no{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;color:var(--accent);text-transform:uppercase}
+.sec h2{font-size:clamp(19px,3.4vw,24px);margin:4px 0 6px}
+.sec__lead{color:var(--ink-2);font-size:15px;max-width:74ch}
+h3{font-size:15.5px;margin:22px 0 8px;display:flex;align-items:center;gap:8px}
+h3::before{content:'';width:3px;height:15px;border-radius:2px;background:var(--accent)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin:14px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+.card__t{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--ink-3);text-transform:uppercase;margin-bottom:6px}
+.card p:first-of-type{margin-top:0}
+.card p:last-child{margin-bottom:0}
+.note{border-left:3px solid var(--accent);background:var(--accent-dim);border-radius:0 10px 10px 0;padding:12px 15px;margin:14px 0;font-size:14.5px}
+.note--warn{border-left-color:var(--err);background:rgba(192,57,43,.07)}
+.note--key{border-left-color:var(--key);background:rgba(178,106,0,.08)}
+.note b{color:var(--ink)}
+.tag{font-family:var(--mono);font-size:10.5px;padding:1px 7px;border-radius:5px;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}
+.fml{
+  font-family:var(--mono);font-size:14px;line-height:1.9;
+  background:#EFF4F8;border:1px solid var(--line);border-left:3px solid var(--key);
+  border-radius:0 10px 10px 0;padding:11px 14px;margin:12px 0;overflow-x:auto;white-space:pre-wrap;
+}
+.tbl-wrap{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:420px}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line)}
+th{background:var(--surface-2);font-weight:600;font-size:12.5px;color:var(--ink-2);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.mono,th.mono{font-family:var(--mono)}
+.hl{background:rgba(11,125,111,.13);border-radius:4px;padding:0 4px;font-weight:600}
+.hl--key{background:rgba(178,106,0,.16)}
+.hl--err{background:rgba(192,57,43,.13)}
+ul.tight{margin:.5em 0;padding-left:1.3em}
+ul.tight li{margin:.18em 0}
+ul.tight li::marker{color:var(--accent)}
+
+/* ---------- 练习 ---------- */
+.quiz{border-top:2px solid var(--line-2);margin-top:34px;padding-top:18px}
+.quiz__head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:6px}
+.quiz__head h2{font-size:clamp(18px,3.2vw,22px)}
+.quiz__hint{color:var(--ink-3);font-size:13px;margin:0 0 14px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 17px;margin:13px 0;box-shadow:var(--shadow);transition:border-color .18s}
+.q.is-done{border-color:rgba(26,127,75,.4)}
+.q__top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.q__no{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);letter-spacing:.08em}
+.q__type{font-family:var(--mono);font-size:10.5px;padding:1px 7px;border-radius:5px;background:var(--surface-2);color:var(--ink-2)}
+.q__type--fill{background:rgba(10,102,194,.10);color:var(--def)}
+.q__type--choice{background:rgba(11,125,111,.12);color:var(--accent)}
+.q__from{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);margin-left:auto}
+.q__stem{font-size:15px}
+.opts{display:grid;gap:8px;margin-top:11px}
+.opt{
+  display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;
+  font:inherit;font-size:14.5px;color:var(--ink);
+  background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;
+  cursor:pointer;transition:.15s;
+}
+.opt b{font-family:var(--mono);font-size:12px;color:var(--accent);padding-top:2px}
+.opt:hover{border-color:var(--line-2);background:var(--surface)}
+.opt.is-sel{border-color:var(--accent);background:var(--accent-dim)}
+.opt.is-key{border-color:var(--ok);background:rgba(26,127,75,.09)}
+.opt.is-key b{color:var(--ok)}
+.opt.is-bad{border-color:var(--err);background:rgba(192,57,43,.07)}
+.opt.is-bad b{color:var(--err)}
+.opt:disabled{cursor:default}
+.fillrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px;align-items:center}
+.fillrow input{
+  flex:1 1 180px;min-width:110px;padding:9px 12px;font:inherit;font-size:14.5px;
+  border:1px solid var(--line-2);border-radius:9px;background:var(--surface);color:var(--ink);
+}
+.fillrow input:focus{outline:2px solid var(--accent-dim);border-color:var(--accent)}
+.fillrow input.is-ok{border-color:var(--ok);background:rgba(26,127,75,.06)}
+.fillrow input.is-bad{border-color:var(--err);background:rgba(192,57,43,.05)}
+.q__type--open{background:rgba(155,31,168,.10);color:var(--exam)}
+.openbox{margin-top:11px}
+.openbox textarea{
+  width:100%;min-height:96px;padding:10px 12px;font:inherit;font-size:14.5px;line-height:1.7;
+  border:1px solid var(--line-2);border-radius:9px;background:var(--surface);color:var(--ink);resize:vertical;
+}
+.openbox textarea:focus{outline:2px solid var(--accent-dim);border-color:var(--accent)}
+.qa-code{
+  margin-top:8px;padding:12px 14px;max-height:340px;overflow:auto;
+  background:var(--surface-2);border:1px solid var(--line);border-radius:10px;
+  font-family:var(--mono);font-size:12.5px;line-height:1.65;color:var(--ink);white-space:pre;
+}
+.q__foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:11px}
+.cv-ed{margin-top:11px}
+.cv-ed__box{position:relative;height:200px;border:1px solid var(--line-2);border-radius:9px;background:var(--surface);overflow:hidden}
+.cv-ed__box:focus-within{outline:2px solid var(--accent-dim);border-color:var(--accent)}
+.cv-ed .cv-ed__hl,.cv-ed .cv-ed__ta{
+  position:absolute;inset:0;margin:0;padding:10px 12px;box-sizing:border-box;
+  font-family:var(--mono);font-size:12.8px;line-height:1.66;tab-size:4;
+  white-space:pre-wrap;overflow-wrap:break-word;overflow:auto;
+}
+.cv-ed .cv-ed__hl{pointer-events:none;color:var(--ink);background:transparent}
+.cv-ed .cv-ed__hl code{display:block}
+.cv-ed .cv-ed__ta{
+  width:100%;height:100%;border:0;border-radius:0;background:transparent;resize:none;outline:none;
+  color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--accent);
+  min-height:0;
+}
+.cv-k{color:#8b3fb8}
+.cv-t{color:#0b7d6f}
+.cv-s{color:#a9530a}
+.cv-n{color:#b26a00}
+.cv-c{color:#8b9089;font-style:italic}
+.cv-p{color:#7a7f76}
+.cv-o{color:#9b1fa8}
+.cv-ph{color:var(--ink-2);opacity:.55}
+.thr path{fill:none;stroke:#9b1fa8;stroke-width:1.6;stroke-dasharray:5 4;display:none}
+.n7legend{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:0 14px 8px;font-family:var(--mono);font-size:10.5px;color:var(--ink-3)}
+.n7legend span{display:inline-flex;align-items:center;gap:6px}
+.n7legend i{display:inline-block;width:18px;border-top:1.6px solid var(--line-2)}
+.n7legend i.thr{border-top:1.6px dashed #9b1fa8}
+.n7legend b.tg{color:#9b1fa8}
+.btn{
+  font:inherit;font-size:12.5px;padding:6px 12px;border-radius:8px;cursor:pointer;
+  background:var(--surface);border:1px solid var(--line-2);color:var(--ink-2);transition:.15s;
+}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn--main{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn--main:hover{background:#096B5F;color:#fff}
+.verdict{font-family:var(--mono);font-size:12px;color:var(--ok)}
+.verdict.bad{color:var(--err)}
+.ans{display:none;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line-2)}
+.q.is-open .ans{display:block}
+.ans__k{font-family:var(--mono);font-weight:700;color:var(--ok)}
+.ans__k.bad{color:var(--err)}
+.exp{font-size:14px;color:var(--ink-2);margin-top:6px}
+.exp p{margin:.45em 0}
+.exp b{color:var(--ink)}
+
+/* ---------- 页脚 / 回顶 ---------- */
+.foot{padding:30px 0 10px;color:var(--ink-3);font-size:12.5px;text-align:center}
+.totop{
+  position:fixed;right:18px;bottom:18px;z-index:30;width:42px;height:42px;border-radius:50%;
+  display:grid;place-items:center;background:var(--surface);border:1px solid var(--line-2);
+  color:var(--ink-2);box-shadow:0 6px 20px -10px rgba(16,24,40,.5);opacity:0;pointer-events:none;transition:.2s;
+}
+.totop.is-on{opacity:1;pointer-events:auto}
+
+/* ---------- 7.1 分步动画 ---------- */
+.anim7{margin:18px 0 6px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.anim7__head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fff,#F8FAFC)}
+.anim7__head b{font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;color:var(--ink-3);font-weight:600;text-transform:uppercase}
+.anim7__step{font-family:var(--mono);font-size:11px;color:var(--accent)}
+.anim7__body{display:grid;grid-template-columns:minmax(0,1fr) 240px}
+.anim7__stage{padding:4px 2px 0;background:radial-gradient(120% 95% at 32% 0%,rgba(11,125,111,.055),transparent 66%);min-width:0}
+.anim7__stage svg{display:block;width:100%;height:auto}
+.anim7__panel{border-left:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.anim7__cap{font-size:13.5px;line-height:1.62;color:var(--ink-2);min-height:84px}
+.anim7__cap b{color:var(--ink)}
+.anim7__kv{display:grid;gap:6px;margin:0;font-family:var(--mono);font-size:11.5px}
+.anim7__kv>div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding-bottom:4px}
+.anim7__kv dt{color:var(--ink-3);white-space:nowrap}
+.anim7__kv dd{margin:0;color:var(--ink);font-weight:600;text-align:right}
+.anim7__kv>div.is-hi dd{color:var(--accent)}
+.anim7__ctrl{display:flex;align-items:center;gap:7px;padding:9px 14px;border-top:1px solid var(--line);background:var(--bg)}
+.anim7__btn{font:inherit;font-size:12px;padding:5px 10px;border-radius:7px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);cursor:pointer;transition:.15s;white-space:nowrap}
+.anim7__btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.anim7__btn:disabled{opacity:.38;cursor:default}
+.anim7__dots{display:flex;flex-wrap:wrap;gap:5px;margin-left:auto}
+.anim7__dot{width:7px;height:7px;border-radius:50%;background:var(--line-2);border:0;padding:0;cursor:pointer;transition:.18s}
+.anim7__dot.is-on{background:var(--accent);transform:scale(1.4)}
+.anim7__dot.is-done{background:#9FC9C1}
+
+.n7-node circle{fill:#fff;stroke:var(--line-2);stroke-width:1.6;transition:fill .35s,stroke .35s,stroke-width .35s}
+.n7-node text{font-family:var(--mono);font-size:13px;fill:var(--ink-2);text-anchor:middle;dominant-baseline:central;transition:fill .3s}
+.n7-node{opacity:1;transition:opacity .35s}
+.n7-node.is-hot circle{fill:rgba(11,125,111,.13);stroke:var(--accent);stroke-width:2.6}
+.n7-node.is-hot text{fill:var(--accent);font-weight:700}
+.n7-node.is-leaf circle{fill:rgba(26,127,75,.09);stroke:var(--ok);stroke-width:2.2}
+.n7-node.is-leaf text{fill:var(--ok)}
+.n7-node text.n7tag{font-size:8.5px;fill:#9aa0a6;font-weight:400;dominant-baseline:auto}
+.n7-node text.n7tag.is-thr{fill:#9b1fa8;font-weight:700}
+.n7-node.is-hot text.n7tag{fill:#9aa0a6;font-weight:400}
+.n7-node.is-hot text.n7tag.is-thr{fill:#9b1fa8;font-weight:700}
+.n7-node.is-path circle{fill:rgba(178,106,0,.11);stroke:var(--key);stroke-width:2.6}
+.n7-node.is-path text{fill:var(--key);font-weight:700}
+.n7-node.is-path text.n7tag{fill:#9aa0a6;font-weight:400}
+.n7-node.is-path text.n7tag.is-thr{fill:#9b1fa8;font-weight:700}
+.n7-node.is-dim{opacity:.26}
+.n7-edge{stroke:var(--line-2);stroke-width:1.6;transition:stroke .3s,stroke-width .3s,opacity .3s}
+.n7-edge.is-hot{stroke:var(--accent);stroke-width:2.6}
+.n7-edge.is-path{stroke:var(--key);stroke-width:2.8;stroke-dasharray:5 4;animation:n7flow 1.1s linear infinite}
+.n7-edge.is-dim{opacity:.22}
+@keyframes n7flow{to{stroke-dashoffset:-18}}
+.n7-lv rect{fill:rgba(11,125,111,.05);opacity:0;transition:opacity .4s}
+.n7-lv.is-on rect{opacity:1}
+.n7-lv text{font-family:var(--mono);font-size:9.5px;fill:var(--ink-3);text-anchor:end;opacity:.7;transition:fill .3s,opacity .3s}
+.n7-lv.is-on text{fill:var(--accent);opacity:1}
+
+/* ---------- 7.7 存储结构静态图解 ---------- */
+.f7{margin:16px 0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.f7__head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fff,#F8FAFC)}
+.f7__head b{font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;color:var(--ink-3);font-weight:600;text-transform:uppercase}
+.f7__head span{font-family:var(--mono);font-size:10.5px;color:var(--accent)}
+.f7__stage{padding:10px 6px 4px;background:radial-gradient(120% 95% at 32% 0%,rgba(11,125,111,.055),transparent 66%)}
+.f7__stage svg{display:block;width:100%;height:auto}
+.f7__cap{padding:8px 14px 13px;font-size:13px;line-height:1.62;color:var(--ink-2)}
+.f7__cap b{color:var(--ink)}
+.f7-box{fill:#fff;stroke:var(--line-2);stroke-width:1.5}
+.f7-d{fill:rgba(11,125,111,.12);stroke:var(--accent);stroke-width:1.5}
+.f7-p{fill:rgba(178,106,0,.07);stroke:#c9a227;stroke-width:1.3}
+.f7-hit{fill:rgba(178,106,0,.28);stroke:var(--key);stroke-width:2}
+.f7-t{font-family:var(--mono);font-size:12px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.f7-t--k{fill:var(--accent);font-weight:700}
+.f7-t--p{fill:#8a6412;font-weight:600}
+.f7-null{font-family:var(--mono);font-size:11.5px;fill:#9aa0a6;text-anchor:middle;dominant-baseline:central}
+.f7-line{stroke:#8a94a6;stroke-width:1.4;fill:none}
+.f7-line--p{stroke:#c9a227;stroke-width:1.5;fill:none}
+.f7-lab{font-family:var(--mono);font-size:10.5px;fill:var(--ink-3);letter-spacing:.04em}
+.f7-idx{font-family:var(--mono);font-size:11px;fill:var(--ink-3);text-anchor:middle;dominant-baseline:central}
+
+/* 题目解析里的小树图 */
+.qfig{margin:10px 0 4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 6px 2px}
+.qfig svg{display:block;width:100%;height:auto;max-width:520px;margin:0 auto}
+.qfig__cap{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);text-align:center;padding:3px 6px 7px;line-height:1.6}
+.qfig__thr{stroke:var(--exam);stroke-width:1.6;stroke-dasharray:4 3;fill:none}
+.qfig__null{font-family:var(--mono);font-size:10px;fill:var(--ink-3);text-anchor:middle;dominant-baseline:central}
+.qfig__arrow{font-family:var(--mono);font-size:20px;fill:var(--accent);text-anchor:middle;dominant-baseline:central}
+
+@media (max-width: 760px){
+  .anim7__body{grid-template-columns:1fr}
+  .anim7__panel{border-left:0;border-top:1px solid var(--line);padding:12px 13px;gap:9px}
+  .anim7__cap{min-height:0;font-size:13px}
+  .anim7__stage{padding:0}
+  .anim7__ctrl{padding:8px 11px;gap:6px}
+  .anim7__btn{font-size:11.5px;padding:5px 8px}
+  .anim7__dots{gap:4px}
+  .anim7__dot{width:6px;height:6px}
+}
+
+/* ---------- 移动端 ---------- */
+@media (max-width: 900px){
+  body{font-size:15.5px}
+  .topbar{padding:9px 13px;gap:9px}
+  .brand__t{font-size:13.5px}
+  .score__bar{display:none}
+  .tbtn{padding:5px 8px;font-size:11.5px}
+  .tbtn__txt{display:none}
+  .layout{grid-template-columns:1fr}
+  .toc{
+    position:sticky;top:50px;z-index:30;height:auto;
+    display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;
+    padding:8px 12px;background:rgba(248,250,252,.94);backdrop-filter:blur(10px);
+    border-right:0;border-bottom:1px solid var(--line);
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  }
+  .toc::-webkit-scrollbar{display:none}
+  .toc__t{display:none}
+  .toc a{white-space:nowrap;padding:5px 10px;font-size:12.5px;border:1px solid var(--line);background:var(--surface)}
+  .toc a b{display:none}
+  main{padding:16px 14px 84px;max-width:none}
+  .hero{padding-bottom:16px}
+  .sec{padding:24px 0 6px;scroll-margin-top:104px}
+  .grid{grid-template-columns:1fr}
+  .q{padding:14px}
+  .opts{gap:7px}
+  .opt{font-size:14px;padding:9px 10px}
+  .q__from{display:none}
+  .fml{font-size:12.5px}
+  table{font-size:13px}
+  .totop{right:12px;bottom:12px;width:38px;height:38px}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand__ch">CH 07</span>
+    <span class="brand__t">树和二叉树</span>
+  </div>
+  <div class="topbar__sp"></div>
+  <div class="score">
+    <span id="scoreTxt">0 / 0</span>
+    <span class="score__bar"><span class="score__fill" id="scoreFill"></span></span>
+  </div>
+  <button class="tbtn" id="btnAll">显示全部答案</button>
+  <button class="tbtn tbtn--ghost" id="btnReset">重置<span class="tbtn__txt">作答</span></button>
+</header>
+
+<div class="layout">
+  <nav class="toc" id="toc">
+    <div class="toc__t">目录 · CONTENTS</div>
+    <a href="#s1"><b>7.1</b>树的概念和性质</a>
+    <a href="#s2"><b>7.2</b>二叉树的概念和性质</a>
+    <a href="#s3"><b>7.3</b>二叉树的存储结构</a>
+    <a href="#s4"><b>7.4</b>二叉树的遍历</a>
+    <a href="#s5"><b>7.5</b>二叉树的其他操作</a>
+    <a href="#s6"><b>7.6</b>线索二叉树</a>
+    <a href="#s7"><b>7.7</b>树的存储结构与算法</a>
+    <a href="#s8"><b>7.8</b>Huffman 树与编码</a>
+    <a href="#s9"><b>7.9</b>等价类问题</a>
+    <a href="#sum"><b>Σ</b>公式速查</a>
+  </nav>
+
+  <main>
+    <div class="hero">
+      <h1>第 7 章 · 树和二叉树</h1>
+      <p>按课件《第7章 树和二叉树（2026）》整理：9 个小节的知识主线 + 随堂测验 + 选择 / 填空练习。公式、性质、遍历、线索、Huffman 编码逐条对应课件原话，做题时可直接回查。</p>
+      <div class="hero__meta">
+        <span class="chip">9 节</span>
+        <span class="chip">59 题 · 选择 12 + 填空 32 + 大题 15（含代码 6）</span>
+        <span class="chip">点击选项即判分</span>
+        <span class="chip">手机 / 电脑自适应</span>
+      </div>
+    </div>
+
+    <!-- ============ 7.1 ============ -->
+    <section class="sec" id="s1">
+      <div class="sec__no">7.1</div>
+      <h2>树的概念和性质</h2>
+      <p class="sec__lead">树是 n（n ≥ 0）个结点的有限集合。n = 0 叫空树；非空树有且仅有一个根，其余结点可分成 m 个互不相交的子集，每个子集又是一棵树，称为根的子树。</p>
+
+      <h3>基本术语（考试就考这些词的准确定义）</h3>
+      <div class="grid">
+        <div class="card"><div class="card__t">度 Degree</div><p><strong>结点的度</strong>：该结点拥有的<strong>子树（孩子）个数</strong>，记作 degree。度为 0 的结点是<strong>叶子</strong>（终端结点），度不为 0 的是<strong>分支结点</strong>；树中所有结点度的<strong>最大值</strong>叫<strong>树的度</strong>，树的度为 m 时称为 m 叉树。</p></div>
+        <div class="card"><div class="card__t">关系</div><p>子树的根是该结点的<strong>孩子</strong>，该结点是孩子的<strong>双亲</strong>；同一双亲的孩子互为<strong>兄弟</strong>。</p></div>
+        <div class="card"><div class="card__t">路径 / 路径长度</div><p>从 A 到 B 经过的结点序列叫路径，路径上<strong>边的个数</strong>叫路径长度（不是结点个数）。</p></div>
+        <div class="card"><div class="card__t">层次 / 高度</div><p>根的层次是 <strong>1</strong>，孩子层次 = 双亲 + 1；树的高度 = 所有结点层次的<strong>最大值</strong>。</p></div>
+        <div class="card"><div class="card__t">有序树 / 无序树</div><p>各子树从左到右有序、交换后成为不同的树 → <strong>有序树</strong>；否则为无序树。</p></div>
+        <div class="card"><div class="card__t">森林 Forest</div><p>m（m ≥ 0）棵互不相交的树的集合。m = 1 退化成树，m = 0 是空森林。</p></div>
+      </div>
+
+      <h3>四条基本性质</h3>
+      <div class="fml">① 结点总数 = 所有结点的度之和 + 1        （每条边贡献一个"度"）
+② m 叉树第 i 层最多 m^(i-1) 个结点        （i ≥ 1）
+③ 高度为 h 的 m 叉树最多 (m^h - 1) / (m - 1) 个结点
+④ n 个结点的 m 叉树最小高度 = ⌈ log_m( n(m-1) + 1 ) ⌉</div>
+      <div class="note note--key"><b>怎么用 ②③：</b>「第 i 层最多」只问某一层，「高度为 h 最多」问整棵树累加。m = 2 时 ③ 退化成 2^h − 1，也就是二叉树性质 2。</div>
+
+      <div class="anim7" id="anim71">
+        <div class="anim7__head">
+          <b>动画 · 7.1 看懂这棵树</b>
+          <span class="anim7__step" id="a71step">01 / 11</span>
+        </div>
+        <div class="anim7__body">
+          <div class="anim7__stage">
+            <svg viewBox="0 0 520 322" role="img" aria-label="树的度、层次、路径与性质推导动画">
+              <g class="n7-lv" data-lv="1"><rect x="16" y="18" width="488" height="52" rx="10"/><text x="500" y="48">第1层</text></g>
+              <g class="n7-lv" data-lv="2"><rect x="16" y="94" width="488" height="52" rx="10"/><text x="500" y="124">第2层</text></g>
+              <g class="n7-lv" data-lv="3"><rect x="16" y="172" width="488" height="52" rx="10"/><text x="500" y="202">第3层</text></g>
+              <g class="n7-lv" data-lv="4"><rect x="16" y="250" width="488" height="52" rx="10"/><text x="500" y="280">第4层</text></g>
+
+              <g class="n7-edges">
+                <line class="n7-edge" data-e="A-B" x1="250" y1="44" x2="110" y2="120"/>
+                <line class="n7-edge" data-e="A-C" x1="250" y1="44" x2="250" y2="120"/>
+                <line class="n7-edge" data-e="A-D" x1="250" y1="44" x2="390" y2="120"/>
+                <line class="n7-edge" data-e="B-E" x1="110" y1="120" x2="55" y2="198"/>
+                <line class="n7-edge" data-e="B-F" x1="110" y1="120" x2="165" y2="198"/>
+                <line class="n7-edge" data-e="C-G" x1="250" y1="120" x2="300" y2="198"/>
+                <line class="n7-edge" data-e="G-H" x1="300" y1="198" x2="300" y2="276"/>
+              </g>
+
+              <g class="n7-node" data-n="A" transform="translate(250,44)"><circle r="18"/><text>A</text></g>
+              <g class="n7-node" data-n="B" transform="translate(110,120)"><circle r="18"/><text>B</text></g>
+              <g class="n7-node" data-n="C" transform="translate(250,120)"><circle r="18"/><text>C</text></g>
+              <g class="n7-node" data-n="D" transform="translate(390,120)"><circle r="18"/><text>D</text></g>
+              <g class="n7-node" data-n="E" transform="translate(55,198)"><circle r="18"/><text>E</text></g>
+              <g class="n7-node" data-n="F" transform="translate(165,198)"><circle r="18"/><text>F</text></g>
+              <g class="n7-node" data-n="G" transform="translate(300,198)"><circle r="18"/><text>G</text></g>
+              <g class="n7-node" data-n="H" transform="translate(300,276)"><circle r="18"/><text>H</text></g>
+            </svg>
+          </div>
+          <aside class="anim7__panel">
+            <p class="anim7__cap" id="a71cap" aria-live="polite">这棵树有 8 个结点，根是 A。点「下一步」，一步步看图上的高亮变化。</p>
+            <dl class="anim7__kv" id="a71kv"></dl>
+          </aside>
+        </div>
+        <div class="anim7__ctrl">
+          <button class="anim7__btn" id="a71prev">‹ 上一步</button>
+          <button class="anim7__btn" id="a71next">下一步 ›</button>
+          <button class="anim7__btn" id="a71play">自动播放</button>
+          <span class="anim7__dots" id="a71dots"></span>
+        </div>
+      </div>
+
+      <div class="note"><b>例（课件 5 叉树表）：</b>高度 1 → 最多 1 个；高度 2 → 1+5=6；高度 3 → 1+5+25=31；高度 4 → 156；高度 5 → 781。这正是 ③ 的累加结果。</div>
+
+      <!-- Q1 -->
+      <div class="q" data-type="fill" data-answer="19">
+        <div class="q__top"><span class="q__no">Q01</span><span class="q__type q__type--fill">填空</span><span class="q__from">7.1 性质 1</span></div>
+        <p class="q__stem">一棵树有 20 个结点，则这棵树中所有结点的度之和为 <span class="hl">____</span>。</p>
+        <div class="fillrow"><input type="text" inputmode="numeric" placeholder="填数字" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">19</span></div><div class="exp"><p>由性质 1：结点总数 = 度之和 + 1，所以度之和 = 20 − 1 = <b>19</b>。直观理解：除根以外每个结点都恰好被一条边"指进来"，每条边贡献 1 个度。</p></div></div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="q" data-type="choice" data-answer="C">
+        <div class="q__top"><span class="q__no">Q02</span><span class="q__type q__type--choice">选择</span><span class="q__from">7.1 性质 2</span></div>
+        <p class="q__stem">一棵三叉树中，第 4 层最多有（　　）个结点。</p>
+        <div class="opts">
+          <button class="opt"><b>A</b><span>12</span></button>
+          <button class="opt"><b>B</b><span>16</span></button>
+          <button class="opt"><b>C</b><span>27</span></button>
+          <button class="opt"><b>D</b><span>81</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">C</span></div><div class="exp"><p>第 i 层最多 m^(i−1) 个结点，m = 3、i = 4，所以最多 3³ = <b>27</b>。</p><p>易错：81 = 3⁴ 是把"第 4 层"当成了"前 4 层"；16 = 2⁴ 是套了二叉树的公式。看清叉数和层号再代。</p></div></div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="q" data-type="choice" data-answer="B">
+        <div class="q__top"><span class="q__no">Q03</span><span class="q__type q__type--choice">选择</span><span class="q__from">7.1 基本术语</span></div>
+        <p class="q__stem">下列关于树的术语的说法，正确的是（　　）。</p>
+        <div class="opts">
+          <button class="opt"><b>A</b><span>结点的度等于该结点的层次</span></button>
+          <button class="opt"><b>B</b><span>路径长度是路径上经过的边的个数</span></button>
+          <button class="opt"><b>C</b><span>树的高度等于所有结点度之和</span></button>
+          <button class="opt"><b>D</b><span>叶子结点是度为 1 的结点</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">B</span></div><div class="exp"><p>A 错：度是<strong>子树个数</strong>，层次是<strong>第几层</strong>，两者无关。B 对：路径长度数的是<strong>边</strong>，从根到第 3 层结点路径长度为 2。C 错：高度是最大层次；度之和 + 1 才是结点总数。D 错：度为 <b>0</b> 才是叶子。</p></div></div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="q" data-type="fill" data-answer="度|结点的度|度数|子树个数|子树数目|该结点的度">
+        <div class="q__top"><span class="q__no">Q04</span><span class="q__type q__type--fill">填空</span><span class="q__from">7.1 基本术语</span></div>
+        <p class="q__stem">结点拥有的子树个数称为该结点的 <span class="hl">____</span>；度为 0 的结点称为叶子结点。</p>
+        <div class="fillrow"><input type="text" placeholder="填术语" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">度</span></div><div class="exp"><p>考研原话：结点的<strong>度</strong> = 该结点拥有的子树个数。度为 0 的结点叫<strong>叶子结点</strong>（终端结点），度不为 0 的叫分支结点（非终端结点）。</p></div></div>
+      </div>
+
+      <!-- Q5 -->
+      <div class="q" data-type="fill" data-answer="路径长度|路径的长度|边数|边的个数|所经过的边数">
+        <div class="q__top"><span class="q__no">Q05</span><span class="q__type q__type--fill">填空</span><span class="q__from">7.1 基本术语</span></div>
+        <p class="q__stem">从根结点到某结点所经过的边的个数称为该结点的 <span class="hl">____</span>。</p>
+        <div class="fillrow"><input type="text" placeholder="填术语" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">路径长度</span></div><div class="exp"><p><strong>路径长度</strong>数的是<strong>边</strong>的个数，不是结点个数；从根到第 h 层结点的路径长度为 h − 1。另两个易混术语：<strong>高度</strong>（深度）= 结点最大层次，根为 1；<strong>树的度</strong> = 各结点度的最大值。</p></div></div>
+      </div>
+      <!-- 大题 7.1 -->
+      <div class="q" data-type="open">
+        <div class="q__top"><span class="q__no">Q06</span><span class="q__type q__type--open">应用大题</span><span class="q__from">7.1 综合计算</span></div>
+        <p class="q__stem">一棵树中度为 1、2、3 的结点数分别为 3、2、1，其余都是叶结点。求：(1) 叶结点数 n0；(2) 结点总数 n；(3) 边数 e。</p>
+        <div class="openbox"><textarea rows="4" placeholder="先自己算，写完再对照参考解答"></textarea></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看参考解答</button></div>
+        <div class="ans"><div>参考答案：<span class="ans__k">n0 = 5；n = 11；e = 10</span></div><div class="exp"><p>① 度之和 = 1×3 + 2×2 + 3×1 = 10；② 由性质「结点总数 = 度之和 + 1」得 <b>n = 11</b>；③ 非叶结点共 3 + 2 + 1 = 6，故 <b>n0 = 11 − 6 = 5</b>；④ 树的边数恒为 n − 1 = <b>10</b>。</p></div></div>
+      </div>
+
+    </section>
+
+    <!-- ============ 7.2 ============ -->
+    <section class="sec" id="s2">
+      <div class="sec__no">7.2</div>
+      <h2>二叉树的概念和性质</h2>
+      <p class="sec__lead">二叉树是 n（n ≥ 0）个结点的有限集合：或为空，或由一个根结点加上两棵互不相交的、分别称为左子树和右子树的二叉树组成。每个结点的<strong>度</strong>（度 = 该结点拥有的子树个数）只能是 0、1、2，而且<strong>二叉树是有序树</strong>——左右孩子不能互换。</p>
+
+      <h3>五种基本形态</h3>
+      <div class="grid">
+        <div class="card"><div class="card__t">① 空</div><p>一个结点都没有。</p></div>
+        <div class="card"><div class="card__t">② 只有根</div><p>左右子树都为空。</p></div>
+        <div class="card"><div class="card__t">③ 只有左子树</div><p>右子树为空。</p></div>
+        <div class="card"><div class="card__t">④ 只有右子树</div><p>左子树为空。</p></div>
+        <div class="card"><div class="card__t">⑤ 左右都有</div><p>度为 2 的形态。</p></div>
+      </div>
+
+      <h3>五条性质（必须背到能直接代）</h3>
+      <div class="fml">性质 1  第 i 层最多 2^(i-1) 个结点            （i ≥ 1）
+性质 2  高度为 h 的二叉树最多 2^h - 1 个结点
+性质 3  n0 = n2 + 1                          （叶子数 = 度为 2 的结点数 + 1）
+性质 4  n 个结点的完全二叉树高度 = ⌈log2(n+1)⌉ = ⌊log2 n⌋ + 1
+性质 5  完全二叉树按 1 开始编号：
+        双亲  ⌊i / 2⌋            （i > 1）
+        左孩子 2i               （2i ≤ n，否则无左孩子）
+        右孩子 2i + 1           （2i + 1 ≤ n，否则无右孩子）</div>
+
+      <div class="note note--key"><b>性质 3 的推导（课件原路）：</b>设结点总数为 n、度为 1 的结点数为 n1。结点总数 <span class="mono">n = n0 + n1 + n2</span>；再看度的总和 <span class="mono">n − 1 = n1 + 2·n2</span>。两式相减得 <span class="mono">n0 = n2 + 1</span>。这条性质在选择题里出现频率最高。</div>
+
+      <h3>满二叉树 与 完全二叉树</h3>
+      <div class="grid">
+        <div class="card"><div class="card__t">满二叉树 Full</div><p>高度为 h 且结点总数为 <strong>2^h − 1</strong>，每一层的结点数都达到最大。叶全在最底层，不存在度为 1 的结点。</p></div>
+        <div class="card"><div class="card__t">完全二叉树 Complete</div><p>前 h − 1 层都是满的，第 h 层的结点<strong>从左至右连续排列</strong>，中间不能空。满二叉树一定是完全二叉树，反之不然。</p></div>
+      </div>
+
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>n（结点数）</th><th>高度 h</th><th>推算</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">200</td><td class="mono">8</td><td>2⁷−1=127 &lt; 200 ≤ 255=2⁸−1 → ⌊log₂200⌋+1 = 7+1 = 8</td></tr>
+            <tr><td class="mono">1000</td><td class="mono">10</td><td>2⁹−1=511 &lt; 1000 ≤ 1023=2¹⁰−1 → 9+1 = 10</td></tr>
+            <tr><td class="mono">200 的最深一层</td><td class="mono">73</td><td>200 − (2⁷−1) = 200 − 127 = 73</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Q04 -->
+      <div class="q" data-type="fill" data-answer="10">
+        <div class="q__top"><span class="q__no">Q07</span><span class="q__type q__type--fill">填空</span><span class="q__from">7.2 性质 4</span></div>
+        <p class="q__stem">一棵有 1000 个结点的完全二叉树，其高度为 <span class="hl">____</span>。</p>
+        <div class="fillrow"><input type="text" inputmode="numeric" placeholder="填数字" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">10</span></div><div class="exp"><p>h = ⌊log₂1000⌋ + 1。因为 2⁹ = 512 ≤ 1000 &lt; 1024 = 2¹⁰，所以 ⌊log₂1000⌋ = 9，h = <b>10</b>。</p><p>也可用 2^(h−1) ≤ n ≤ 2^h − 1 卡区间：2⁹ = 512 ≤ 1000 ≤ 1023，故 h = 10。</p></div></div>
+      </div>
+
+      <!-- Q05 -->
+      <div class="q" data-type="fill" data-answer="11">
+        <div class="q__top"><span class="q__no">Q08</span><span class="q__type q__type--fill">填空</span><span class="q__from">7.2 性质 3</span></div>
+        <p class="q__stem">某二叉树中有 10 个度为 2 的结点，则该二叉树的叶子结点数为 <span class="hl">____</span>。</p>
+        <div class="fillrow"><input type="text" inputmode="numeric" placeholder="填数字" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">11</span></div><div class="exp"><p>性质 3：n0 = n2 + 1 = 10 + 1 = <b>11</b>。题目给的度为 1 的结点数根本用不上——这条性质与 n1 无关。</p></div></div>
+      </div>
+
+      <!-- Q06 -->
+      <div class="q" data-type="fill" data-answer="100">
+        <div class="q__top"><span class="q__no">Q09</span><span class="q__type q__type--fill">填空</span><span class="q__from">课件随堂测验</span></div>
+        <p class="q__stem">按从上到下、同一层从左到右、从 1 开始对完全二叉树编号，编号为 200 的结点的双亲编号为 <span class="hl">____</span>。</p>
+        <div class="fillrow"><input type="text" inputmode="numeric" placeholder="填数字" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">100</span></div><div class="exp"><p>性质 5：双亲编号 = ⌊i / 2⌋ = ⌊200 / 2⌋ = <b>100</b>。同时 100 的左孩子是 200、右孩子是 201。</p></div></div>
+      </div>
+
+      <!-- Q07 -->
+      <div class="q" data-type="fill" data-answer="73">
+        <div class="q__top"><span class="q__no">Q10</span><span class="q__type q__type--fill">填空</span><span class="q__from">课件随堂测验</span></div>
+        <p class="q__stem">一棵有 200 个结点的完全二叉树，高度为 <span class="hl">8</span>，则最深一层的结点数目为 <span class="hl">____</span>。</p>
+        <div class="fillrow"><input type="text" inputmode="numeric" placeholder="填数字" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">73</span></div><div class="exp"><p>高度 8 的完全二叉树，前 7 层是满的，共 2⁷ − 1 = 127 个结点。第 8 层结点数 = 200 − 127 = <b>73</b>。</p><p>检验：73 ≤ 128 = 2⁷，符合"最深层从左连续排列"的要求。</p></div></div>
+      </div>
+      <!-- 概念填空 -->
+      <div class="q" data-type="fill" data-answer="n2+1|n₂+1|n2 + 1">
+        <div class="q__top"><span class="q__no">Q11</span><span class="q__type q__type--fill">填空</span><span class="q__from">7.2 性质 3</span></div>
+        <p class="q__stem">设二叉树中叶子结点数为 n0、度为 2 的结点数为 n2，则 n0 = <span class="hl">____</span>。</p>
+        <div class="fillrow"><input type="text" placeholder="用 n2 表示" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">n2 + 1</span></div><div class="exp"><p>由 <span class="mono">n = n0 + n1 + n2</span> 与 <span class="mono">n − 1 = n1 + 2n2</span> 相减消去 n1，得 <b>n0 = n2 + 1</b>。与 n1 无关，这是选择题最高频的一条。</p></div></div>
+      </div>
+
+      <div class="q" data-type="fill" data-answer="完全二叉树">
+        <div class="q__top"><span class="q__no">Q12</span><span class="q__type q__type--fill">填空</span><span class="q__from">7.2 定义</span></div>
+        <p class="q__stem">若一棵二叉树的前 h − 1 层都是满的，且第 h 层的结点<strong>从左至右连续排列</strong>，则称它为 <span class="hl">____</span>。</p>
+        <div class="fillrow"><input type="text" placeholder="填术语" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">完全二叉树</span></div><div class="exp"><p>两条都要满足：<strong>前 h−1 层满</strong> + <strong>最深层左连续、中间不能空</strong>。满二叉树一定是完全二叉树，完全二叉树不一定是满二叉树。</p></div></div>
+      </div>
+
+      <!-- 大题 7.2 -->
+      <div class="q" data-type="open">
+        <div class="q__top"><span class="q__no">Q13</span><span class="q__type q__type--open">应用大题</span><span class="q__from">7.2 综合计算</span></div>
+        <p class="q__stem">一棵完全二叉树共有 1000 个结点。求：(1) 高度 h；(2) 度为 1 的结点数 n1；(3) 度为 2 的结点数 n2；(4) 叶结点数 n0。</p>
+        <div class="openbox"><textarea rows="4" placeholder="先自己算，写完再对照参考解答"></textarea></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看参考解答</button></div>
+        <div class="ans"><div>参考答案：<span class="ans__k">h = 10；n1 = 1；n2 = 499；n0 = 500</span></div><div class="exp"><p>h = ⌊log₂1000⌋ + 1 = 9 + 1 = <b>10</b>。完全二叉树的 n1 只能是 0 或 1；由 n0 = n2 + 1 及 1000 = n0 + n1 + n2 消去 n0，得 999 = 2n2 + n1。右边必须是奇数，所以 <b>n1 = 1</b>，<b>n2 = 499</b>，<b>n0 = 500</b>。</p></div></div>
+      </div>
+
+    </section>
+
+    <!-- ============ 7.3 ============ -->
+    <section class="sec" id="s3">
+      <div class="sec__no">7.3</div>
+      <h2>二叉树的存储结构</h2>
+      <p class="sec__lead">两种落法：顺序存储（数组按下标存）和链式存储（结点里放孩子指针）。选择哪一种，取决于树的<strong>形态是否"紧凑"</strong>。</p>
+
+      <h3>7.3.1 顺序存储</h3>
+      <p>把结点按完全二叉树的编号放进数组：根放下标 1（或 0），结点 i 的左孩子放 2i、右孩子放 2i+1。完全二叉树不浪费空间，父子关系靠<strong>下标算</strong>，不用指针。</p>
+      <div class="note note--warn"><b>不适用的情况（课件原话）：</b>对于<strong>单分支结点较多、高度变化较大</strong>的二叉树，顺序存储结构是<strong>不合适</strong>的。一棵深度为 h 的单支树只有 h 个结点，却要开 2^h − 1 个位置，浪费极其严重。</div>
+
+      <h3>7.3.2 链式存储</h3>
+      <div class="grid">
+        <div class="card"><div class="card__t">二叉链表</div><p>每个结点三个域：<span class="mono">data | lchild | rchild</span>。找孩子 O(1)，<strong>找双亲要遍历</strong>。</p></div>
+        <div class="card"><div class="card__t">三叉链表</div><p>在二叉链表上再加 <span class="mono">parent</span> 指针：<span class="mono">data | lchild | rchild | parent</span>。空间多一个指针，换来找双亲 O(1)。</p></div>
+      </div>
+      <div class="fml">struct BiNode {
+    T data;              // 结点数据
+    BiNode&lt;T&gt; *lchild;   // 左孩子指针
+    BiNode&lt;T&gt; *rchild;   // 右孩子指针
+};</div>
+
+      <div class="note note--key"><b>空指针域公式：</b>n 个结点的二叉链表共有 2n 个指针域，其中 n − 1 个用来指向孩子（除根外每个结点被指一次），剩下 <span class="hl">n + 1</span> 个是空指针域。这个 n + 1 在 7.6 还会用到。</div>
+
+      <!-- Q08 -->
+      <div class="q" data-type="choice" data-answer="D">
+        <div class="q__top"><span class="q__no">Q14</span><span class="q__type q__type--choice">选择</span><span class="q__from">7.3.1 顺序存储</span></div>
+        <p class="q__stem">下列二叉树中，最适合用顺序存储结构表示的是（　　）。</p>
+        <div class="opts">
+          <button class="opt"><b>A</b><span>只有右孩子的单支树</span></button>
+          <button class="opt"><b>B</b><span>结点分布很稀疏的二叉树</span></button>
+          <button class="opt"><b>C</b><span>高度很大、每层只有 1 个结点的二叉树</span></button>
+          <button class="opt"><b>D</b><span>完全二叉树</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">D</span></div><div class="exp"><p>顺序存储用下标表示父子关系，只有<strong>形态紧凑、编号连续</strong>时空间才不浪费——完全二叉树正好满足，n 个结点只占 n 个位置。A、B、C 都是稀疏形态：深度 h 的单支树只有 h 个结点却要 2^h−1 个位置，绝大部分是空的。</p></div></div>
+      </div>
+
+      <!-- Q09 -->
+      <div class="q" data-type="fill" data-answer="21">
+        <div class="q__top"><span class="q__no">Q15</span><span class="q__type q__type--fill">填空</span><span class="q__from">7.3.2 二叉链表</span></div>
+        <p class="q__stem">一棵有 20 个结点的二叉树采用二叉链表存储，其中空指针域的个数为 <span class="hl">____</span>。</p>
+        <div class="fillrow"><input type="text" inputmode="numeric" placeholder="填数字" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">21</span></div><div class="exp"><p>n 个结点共有 2n = 40 个指针域；指向孩子的有 n − 1 = 19 个（每个非根结点被指一次）。空指针域 = 40 − 19 = <b>21</b>，即 n + 1。</p></div></div>
+      </div>
+      <!-- 概念填空 -->
+      <div class="q" data-type="fill" data-answer="n+1|n + 1">
+        <div class="q__top"><span class="q__no">Q16</span><span class="q__type q__type--fill">填空</span><span class="q__from">7.3 链式存储</span></div>
+        <p class="q__stem">n 个结点的二叉树采用二叉链表存储时，空指针域的个数为 <span class="hl">____</span>。</p>
+        <div class="fillrow"><input type="text" placeholder="用 n 表示" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">n + 1</span></div><div class="exp"><p>共 2n 个指针域，其中 n − 1 个指向孩子（除根外每个结点被指一次），剩下 <b>n + 1</b> 个为空。记住这个结论，7.6 会直接用到。</p></div></div>
+      </div>
+
+      <div class="q" data-type="fill" data-answer="完全二叉树">
+        <div class="q__top"><span class="q__no">Q17</span><span class="q__type q__type--fill">填空</span><span class="q__from">7.3 顺序存储</span></div>
+        <p class="q__stem">顺序存储结构用下标表示父子关系，因此它最适合表示 <span class="hl">____</span>。</p>
+        <div class="fillrow"><input type="text" placeholder="填树的形态" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">完全二叉树</span></div><div class="exp"><p>形态紧凑、编号连续时 n 个结点只占 n 个位置。单支树或稀疏二叉树要按 2<sup>h</sup>−1 开数组，几乎全是空的。</p></div></div>
+      </div>
+
+      <!-- 大题 7.3 -->
+      <div class="q" data-type="open">
+        <div class="q__top"><span class="q__no">Q18</span><span class="q__type q__type--open">证明大题</span><span class="q__from">7.3 综合</span></div>
+        <p class="q__stem">证明：含 n 个结点的二叉链表共有 n + 1 个空指针域。</p>
+        <div class="openbox"><textarea rows="4" placeholder="写出证明过程，写完再对照参考解答"></textarea></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看参考解答</button></div>
+        <div class="ans"><div>参考答案：<span class="ans__k">空域 = 2n − (n − 1) = n + 1</span></div><div class="exp"><p>每个结点有 lchild、rchild 两个指针域，共 2n 个。除根以外，每个结点恰好被双亲的一个指针指向，因此非空指针域为 n − 1 个。于是空域 = 2n − (n − 1) = <b>n + 1</b>。记住这个结论，7.6 讲线索二叉树时会直接用到。</p></div></div>
+      </div>
+
+      <!-- 代码大题 7.3 -->
+      <div class="q" data-type="open">
+        <div class="q__top"><span class="q__no">Q19</span><span class="q__type q__type--open">代码大题</span><span class="q__from">7.3 二叉链表</span></div>
+        <p class="q__stem">用 C++ 定义二叉链表结点结构，并写出按「先序序列 + <span class="mono">#</span> 表示空」递归建树的函数。</p>
+        <div class="openbox"><textarea rows="7" placeholder="先自己写，写完再对照参考代码"></textarea></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看参考解答</button></div>
+        <div class="ans"><div>参考答案：<span class="ans__k">先序建树，读到 # 返回 NULL</span></div><div class="exp"><div class="qa-code">typedef struct BTNode {
+    char data;
+    struct BTNode *lchild, *rchild;
+} BTNode;
+
+BTNode* Create() {                 /* 按先序输入，# 表示空 */
+    char ch;
+    cin &gt;&gt; ch;
+    if (ch == '#') return NULL;    /* 空结点 */
+    BTNode *T = new BTNode;
+    T-&gt;data = ch;
+    T-&gt;lchild = Create();          /* 先建左子树 */
+    T-&gt;rchild = Create();          /* 再建右子树 */
+    return T;
+}</div><p>先序建树与递归天然对应：先读根，再递归建左、右。输入 <span class="mono">AB#D##C##</span> 得到 A（左 B，B 有右孩子 D；右 C）。</p></div></div>
+      </div>
+
+    </section>
+
+    <!-- ============ 7.4 ============ -->
+    <section class="sec" id="s4">
+      <div class="sec__no">7.4</div>
+      <h2>二叉树的遍历</h2>
+      <p class="sec__lead">遍历 = 按某条搜索路径走遍每个结点且<strong>只访问一次</strong>。递归定义里，"访问根"这一步放在哪个位置，就决定了叫什么序遍历。</p>
+
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>遍历</th><th>顺序</th><th>记法</th><th>用途</th></tr></thead>
+          <tbody>
+            <tr><td><b>先序</b> PreOrder</td><td>根 → 左 → 右</td><td class="mono">Root, Left, Right</td><td>复制树、求前缀表达式</td></tr>
+            <tr><td><b>中序</b> InOrder</td><td>左 → 根 → 右</td><td class="mono">Left, Root, Right</td><td>二叉排序树得有序序列、求中缀表达式</td></tr>
+            <tr><td><b>后序</b> PostOrder</td><td>左 → 右 → 根</td><td class="mono">Left, Right, Root</td><td>释放结点、求后缀表达式</td></tr>
+            <tr><td><b>层序</b> LevelOrder</td><td>逐层，同层从左到右</td><td class="mono">BFS + 队列</td><td>按层处理</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>层序遍历用队列</h3>
+      <div class="fml">根入队；
+while (队列不空) {
+    p = 出队；访问 p；
+    若 p 有左孩子 → 左孩子入队；
+    若 p 有右孩子 → 右孩子入队；
+}</div>
+
+      <h3>表达式怎么变成二叉树</h3>
+      <p>三步就够：<strong>① 按运算符优先级和结合性加括号</strong>，让每个运算都明确成「两个操作数 + 一个运算符」；<strong>② 最外层的运算符作根</strong>；<strong>③ 根左边那部分递归成左子树，右边递归成右子树</strong>。操作数（a、b、c…）永远在叶子，运算符在内部结点。</p>
+      <p><strong>例：</strong><span class="mono">a*b + c/d</span> → 先按优先级加括号 <span class="mono">(a*b) + (c/d)</span> → 最外层是 <span class="mono">+</span>，作根 → 左边 <span class="mono">a*b</span> 以 <span class="mono">*</span> 为根、a、b 为左右孩子；右边 <span class="mono">c/d</span> 以 <span class="mono">/</span> 为根、c、d 为左右孩子。这正是 Q23 动画里那棵树。</p>
+      <div class="note note--key"><b>树定了，三种遍历也就定了：</b>先序 = 前缀表达式 <span class="mono">+*ab/cd</span>；中序 = 中缀表达式（加回括号就是原式）<span class="mono">a*b+c/d</span>；后序 = 后缀表达式（逆波兰）<span class="mono">ab*cd/+</span>。<br><b>反过来建树：</b>给后缀表达式也能唯一建树 —— 从左往右扫，遇操作数压栈，遇运算符弹出两个结点，先弹出的作右孩子、后弹出的作左孩子，再把新结点压回栈。</div>
+
+      <h3>由遍历序列还原二叉树</h3>
+      <div class="note note--key"><b>关键结论：</b>只给<strong>一个</strong>遍历序列（先序 / 中序 / 后序 / 层序）<strong>不能</strong>唯一确定二叉树。要唯一还原，必须给<strong>两个</strong>序列，且其中<strong>必须含中序</strong>（先序 + 中序，或后序 + 中序）。</div>
+      <p><strong>先序 + 中序的还原步骤：</strong>① 先序第一个是根；② 在中序里定位根，左边一段是左子树、右边一段是右子树，同时得到两边结点个数；③ 按个数切分先序序列；④ 对左右子树递归做 ①②③。</p>
+      <p><strong>带空指针标记的先序序列</strong>（用 <span class="mono">*</span> 表示空）也能唯一还原，例如 <span class="mono">a b d * * e * * c f * * *</span>：读到字母建结点，读到 <span class="mono">*</span> 返回空，先建左子树再建右子树。</p>
+
+      <!-- Q10 -->
+      <div class="q" data-type="fill" data-answer="debfca">
+        <div class="q__top"><span class="q__no">Q20</span><span class="q__type q__type--fill">填空</span><span class="q__from">7.4.1 三种遍历</span></div>
+        <p class="q__stem">某二叉树的先序遍历序列为 <span class="mono">abdecf</span>，中序遍历序列为 <span class="mono">dbeafc</span>，则其后序遍历序列为 <span class="hl">____</span>。</p>
+        <div class="fillrow"><input type="text" placeholder="填字母序列" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">debfca</span></div><div class="exp"><p>先序首字母 a 是根；中序 <span class="mono">dbe | a | fc</span> → 左子树 {d,b,e}、右子树 {f,c}。左子树先序 <span class="mono">bde</span> → 根 b，左 d、右 e；右子树先序 <span class="mono">cf</span> → 根 c，左 f。后序按"左 右 根"：d e b → f c → a，得 <b>debfca</b>。</p>
+          <div class="qfig">
+            <svg viewBox="0 0 440 210" role="img" aria-label="abdecf 对应的二叉树">
+              <line class="n7-edge" x1="220" y1="40" x2="150" y2="108"/>
+              <line class="n7-edge" x1="220" y1="40" x2="290" y2="108"/>
+              <line class="n7-edge" x1="150" y1="108" x2="100" y2="176"/>
+              <line class="n7-edge" x1="150" y1="108" x2="180" y2="176"/>
+              <line class="n7-edge" x1="290" y1="108" x2="260" y2="176"/>
+              <g class="n7-node" transform="translate(220,40)"><circle r="18"/><text>a</text></g>
+              <g class="n7-node" transform="translate(150,108)"><circle r="18"/><text>b</text></g>
+              <g class="n7-node" transform="translate(290,108)"><circle r="18"/><text>c</text></g>
+              <g class="n7-node" transform="translate(100,176)"><circle r="18"/><text>d</text></g>
+              <g class="n7-node" transform="translate(180,176)"><circle r="18"/><text>e</text></g>
+              <g class="n7-node" transform="translate(260,176)"><circle r="18"/><text>f</text></g>
+            </svg>
+            <div class="qfig__cap">还原出的二叉树：前序 a b d e c f ／ 中序 d b e a f c ／ 后序 d e b f c a</div>
+          </div></div></div>
+      </div>
+
+      <!-- Q11 -->
+      <div class="q" data-type="fill" data-answer="1234">
+        <div class="q__top"><span class="q__no">Q21</span><span class="q__type q__type--fill">填空</span><span class="q__from">课件随堂测验</span></div>
+        <p class="q__stem">某二叉树的前序和中序遍历序列均为 <span class="mono">4321</span>，则它的后序遍历序列为 <span class="hl">____</span>。</p>
+        <div class="fillrow"><input type="text" placeholder="填数字序列" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">1234</span></div><div class="exp"><p>先序 = 中序 = 4321，说明每个根都没有左子树（否则根不会紧跟在最前面）：整棵树是一条<strong>全部只有右孩子</strong>的单支链 4→3→2→1。后序是"左 右 根"，沿链从底向上输出，得 <b>1234</b>。</p>
+          <div class="qfig">
+            <svg viewBox="0 0 440 270" role="img" aria-label="4321 全部为右孩子的单支链">
+              <line class="n7-edge" x1="180" y1="40" x2="215" y2="104"/>
+              <line class="n7-edge" x1="215" y1="104" x2="250" y2="168"/>
+              <line class="n7-edge" x1="250" y1="168" x2="285" y2="232"/>
+              <g class="n7-node" transform="translate(180,40)"><circle r="18"/><text>4</text></g>
+              <g class="n7-node" transform="translate(215,104)"><circle r="18"/><text>3</text></g>
+              <g class="n7-node" transform="translate(250,168)"><circle r="18"/><text>2</text></g>
+              <g class="n7-node" transform="translate(285,232)"><circle r="18"/><text>1</text></g>
+            </svg>
+            <div class="qfig__cap">前序 = 中序 ⇒ 每个结点都没有左子树，整棵树是一条右链；后序 1 2 3 4</div>
+          </div></div></div>
+      </div>
+
+      <!-- Q12 -->
+      <div class="q" data-type="fill" data-answer="AUMBVNX">
+        <div class="q__top"><span class="q__no">Q22</span><span class="q__type q__type--fill">填空</span><span class="q__from">课件随堂测验</span></div>
+        <p class="q__stem">已知二叉树的前序遍历为 <span class="mono">XMUANVB</span>，中序遍历为 <span class="mono">UAMXNBV</span>，则该树的后序遍历序列为 <span class="hl">____</span>。</p>
+        <div class="fillrow"><input type="text" placeholder="填字母序列" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">AUMBVNX</span></div><div class="exp"><p>① 先序首字母 <b>X</b> 是根；中序 <span class="mono">UAM | X | NBV</span> → 左 {U,A,M}、右 {N,B,V}。② 左子树先序 <span class="mono">MUA</span>：根 M，中序 <span class="mono">UA | M</span> → U 为 M 的左孩子、A 为 U 的右孩子。③ 右子树先序 <span class="mono">NVB</span>：根 N，中序 <span class="mono">N | BV</span> → B 在 V 左侧，V 为 N 的右孩子、B 为 V 的左孩子。后序：左子树 A U M，右子树 B V N，最后 X → <b>AUMBVNX</b>。</p>
+          <div class="qfig">
+            <svg viewBox="0 0 440 280" role="img" aria-label="XMUANVB 对应的二叉树">
+              <line class="n7-edge" x1="220" y1="40" x2="140" y2="108"/>
+              <line class="n7-edge" x1="220" y1="40" x2="300" y2="108"/>
+              <line class="n7-edge" x1="140" y1="108" x2="95" y2="176"/>
+              <line class="n7-edge" x1="95" y1="176" x2="160" y2="240"/>
+              <line class="n7-edge" x1="300" y1="108" x2="320" y2="176"/>
+              <line class="n7-edge" x1="320" y1="176" x2="290" y2="240"/>
+              <g class="n7-node" transform="translate(220,40)"><circle r="18"/><text>X</text></g>
+              <g class="n7-node" transform="translate(140,108)"><circle r="18"/><text>M</text></g>
+              <g class="n7-node" transform="translate(300,108)"><circle r="18"/><text>N</text></g>
+              <g class="n7-node" transform="translate(95,176)"><circle r="18"/><text>U</text></g>
+              <g class="n7-node" transform="translate(160,240)"><circle r="18"/><text>A</text></g>
+              <g class="n7-node" transform="translate(320,176)"><circle r="18"/><text>V</text></g>
+              <g class="n7-node" transform="translate(290,240)"><circle r="18"/><text>B</text></g>
+            </svg>
+            <div class="qfig__cap">还原出的二叉树：V 是 N 的右孩子，B 是 V 的左孩子；后序 A U M B V N X</div>
+          </div></div></div>
+      </div>
+
+      <!-- Q13 -->
+      <div class="q" data-type="choice" data-answer="A">
+        <div class="q__top"><span class="q__no">Q23</span><span class="q__type q__type--choice">选择</span><span class="q__from">7.4.1 表达式树</span></div>
+        <p class="q__stem">表达式 <span class="mono">a*b + c/d</span> 对应的二叉树，其<strong>先序遍历</strong>序列是（　　）。</p>
+        <div class="opts">
+          <button class="opt"><b>A</b><span><span class="mono">+ * a b / c d</span></span></button>
+          <button class="opt"><b>B</b><span><span class="mono">a b * c d / +</span></span></button>
+          <button class="opt"><b>C</b><span><span class="mono">a * b + c / d</span></span></button>
+          <button class="opt"><b>D</b><span><span class="mono">+ a * b c / d</span></span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">A</span></div><div class="exp"><p>先序 = 根（运算符）在前，即<strong>前缀表达式</strong>：<span class="mono">+ * a b / c d</span>。B 是后序（后缀），C 是中序（中缀，与原式同形），D 把乘号放错了层——先序里每个运算符后面紧跟它的左操作数整体。</p>
+          <div class="anim7" id="animConv">
+            <div class="anim7__head"><b>动画 · 表达式 → 二叉树</b><span class="anim7__step" id="cvStep">01 / 09</span></div>
+            <div class="anim7__body">
+              <div class="anim7__stage">
+                <svg viewBox="0 0 520 240" role="img" aria-label="a*b+c/d 逐步建成二叉树的动画">
+                  <g class="n7-edges">
+                    <line class="n7-edge" data-r="4" x1="260" y1="44" x2="130" y2="120"/>
+                    <line class="n7-edge" data-r="6" x1="260" y1="44" x2="390" y2="120"/>
+                    <line class="n7-edge" data-r="5" x1="130" y1="120" x2="70" y2="196"/>
+                    <line class="n7-edge" data-r="5" x1="130" y1="120" x2="190" y2="196"/>
+                    <line class="n7-edge" data-r="7" x1="390" y1="120" x2="330" y2="196"/>
+                    <line class="n7-edge" data-r="7" x1="390" y1="120" x2="450" y2="196"/>
+                  </g>
+                  <g class="n7-node" data-n="p" data-r="3" transform="translate(260,44)"><circle r="18"/><text>+</text></g>
+                  <g class="n7-node" data-n="l" data-r="4" transform="translate(130,120)"><circle r="18"/><text>*</text></g>
+                  <g class="n7-node" data-n="r" data-r="6" transform="translate(390,120)"><circle r="18"/><text>/</text></g>
+                  <g class="n7-node" data-n="a" data-r="5" transform="translate(70,196)"><circle r="18"/><text>a</text></g>
+                  <g class="n7-node" data-n="b" data-r="5" transform="translate(190,196)"><circle r="18"/><text>b</text></g>
+                  <g class="n7-node" data-n="c" data-r="7" transform="translate(330,196)"><circle r="18"/><text>c</text></g>
+                  <g class="n7-node" data-n="d" data-r="7" transform="translate(450,196)"><circle r="18"/><text>d</text></g>
+                </svg>
+              </div>
+              <aside class="anim7__panel">
+                <p class="anim7__cap" id="cvCap">从 a*b + c/d 出发，看运算符怎么一层层变成根、操作数怎么落到叶子。点「下一步」开始。</p>
+                <dl class="anim7__kv" id="cvKv"></dl>
+              </aside>
+            </div>
+            <div class="anim7__ctrl">
+              <button class="anim7__btn" id="cvPrev">‹ 上一步</button>
+              <button class="anim7__btn" id="cvNext">下一步 ›</button>
+              <button class="anim7__btn" id="cvPlay">自动播放</button>
+              <span class="anim7__dots" id="cvDots"></span>
+            </div>
+          </div>
+          <div class="anim7" id="animExp">
+            <div class="anim7__head"><b>动画 · 表达式树先序遍历</b><span class="anim7__step" id="expStep">01 / 10</span></div>
+            <div class="anim7__body">
+              <div class="anim7__stage">
+                <svg viewBox="0 0 520 240" role="img" aria-label="a*b+c/d 的表达式树先序遍历动画">
+                  <g class="n7-edges">
+                    <line class="n7-edge" data-e="p-l" x1="260" y1="44" x2="130" y2="120"/>
+                    <line class="n7-edge" data-e="p-r" x1="260" y1="44" x2="390" y2="120"/>
+                    <line class="n7-edge" data-e="l-a" x1="130" y1="120" x2="70" y2="196"/>
+                    <line class="n7-edge" data-e="l-b" x1="130" y1="120" x2="190" y2="196"/>
+                    <line class="n7-edge" data-e="r-c" x1="390" y1="120" x2="330" y2="196"/>
+                    <line class="n7-edge" data-e="r-d" x1="390" y1="120" x2="450" y2="196"/>
+                  </g>
+                  <g class="n7-node" data-n="p" transform="translate(260,44)"><circle r="18"/><text>+</text></g>
+                  <g class="n7-node" data-n="l" transform="translate(130,120)"><circle r="18"/><text>*</text></g>
+                  <g class="n7-node" data-n="r" transform="translate(390,120)"><circle r="18"/><text>/</text></g>
+                  <g class="n7-node" data-n="a" transform="translate(70,196)"><circle r="18"/><text>a</text></g>
+                  <g class="n7-node" data-n="b" transform="translate(190,196)"><circle r="18"/><text>b</text></g>
+                  <g class="n7-node" data-n="c" transform="translate(330,196)"><circle r="18"/><text>c</text></g>
+                  <g class="n7-node" data-n="d" transform="translate(450,196)"><circle r="18"/><text>d</text></g>
+                </svg>
+              </div>
+              <aside class="anim7__panel">
+                <p class="anim7__cap" id="expCap">先看这棵树：根是 +，左子树是 *（a、b），右子树是 /（c、d）。点「下一步」逐帧看先序怎么走。</p>
+                <dl class="anim7__kv" id="expKv"></dl>
+              </aside>
+            </div>
+            <div class="anim7__ctrl">
+              <button class="anim7__btn" id="expPrev">‹ 上一步</button>
+              <button class="anim7__btn" id="expNext">下一步 ›</button>
+              <button class="anim7__btn" id="expPlay">自动播放</button>
+              <span class="anim7__dots" id="expDots"></span>
+            </div>
+          </div>
+        </div></div>
+      </div>
+      <!-- 概念填空 -->
+      <div class="q" data-type="fill" data-answer="中序|中序遍历">
+        <div class="q__top"><span class="q__no">Q24</span><span class="q__type q__type--fill">填空</span><span class="q__from">7.4 遍历定义</span></div>
+        <p class="q__stem">按「左子树 → 根 → 右子树」的次序访问每个结点，这种遍历称为 <span class="hl">____</span> 遍历。</p>
+        <div class="fillrow"><input type="text" placeholder="填遍历名称" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">中序</span></div><div class="exp"><p>三种递归遍历只差"访问根"的时机：<strong>根左右 = 先序</strong>、<strong>左根右 = 中序</strong>、<strong>左右根 = 后序</strong>。名字里的"序"指的就是根被访问的次序。</p></div></div>
+      </div>
+
+      <div class="q" data-type="fill" data-answer="队列">
+        <div class="q__top"><span class="q__no">Q25</span><span class="q__type q__type--fill">填空</span><span class="q__from">7.4 层序遍历</span></div>
+        <p class="q__stem">实现二叉树的层序遍历，需要借助的数据结构是 <span class="hl">____</span>。</p>
+        <div class="fillrow"><input type="text" placeholder="填数据结构" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">队列</span></div><div class="exp"><p>队列<strong>先进先出</strong>，保证先入队的上层结点先被处理，从而"一层一层"输出。若换成栈就变成深度优先，不再是层序。</p></div></div>
+      </div>
+
+      <!-- 课件例题 1 -->
+      <div class="q" data-type="fill" data-answer="debfca|d e b f c a">
+        <div class="q__top"><span class="q__no">Q26</span><span class="q__type q__type--fill">填空</span><span class="q__from">7.4 课件例题</span></div>
+        <p class="q__stem">已知一棵二叉树的先序序列为 <span class="mono">abdecf</span>、中序序列为 <span class="mono">dbeafc</span>，则后序序列为 <span class="hl">____</span>。</p>
+        <div class="fillrow"><input type="text" placeholder="写字母序列，如 abc" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">debfca</span></div><div class="exp"><p>先序第一个 <b>a</b> 是根；中序里 a 左边 <span class="mono">dbe</span> 为左子树、右边 <span class="mono">fc</span> 为右子树；左子树再定 b 为根（左 d 右 e），右子树定 c 为根（左 f）。后序遍历左、右、根：<b>d e b f c a</b>。</p>
+          <div class="qfig">
+            <svg viewBox="0 0 440 210" role="img" aria-label="abdecf 对应的二叉树">
+              <line class="n7-edge" x1="220" y1="40" x2="150" y2="108"/>
+              <line class="n7-edge" x1="220" y1="40" x2="290" y2="108"/>
+              <line class="n7-edge" x1="150" y1="108" x2="100" y2="176"/>
+              <line class="n7-edge" x1="150" y1="108" x2="180" y2="176"/>
+              <line class="n7-edge" x1="290" y1="108" x2="260" y2="176"/>
+              <g class="n7-node" transform="translate(220,40)"><circle r="18"/><text>a</text></g>
+              <g class="n7-node" transform="translate(150,108)"><circle r="18"/><text>b</text></g>
+              <g class="n7-node" transform="translate(290,108)"><circle r="18"/><text>c</text></g>
+              <g class="n7-node" transform="translate(100,176)"><circle r="18"/><text>d</text></g>
+              <g class="n7-node" transform="translate(180,176)"><circle r="18"/><text>e</text></g>
+              <g class="n7-node" transform="translate(260,176)"><circle r="18"/><text>f</text></g>
+            </svg>
+            <div class="qfig__cap">后序 = d e b f c a（与 Q20 是同一棵树）</div>
+          </div></div></div>
+      </div>
+
+      <!-- 课件例题 2 -->
+      <div class="q" data-type="fill" data-answer="ab*cd/+|ab*cd/+">
+        <div class="q__top"><span class="q__no">Q27</span><span class="q__type q__type--fill">填空</span><span class="q__from">7.4 课件例题</span></div>
+        <p class="q__stem">表达式 <span class="mono">a*b + c/d</span> 对应二叉树的后序遍历序列为 <span class="hl">____</span>（即该表达式的后缀表达式）。</p>
+        <div class="fillrow"><input type="text" placeholder="写后序序列" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">ab*cd/+（后缀表达式）</span></div><div class="exp"><p>后序 = 左、右、根，运算符在操作数之后，得到<strong>后缀表达式</strong> <span class="mono">ab*cd/+</span>；先序得前缀 <span class="mono">+*ab/cd</span>，中序得中缀 <span class="mono">a*b+c/d</span>。</p>
+          <div class="qfig">
+            <svg viewBox="0 0 440 210" role="img" aria-label="表达式 a*b+c/d 的二叉树">
+              <line class="n7-edge" x1="220" y1="40" x2="150" y2="108"/>
+              <line class="n7-edge" x1="220" y1="40" x2="290" y2="108"/>
+              <line class="n7-edge" x1="150" y1="108" x2="90" y2="176"/>
+              <line class="n7-edge" x1="150" y1="108" x2="170" y2="176"/>
+              <line class="n7-edge" x1="290" y1="108" x2="250" y2="176"/>
+              <line class="n7-edge" x1="290" y1="108" x2="330" y2="176"/>
+              <g class="n7-node" transform="translate(220,40)"><circle r="18"/><text>+</text></g>
+              <g class="n7-node" transform="translate(150,108)"><circle r="18"/><text>*</text></g>
+              <g class="n7-node" transform="translate(290,108)"><circle r="18"/><text>/</text></g>
+              <g class="n7-node" transform="translate(90,176)"><circle r="18"/><text>a</text></g>
+              <g class="n7-node" transform="translate(170,176)"><circle r="18"/><text>b</text></g>
+              <g class="n7-node" transform="translate(250,176)"><circle r="18"/><text>c</text></g>
+              <g class="n7-node" transform="translate(330,176)"><circle r="18"/><text>d</text></g>
+            </svg>
+            <div class="qfig__cap">运算符做根、操作数做叶子：后序 a b * c d / + 即后缀式 ab*cd/+</div>
+          </div></div></div>
+      </div>
+
+      <!-- 大题 7.4 -->
+      <div class="q" data-type="open">
+        <div class="q__top"><span class="q__no">Q28</span><span class="q__type q__type--open">应用大题</span><span class="q__from">7.4 遍历还原</span></div>
+        <p class="q__stem">已知一棵二叉树的先序序列为 <span class="mono">ABDCEF</span>，中序序列为 <span class="mono">BDAECF</span>。请还原这棵二叉树，并写出它的后序序列与层序序列。</p>
+        <div class="openbox"><textarea rows="4" placeholder="先画树，再写序列"></textarea></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看参考解答</button></div>
+        <div class="ans"><div>参考答案：<span class="ans__k">后序 DBEFCA；层序 ABCDEF</span></div><div class="exp"><p>先序首元素 A 是根；中序中 A 左侧 <span class="mono">BD</span> 为左子树、右侧 <span class="mono">ECF</span> 为右子树。左子树先序 <span class="mono">BD</span>、中序 <span class="mono">BD</span> → 根 B，右孩子 D；右子树先序 <span class="mono">CEF</span>、中序 <span class="mono">ECF</span> → 根 C，左 E、右 F。后序 = <b>D B E F C A</b>，层序 = <b>A B C D E F</b>。</p>
+          <div class="qfig">
+            <svg viewBox="0 0 440 210" role="img" aria-label="ABDCEF、BDAECF 还原的二叉树">
+              <line class="n7-edge" x1="220" y1="40" x2="150" y2="108"/>
+              <line class="n7-edge" x1="220" y1="40" x2="300" y2="108"/>
+              <line class="n7-edge" x1="150" y1="108" x2="185" y2="176"/>
+              <line class="n7-edge" x1="300" y1="108" x2="265" y2="176"/>
+              <line class="n7-edge" x1="300" y1="108" x2="345" y2="176"/>
+              <g class="n7-node" transform="translate(220,40)"><circle r="18"/><text>A</text></g>
+              <g class="n7-node" transform="translate(150,108)"><circle r="18"/><text>B</text></g>
+              <g class="n7-node" transform="translate(300,108)"><circle r="18"/><text>C</text></g>
+              <g class="n7-node" transform="translate(185,176)"><circle r="18"/><text>D</text></g>
+              <g class="n7-node" transform="translate(265,176)"><circle r="18"/><text>E</text></g>
+              <g class="n7-node" transform="translate(345,176)"><circle r="18"/><text>F</text></g>
+            </svg>
+            <div class="qfig__cap">B 只有右孩子 D，C 左 E 右 F；后序 D B E F C A，层序 A B C D E F</div>
+          </div></div></div>
+      </div>
+
+      <!-- 代码大题 7.4 -->
+      <div class="q" data-type="open">
+        <div class="q__top"><span class="q__no">Q29</span><span class="q__type q__type--open">代码大题</span><span class="q__from">7.4 遍历算法</span></div>
+        <p class="q__stem">写出二叉树中序遍历的递归算法（输出结点值），并说明时间、空间复杂度。改哪几行就能得到先序 / 后序？</p>
+        <div class="openbox"><textarea rows="6" placeholder="先自己写，写完再对照参考代码"></textarea></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看参考解答</button></div>
+        <div class="ans"><div>参考答案：<span class="ans__k">O(n) 时间，O(h) 空间</span></div><div class="exp"><div class="qa-code">void InOrder(BTNode *T) {
+    if (T == NULL) return;
+    InOrder(T-&gt;lchild);   /* 左 */
+    cout &lt;&lt; T-&gt;data;      /* 根 */
+    InOrder(T-&gt;rchild);   /* 右 */
+}</div><p>每个结点只访问一次 → 时间 <b>O(n)</b>；递归栈深度等于树高 → 空间 <b>O(h)</b>。把「访问根」这一行挪到两次递归之前即先序，挪到之后即后序。</p></div></div>
+      </div>
+
+    </section>
+
+    <!-- ============ 7.5 ============ -->
+    <section class="sec" id="s5">
+      <div class="sec__no">7.5</div>
+      <h2>二叉树的其他操作算法</h2>
+      <p class="sec__lead">四个必考的递归模板：求结点数、求高度、按值查找、查父结点。全部是"先处理空树，再递归左右子树"的同一套路。</p>
+
+      <div class="grid">
+        <div class="card"><div class="card__t">① 结点数 Count</div><p>空树返回 0；否则 <span class="mono">1 + Count(left) + Count(right)</span>。遍历每个结点一次，T(n) = O(n)。</p></div>
+        <div class="card"><div class="card__t">② 高度 Height</div><p>空树返回 0；否则 <span class="mono">max(Height(left), Height(right)) + 1</span>。注意是 <b>max</b> 不是加法。</p></div>
+        <div class="card"><div class="card__t">③ 查找结点 Search</div><p>空树返回 NULL；根值相等返回根；否则先查左子树，查到了就返回，没查到再查右子树。</p></div>
+        <div class="card"><div class="card__t">④ 查父结点 SearchParent</div><p>若 <span class="mono">p->lchild == child || p->rchild == child</span> 则 p 就是双亲；否则递归左右子树。</p></div>
+      </div>
+
+      <div class="fml">int Count(BiNode&lt;T&gt; *p) {
+    if (p == NULL) return 0;
+    return 1 + Count(p->lchild) + Count(p->rchild);
+}
+
+int Height(BiNode&lt;T&gt; *p) {
+    if (p == NULL) return 0;
+    int L = Height(p->lchild), R = Height(p->rchild);
+    return (L &gt; R ? L : R) + 1;
+}</div>
+
+      <div class="note"><b>复杂度：</b>四个算法都要访问每个结点（或最坏访问每个结点），时间复杂度均为 <b>O(n)</b>；递归深度等于树高 h，空间复杂度 <b>O(h)</b>。</div>
+
+      <!-- Q14 -->
+      <div class="q" data-type="choice" data-answer="B">
+        <div class="q__top"><span class="q__no">Q30</span><span class="q__type q__type--choice">选择</span><span class="q__from">7.5 结点数</span></div>
+        <p class="q__stem">计算二叉树结点个数的递归算法，核心语句应为（　　）。</p>
+        <div class="opts">
+          <button class="opt"><b>A</b><span><span class="mono">return Count(lchild);</span></span></button>
+          <button class="opt"><b>B</b><span><span class="mono">return 1 + Count(lchild) + Count(rchild);</span></span></button>
+          <button class="opt"><b>C</b><span><span class="mono">return Count(lchild) + Count(rchild);</span></span></button>
+          <button class="opt"><b>D</b><span><span class="mono">return max(Count(lchild), Count(rchild));</span></span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">B</span></div><div class="exp"><p>结点总数 = 自己 1 个 + 左子树结点数 + 右子树结点数。A 漏了右子树且漏了自己；C 漏了自己（空树时恰好也是 0，所以更容易混）；D 是求高度的形状。</p></div></div>
+      </div>
+
+      <!-- Q15 -->
+      <div class="q" data-type="fill" data-answer="0">
+        <div class="q__top"><span class="q__no">Q31</span><span class="q__type q__type--fill">填空</span><span class="q__from">7.5 高度</span></div>
+        <p class="q__stem">按课件给出的高度算法，空二叉树的高度返回值为 <span class="hl">____</span>；只有一个根结点的二叉树高度为 <span class="hl">1</span>。</p>
+        <div class="fillrow"><input type="text" inputmode="numeric" placeholder="填数字" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">0</span></div><div class="exp"><p><span class="mono">if (p == NULL) return 0;</span> 是递归的出口。只有一个根时左右子树都返回 0，<span class="mono">max(0,0)+1 = 1</span>，与"根的层次为 1"一致。</p></div></div>
+      </div>
+      <!-- 概念填空 -->
+      <div class="q" data-type="fill" data-answer="最大|最大值|max">
+        <div class="q__top"><span class="q__no">Q32</span><span class="q__type q__type--fill">填空</span><span class="q__from">7.5 高度算法</span></div>
+        <p class="q__stem">递归求二叉树高度时，当前结点的高度应取左右子树高度的 <span class="hl">____</span> 值再加 1。</p>
+        <div class="fillrow"><input type="text" placeholder="最大 / 最小" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">最大</span></div><div class="exp"><p><span class="mono">Height = max(L, R) + 1</span>。树的深度由<strong>最深</strong>的那条分支决定；取最小会得到最浅分支的层数，答案就错了。</p></div></div>
+      </div>
+
+      <div class="q" data-type="fill" data-answer="O(n)|o(n)|Θ(n)">
+        <div class="q__top"><span class="q__no">Q33</span><span class="q__type q__type--fill">填空</span><span class="q__from">7.5 复杂度</span></div>
+        <p class="q__stem">对含 n 个结点的二叉树执行求结点数（或求高度）的递归算法，时间复杂度为 <span class="hl">____</span>。</p>
+        <div class="fillrow"><input type="text" placeholder="如 O(n)" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">O(n)</span></div><div class="exp"><p>每个结点恰好被访问一次，所以时间是 <b>O(n)</b>；递归深度等于树高 h，<strong>空间复杂度 O(h)</strong>。这两句经常一起考。</p></div></div>
+      </div>
+
+      <!-- 大题 7.5 -->
+      <div class="q" data-type="open">
+        <div class="q__top"><span class="q__no">Q34</span><span class="q__type q__type--open">算法大题</span><span class="q__from">7.5 算法设计</span></div>
+        <p class="q__stem">用 C/C++ 写出求二叉树结点总数与高度的递归算法（二叉链表存储），并说明时间、空间复杂度。</p>
+        <div class="openbox"><textarea rows="5" placeholder="先自己写代码，写完再对照参考代码"></textarea></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看参考解答</button></div>
+        <div class="ans"><div>参考答案：<span class="ans__k">T(n) = O(n)，S(n) = O(h)</span></div><div class="exp"><p>两个算法都是「空树返回，否则递归左右子树再合并」，每个结点只被访问一次。</p><div class="qa-code">typedef struct BTNode {
+    char data;
+    struct BTNode *lchild, *rchild;
+} BTNode;
+
+int Count(BTNode *T) {              /* 结点总数 */
+    if (T == NULL) return 0;        /* 空树 0 个 */
+    return Count(T-&gt;lchild) + Count(T-&gt;rchild) + 1;
+}
+
+int Height(BTNode *T) {             /* 树高 */
+    if (T == NULL) return 0;        /* 空树高度 0 */
+    int L = Height(T-&gt;lchild);
+    int R = Height(T-&gt;rchild);
+    return (L &gt; R ? L : R) + 1;      /* 取 max 再加 1 */
+}</div><p>时间 O(n)：每个结点进入一次；空间 O(h)：递归栈深度等于树高 h（最坏单支树 O(n)）。</p></div></div>
+      </div>
+
+    </section>
+
+    <!-- ============ 7.6 ============ -->
+    <section class="sec" id="s6">
+      <div class="sec__no">7.6</div>
+      <h2>线索二叉树</h2>
+      <div class="note note--key"><b>定义：</b>按某种遍历次序，把二叉链表中每个结点的<strong>空左指针改为指向前驱、空右指针改为指向后继</strong>，并用 <span class="mono">ltype / rtype</span> 标记该指针是「孩子（LINK）」还是「线索（THREAD）」，得到的二叉树称为<strong>线索二叉树</strong>；建立线索的过程叫<strong>线索化</strong>。线索化不新增结点，只是把 n + 1 个空指针域利用起来。</div>
+      <p class="sec__lead">n 个结点的二叉链表有 2n 个指针域，真正指向孩子的只有 n − 1 个，剩下 <strong>n + 1 个是空的</strong>。线索二叉树就是把这 n + 1 个空指针"废物利用"，指向该结点在某种遍历次序下的<strong>前驱 / 后继</strong>。</p>
+
+      <h3>结点结构与标记域</h3>
+      <div class="fml">enum BiThrNodeType { LINK, THREAD };
+
+struct BiThrNode {
+    BiThrNodeType ltype, rtype;   // 标记：这是孩子指针还是线索
+    T data;
+    BiThrNode&lt;T&gt; *lchild, *rchild;
+};</div>
+      <div class="grid">
+        <div class="card"><div class="card__t">ltype</div><p><span class="mono">LINK</span> → lchild 存<strong>左孩子</strong>；<span class="mono">THREAD</span> → lchild 存<strong>前驱</strong>线索。</p></div>
+        <div class="card"><div class="card__t">rtype</div><p><span class="mono">LINK</span> → rchild 存<strong>右孩子</strong>；<span class="mono">THREAD</span> → rchild 存<strong>后继</strong>线索。</p></div>
+      </div>
+      <p>按线索对应的遍历次序，分为<strong>前序线索二叉树、中序线索二叉树、后序线索二叉树</strong>三种。考试绝大多数考<strong>中序</strong>线索。</p>
+
+      <h3>中序线索化（算法 7-11）</h3>
+      <p>用中序递归框架，把"访问结点"换成"加线索"。设 <span class="mono">pre</span> 始终指向<strong>刚访问过的结点</strong>：</p>
+      <div class="fml">① 当前结点 p 的左子域为空 → p->ltype = THREAD，p->lchild = pre（建前驱线索）
+② 前驱 pre 的右子域为空 → pre->rtype = THREAD，pre->rchild = p（建后继线索）
+③ pre = p（为下一次做准备）</div>
+      <div class="note"><b>为什么用两个指针：</b>线索是"一对"关系——p 的<strong>前驱</strong>是 pre，pre 的<strong>后继</strong>是 p。只拿 p 一个指针没法同时知道它的前驱是谁，所以必须用 pre 记住上一个访问的结点。</div>
+
+      <div class="anim7" id="animThr">
+        <div class="anim7__head"><b>动画 · 中序线索化 + 线索遍历（LINK / THREAD 分色）</b><span class="anim7__step" id="thrStep">01 / 16</span></div>
+        <div class="anim7__body">
+          <div class="anim7__stage">
+            <svg viewBox="0 0 520 240" role="img" aria-label="对 DBEAFC 中序序列的二叉树做中序线索化的动画">
+              <defs>
+                <marker id="ahThr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="#9b1fa8"/>
+                </marker>
+              </defs>
+              <g class="n7-edges">
+                <line class="n7-edge" x1="260" y1="44" x2="130" y2="116"/>
+                <line class="n7-edge" x1="260" y1="44" x2="390" y2="116"/>
+                <line class="n7-edge" x1="130" y1="116" x2="70" y2="192"/>
+                <line class="n7-edge" x1="130" y1="116" x2="190" y2="192"/>
+                <line class="n7-edge" x1="390" y1="116" x2="330" y2="192"/>
+              </g>
+              <g class="n7-node" data-n="p" transform="translate(260,44)"><circle r="18"/><text>A</text><text class="n7tag" data-base="L" x="-27" y="-11">L0</text><text class="n7tag" data-base="R" x="27" y="-11">R0</text></g>
+              <g class="n7-node" data-n="b" transform="translate(130,116)"><circle r="18"/><text>B</text><text class="n7tag" data-base="L" x="-27" y="-11">L0</text><text class="n7tag" data-base="R" x="27" y="-11">R0</text></g>
+              <g class="n7-node" data-n="c" transform="translate(390,116)"><circle r="18"/><text>C</text><text class="n7tag" data-base="L" x="-27" y="-11">L0</text><text class="n7tag" data-base="R" data-t="8" x="27" y="-11">R0</text></g>
+              <g class="n7-node" data-n="d" transform="translate(70,192)"><circle r="18"/><text>D</text><text class="n7tag" data-base="L" data-t="2" x="-27" y="-11">L0</text><text class="n7tag" data-base="R" data-t="3" x="27" y="-11">R0</text></g>
+              <g class="n7-node" data-n="e" transform="translate(190,192)"><circle r="18"/><text>E</text><text class="n7tag" data-base="L" data-t="4" x="-27" y="-11">L0</text><text class="n7tag" data-base="R" data-t="5" x="27" y="-11">R0</text></g>
+              <g class="n7-node" data-n="f" transform="translate(330,192)"><circle r="18"/><text>F</text><text class="n7tag" data-base="L" data-t="6" x="-27" y="-11">L0</text><text class="n7tag" data-base="R" data-t="7" x="27" y="-11">R0</text></g>
+              <g class="thr">
+                <path data-r="3" d="M70,192 Q 40,150 118,122" marker-end="url(#ahThr)"/>
+                <path data-r="4" d="M190,192 Q 212,145 140,122" marker-end="url(#ahThr)"/>
+                <path data-r="5" d="M190,192 Q 214,96 248,58" marker-end="url(#ahThr)"/>
+                <path data-r="6" d="M330,192 Q 306,96 272,58" marker-end="url(#ahThr)"/>
+                <path data-r="7" d="M330,192 Q 360,155 382,132" marker-end="url(#ahThr)"/>
+              </g>
+            </svg>
+            <div class="n7legend">
+              <span><i></i>LINK（tag=0）孩子指针</span>
+              <span><i class="thr"></i><b class="tg">THREAD（tag=1）</b>线索</span>
+              <span>L / R = ltag / rtag</span>
+            </div>
+          </div>
+          <aside class="anim7__panel">
+            <p class="anim7__cap" id="thrCap">这棵树的中序序列是 D→B→E→A→F→C。点「下一步」看空指针怎样一条条变成紫色虚线线索。</p>
+            <dl class="anim7__kv" id="thrKv"></dl>
+          </aside>
+        </div>
+        <div class="anim7__ctrl">
+          <button class="anim7__btn" id="thrPrev">‹ 上一步</button>
+          <button class="anim7__btn" id="thrNext">下一步 ›</button>
+          <button class="anim7__btn" id="thrPlay">自动播放</button>
+          <span class="anim7__dots" id="thrDots"></span>
+        </div>
+      </div>
+
+      <h3>求后继 / 前驱 / 遍历</h3>
+      <div class="grid">
+        <div class="card"><div class="card__t">中序后继 GetNext(p)</div><p>若 <span class="mono">p->rtype == THREAD</span>，直接返回 <span class="mono">p->rchild</span>（就是线索）；否则后继是<strong>右子树中最左下的结点</strong>（沿 rchild 往左走到底）。</p></div>
+        <div class="card"><div class="card__t">中序前驱 GetPrev(p)</div><p>若 <span class="mono">p->ltype == THREAD</span>，直接返回 <span class="mono">p->lchild</span>；否则前驱是<strong>左子树中最右下的结点</strong>（沿 lchild 往右走到底）。</p></div>
+        <div class="card"><div class="card__t">遍历</div><p>从根出发一路向左找到<strong>最左下结点</strong>（中序起点），然后不断 <span class="mono">p = GetNext(p)</span>，直到 p 为空。不需要递归，也不用栈。</p></div>
+        <div class="card"><div class="card__t">好处</div><p>遍历不用栈、不用递归，空间 O(1)；找前驱/后继 O(1) 或 O(h)。代价是每个结点多两个标记域。</p></div>
+      </div>
+
+      <!-- Q16 -->
+      <div class="q" data-type="choice" data-answer="B">
+        <div class="q__top"><span class="q__no">Q35</span><span class="q__type q__type--choice">选择</span><span class="q__from">7.6 中序线索</span></div>
+        <p class="q__stem">在中序线索二叉树中，若结点 p 有右孩子（<span class="mono">rtype == LINK</span>），则 p 的中序后继是（　　）。</p>
+        <div class="opts">
+          <button class="opt"><b>A</b><span>p 的右孩子</span></button>
+          <button class="opt"><b>B</b><span>p 的右子树中最左下的结点</span></button>
+          <button class="opt"><b>C</b><span>p 的右子树中最右下的结点</span></button>
+          <button class="opt"><b>D</b><span>p 的双亲结点</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">B</span></div><div class="exp"><p>中序是"左 根 右"，p 访问完后进入右子树，右子树里<strong>第一个被访问的</strong>就是它最左下的结点，所以后继是"右子树最左下"。只有当 <span class="mono">rtype == THREAD</span> 时，后继才直接是 <span class="mono">rchild</span> 线索。</p></div></div>
+      </div>
+
+      <!-- Q17 -->
+      <div class="q" data-type="choice" data-answer="B">
+        <div class="q__top"><span class="q__no">Q36</span><span class="q__type q__type--choice">选择</span><span class="q__from">7.6 标记域</span></div>
+        <p class="q__stem">在线索二叉树的结点中，若 <span class="mono">ltype == THREAD</span>，则 <span class="mono">lchild</span> 域中存放的是（　　）。</p>
+        <div class="opts">
+          <button class="opt"><b>A</b><span>左孩子指针</span></button>
+          <button class="opt"><b>B</b><span>前驱结点指针</span></button>
+          <button class="opt"><b>C</b><span>后继结点指针</span></button>
+          <button class="opt"><b>D</b><span>双亲结点指针</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">B</span></div><div class="exp"><p>标记与域一一对应：<strong>l 打头管左边</strong>——<span class="mono">ltype</span> 为 THREAD 时 <span class="mono">lchild</span> 存<strong>前驱</strong>；<span class="mono">rtype</span> 为 THREAD 时 <span class="mono">rchild</span> 存<strong>后继</strong>。别把左右记反。</p></div></div>
+      </div>
+      <!-- 概念填空 -->
+      <div class="q" data-type="fill" data-answer="线索二叉树|线索树|线索化二叉树">
+        <div class="q__top"><span class="q__no">Q37</span><span class="q__type q__type--fill">填空</span><span class="q__from">7.6 定义</span></div>
+        <p class="q__stem">利用二叉链表中的空指针域存放结点在某种遍历次序下的前驱、后继信息，这种结构称为 <span class="hl">____</span>。</p>
+        <div class="fillrow"><input type="text" placeholder="填结构名称" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">线索二叉树</span></div><div class="exp"><p>把 n+1 个空指针"废物利用"改成线索，并用 <span class="mono">ltype / rtype</span> 标记该指针是孩子（LINK）还是线索（THREAD）。按线索次序分前序、中序、后序三种。</p></div></div>
+      </div>
+
+      <div class="q" data-type="fill" data-answer="最左下|最左下的结点|最左下方">
+        <div class="q__top"><span class="q__no">Q38</span><span class="q__type q__type--fill">填空</span><span class="q__from">7.6 求后继</span></div>
+        <p class="q__stem">中序线索二叉树中，若结点 p 有右孩子（rtype 为 LINK），则 p 的中序后继是 p 的右子树中 <span class="hl">____</span> 的结点。</p>
+        <div class="fillrow"><input type="text" placeholder="填位置描述" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">最左下</span></div><div class="exp"><p>中序是"左 根 右"：p 之后进入右子树，右子树里<strong>第一个被访问</strong>的就是一路向左走到底的那个结点。只有当 rtype = THREAD 时，后继才直接是 rchild 线索。</p></div></div>
+      </div>
+
+      <!-- 大题 7.6 -->
+      <div class="q" data-type="open">
+        <div class="q__top"><span class="q__no">Q39</span><span class="q__type q__type--open">应用大题</span><span class="q__from">7.6 线索化</span></div>
+        <p class="q__stem">某二叉树的中序序列为 <span class="mono">DBEAFC</span>。对该树做中序线索化后，分别写出：(1) 结点 D 的左线索指向；(2) 结点 E 的右线索指向；(3) 结点 C 的右线索指向。</p>
+        <div class="openbox"><textarea rows="4" placeholder="按中序次序找前驱/后继"></textarea></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看参考解答</button></div>
+        <div class="ans"><div>参考答案：<span class="ans__k">D 无前驱（空）；E 的右线索指向 A；C 无后继（空）</span></div><div class="exp"><p>中序序列 D B E A F C。D 是中序第一个结点，前驱不存在，其 lchild 为空、ltype = THREAD 而无处可指；E 的后继是 A，故 E 的右线索指向 A；C 是中序最后一个结点，后继不存在。</p>
+          <div class="qfig">
+            <svg viewBox="0 0 440 220" role="img" aria-label="中序 DBEAFC 的二叉树及线索">
+              <defs><marker id="qthr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#9B1FA8"/></marker></defs>
+              <line class="n7-edge" x1="220" y1="40" x2="140" y2="108"/>
+              <line class="n7-edge" x1="220" y1="40" x2="300" y2="108"/>
+              <line class="n7-edge" x1="140" y1="108" x2="90" y2="176"/>
+              <line class="n7-edge" x1="140" y1="108" x2="170" y2="176"/>
+              <line class="n7-edge" x1="300" y1="108" x2="255" y2="176"/>
+              <path class="qfig__thr" d="M72 176 H44" marker-end="url(#qthr)"/>
+              <path class="qfig__thr" d="M188 176 C 212 150 212 92 220 60" marker-end="url(#qthr)"/>
+              <path class="qfig__thr" d="M318 108 H360" marker-end="url(#qthr)"/>
+              <text class="qfig__null" x="26" y="176">NULL</text>
+              <text class="qfig__null" x="384" y="108">NULL</text>
+              <g class="n7-node" transform="translate(220,40)"><circle r="18"/><text>A</text></g>
+              <g class="n7-node" transform="translate(140,108)"><circle r="18"/><text>B</text></g>
+              <g class="n7-node" transform="translate(300,108)"><circle r="18"/><text>C</text></g>
+              <g class="n7-node" transform="translate(90,176)"><circle r="18"/><text>D</text></g>
+              <g class="n7-node" transform="translate(170,176)"><circle r="18"/><text>E</text></g>
+              <g class="n7-node" transform="translate(255,176)"><circle r="18"/><text>F</text></g>
+            </svg>
+            <div class="qfig__cap">实线 = 孩子（LINK）；紫色虚线 = 线索（THREAD）：D 无前驱、E→A、C 无后继</div>
+          </div></div></div>
+      </div>
+
+      <!-- 代码大题 7.6 -->
+      <div class="q" data-type="open">
+        <div class="q__top"><span class="q__no">Q40</span><span class="q__type q__type--open">代码大题</span><span class="q__from">7.6 线索化算法</span></div>
+        <p class="q__stem">写出中序线索化的递归算法（<span class="mono">pre</span> 为当前结点的前驱，调用时初值为 <span class="mono">NULL</span>）。</p>
+        <div class="openbox"><textarea rows="9" placeholder="先自己写，写完再对照参考代码"></textarea></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看参考解答</button></div>
+        <div class="ans"><div>参考答案：<span class="ans__k">左子树线索化 → 处理 p 与 pre → pre = p → 右子树</span></div><div class="exp"><div class="qa-code">void InThread(BTNode *p, BTNode *&amp;pre) {
+    if (p == NULL) return;
+    InThread(p-&gt;lchild, pre);        /* 递归左子树 */
+    if (p-&gt;lchild == NULL) {         /* 左空 → 指向前驱 */
+        p-&gt;lchild = pre;  p-&gt;ltag = 1;
+    }
+    if (pre != NULL &amp;&amp; pre-&gt;rchild == NULL) {
+        pre-&gt;rchild = p;  pre-&gt;rtag = 1;   /* 前驱右空 → 指向后继 */
+    }
+    pre = p;                         /* pre 跟进 */
+    InThread(p-&gt;rchild, pre);        /* 递归右子树 */
+}</div><p>中序是「左-根-右」：访问到 p 时左子树已处理完，pre 正好是 p 的前驱；再用 pre 的右空指针回填后继。时间复杂度 O(n)。</p></div></div>
+      </div>
+
+    </section>
+
+    <!-- ============ 7.7 ============ -->
+    <section class="sec" id="s7">
+      <div class="sec__no">7.7</div>
+      <h2>树的存储结构与算法</h2>
+      <p class="sec__lead">树的结点度变化范围大，不能用固定的"左右两个孩子"来表示，于是有四种常用存储结构。核心矛盾始终是：<strong>想快速找孩子，还是想快速找双亲</strong>。</p>
+
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>表示法</th><th>结构</th><th>擅长</th><th>短板</th></tr></thead>
+          <tbody>
+            <tr><td><b>多叉链表</b></td><td class="mono">data + children[K]</td><td>按序号取第 i 个孩子</td><td>K 取树的度（各结点度的最大值），空指针多</td></tr>
+            <tr><td><b>孩子链表</b></td><td>结点顺序表 + 孩子单链表</td><td>结点集合稳定、关系常变</td><td>找双亲要扫全表</td></tr>
+            <tr><td><b>双亲表示法</b></td><td class="mono">data + parent（下标）</td><td>找双亲 O(1)、求并查集</td><td>找孩子要遍历</td></tr>
+            <tr><td><b>孩子兄弟</b></td><td class="mono">firstchild + nextsibling</td><td>树 ⇄ 二叉树、遍历转换</td><td>找双亲不方便</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>四种表示法图解（同一棵树 T）</h3>
+      <p>下面四张图都以同一棵树为例：<span class="mono">A</span> 的孩子是 <span class="mono">B、C、D</span>，<span class="mono">B</span> 的孩子是 <span class="mono">E、F</span>。看完就能明白每种结构把「父子关系」存在哪里。</p>
+
+      <div class="f7">
+        <div class="f7__head"><b>FIG. 7-7 · 多叉链表</b><span>data + child[K]</span></div>
+        <div class="f7__stage">
+          <svg viewBox="0 0 720 280" role="img" aria-label="多叉链表：每个结点含数据域与 K 个孩子指针">
+            <line class="f7-line" x1="120" y1="46" x2="62" y2="116"/>
+            <line class="f7-line" x1="120" y1="46" x2="120" y2="116"/>
+            <line class="f7-line" x1="120" y1="46" x2="178" y2="116"/>
+            <line class="f7-line" x1="62" y1="116" x2="30" y2="186"/>
+            <line class="f7-line" x1="62" y1="116" x2="82" y2="186"/>
+            <g class="n7-node"><circle cx="120" cy="46" r="16"/><text x="120" y="46">A</text></g>
+            <g class="n7-node"><circle cx="62" cy="116" r="16"/><text x="62" y="116">B</text></g>
+            <g class="n7-node"><circle cx="120" cy="116" r="16"/><text x="120" y="116">C</text></g>
+            <g class="n7-node"><circle cx="178" cy="116" r="16"/><text x="178" y="116">D</text></g>
+            <g class="n7-node"><circle cx="30" cy="186" r="16"/><text x="30" y="186">E</text></g>
+            <g class="n7-node"><circle cx="82" cy="186" r="16"/><text x="82" y="186">F</text></g>
+            <text class="f7-lab" x="361" y="10" text-anchor="middle">data</text>
+            <text class="f7-lab" x="411" y="10" text-anchor="middle">child[0]</text>
+            <text class="f7-lab" x="471" y="10" text-anchor="middle">child[1]</text>
+            <text class="f7-lab" x="531" y="10" text-anchor="middle">child[2]</text>
+            <rect class="f7-d" x="340" y="22" width="42" height="34" rx="3"/>
+            <rect class="f7-p" x="382" y="22" width="58" height="34" rx="3"/>
+            <rect class="f7-p" x="442" y="22" width="58" height="34" rx="3"/>
+            <rect class="f7-p" x="502" y="22" width="58" height="34" rx="3"/>
+            <text class="f7-t f7-t--k" x="361" y="39">A</text>
+            <text class="f7-t f7-t--p" x="411" y="39">▸B</text>
+            <text class="f7-t f7-t--p" x="471" y="39">▸C</text>
+            <text class="f7-t f7-t--p" x="531" y="39">▸D</text>
+            <rect class="f7-d" x="340" y="92" width="42" height="34" rx="3"/>
+            <rect class="f7-p" x="382" y="92" width="58" height="34" rx="3"/>
+            <rect class="f7-p" x="442" y="92" width="58" height="34" rx="3"/>
+            <rect class="f7-p" x="502" y="92" width="58" height="34" rx="3"/>
+            <text class="f7-t f7-t--k" x="361" y="109">B</text>
+            <text class="f7-t f7-t--p" x="411" y="109">▸E</text>
+            <text class="f7-t f7-t--p" x="471" y="109">▸F</text>
+            <text class="f7-null" x="531" y="109">∧</text>
+            <rect class="f7-d" x="340" y="162" width="42" height="34" rx="3"/>
+            <rect class="f7-p" x="382" y="162" width="58" height="34" rx="3"/>
+            <rect class="f7-p" x="442" y="162" width="58" height="34" rx="3"/>
+            <rect class="f7-p" x="502" y="162" width="58" height="34" rx="3"/>
+            <text class="f7-t f7-t--k" x="361" y="179">C</text>
+            <text class="f7-null" x="411" y="179">∧</text>
+            <text class="f7-null" x="471" y="179">∧</text>
+            <text class="f7-null" x="531" y="179">∧</text>
+            <rect class="f7-d" x="340" y="232" width="42" height="34" rx="3"/>
+            <rect class="f7-p" x="382" y="232" width="58" height="34" rx="3"/>
+            <rect class="f7-p" x="442" y="232" width="58" height="34" rx="3"/>
+            <rect class="f7-p" x="502" y="232" width="58" height="34" rx="3"/>
+            <text class="f7-t f7-t--k" x="361" y="249">D</text>
+            <text class="f7-null" x="411" y="249">∧</text>
+            <text class="f7-null" x="471" y="249">∧</text>
+            <text class="f7-null" x="531" y="249">∧</text>
+            <text class="f7-lab" x="574" y="34">K = 3</text>
+            <text class="f7-lab" x="574" y="48">（树的度）</text>
+            <text class="f7-lab" x="24" y="248">○ 结点　▭ data　▭ 指针域　∧ 空指针</text>
+          </svg>
+        </div>
+        <div class="f7__cap"><b>多叉链表：</b>每个结点开一个长度固定为 <span class="mono">K</span> 的指针数组，<span class="mono">K</span> 取整棵树的<strong>度</strong>（各结点度的最大值，这里是 3）。找第 i 个孩子只要取 <span class="mono">child[i-1]</span>，一步到位；代价是 <strong>C、D 这类叶子也要背 3 个空指针</strong>，空间浪费大。</div>
+      </div>
+
+      <div class="f7">
+        <div class="f7__head"><b>FIG. 7-8 · 孩子链表</b><span>顺序表 + 孩子单链表</span></div>
+        <div class="f7__stage">
+          <svg viewBox="0 0 720 300" role="img" aria-label="孩子链表：顺序表每个结点挂一条孩子单链表">
+            <defs><marker id="f7arw2" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#c9a227"/></marker></defs>
+            <line class="f7-line" x1="120" y1="46" x2="62" y2="116"/>
+            <line class="f7-line" x1="120" y1="46" x2="120" y2="116"/>
+            <line class="f7-line" x1="120" y1="46" x2="178" y2="116"/>
+            <line class="f7-line" x1="62" y1="116" x2="30" y2="186"/>
+            <line class="f7-line" x1="62" y1="116" x2="82" y2="186"/>
+            <g class="n7-node"><circle cx="120" cy="46" r="16"/><text x="120" y="46">A</text></g>
+            <g class="n7-node"><circle cx="62" cy="116" r="16"/><text x="62" y="116">B</text></g>
+            <g class="n7-node"><circle cx="120" cy="116" r="16"/><text x="120" y="116">C</text></g>
+            <g class="n7-node"><circle cx="178" cy="116" r="16"/><text x="178" y="116">D</text></g>
+            <g class="n7-node"><circle cx="30" cy="186" r="16"/><text x="30" y="186">E</text></g>
+            <g class="n7-node"><circle cx="82" cy="186" r="16"/><text x="82" y="186">F</text></g>
+            <text class="f7-lab" x="353" y="12" text-anchor="middle">下标</text>
+            <text class="f7-lab" x="385" y="12" text-anchor="middle">data</text>
+            <text class="f7-lab" x="426" y="12" text-anchor="middle">first</text>
+            <rect class="f7-box" x="340" y="24" width="26" height="34" rx="3"/>
+            <rect class="f7-d" x="368" y="24" width="36" height="34" rx="3"/>
+            <rect class="f7-p" x="406" y="24" width="42" height="34" rx="3"/>
+            <text class="f7-t" x="353" y="41">0</text>
+            <text class="f7-t f7-t--k" x="386" y="41">A</text>
+            <text class="f7-t f7-t--p" x="427" y="41">▸</text>
+            <rect class="f7-box" x="470" y="27" width="58" height="28" rx="3"/>
+            <text class="f7-t" x="484" y="41">1</text>
+            <line class="f7-line" x1="498" y1="27" x2="498" y2="55"/>
+            <text class="f7-t f7-t--p" x="513" y="41">▸</text>
+            <rect class="f7-box" x="540" y="27" width="58" height="28" rx="3"/>
+            <text class="f7-t" x="554" y="41">2</text>
+            <line class="f7-line" x1="568" y1="27" x2="568" y2="55"/>
+            <text class="f7-t f7-t--p" x="583" y="41">▸</text>
+            <rect class="f7-box" x="610" y="27" width="58" height="28" rx="3"/>
+            <text class="f7-t" x="624" y="41">3</text>
+            <line class="f7-line" x1="638" y1="27" x2="638" y2="55"/>
+            <text class="f7-null" x="653" y="41">∧</text>
+            <path class="f7-line--p" d="M448 41 H468" marker-end="url(#f7arw2)"/>
+            <path class="f7-line--p" d="M528 41 H538" marker-end="url(#f7arw2)"/>
+            <path class="f7-line--p" d="M598 41 H608" marker-end="url(#f7arw2)"/>
+            <rect class="f7-box" x="340" y="68" width="26" height="34" rx="3"/>
+            <rect class="f7-d" x="368" y="68" width="36" height="34" rx="3"/>
+            <rect class="f7-p" x="406" y="68" width="42" height="34" rx="3"/>
+            <text class="f7-t" x="353" y="85">1</text>
+            <text class="f7-t f7-t--k" x="386" y="85">B</text>
+            <text class="f7-t f7-t--p" x="427" y="85">▸</text>
+            <rect class="f7-box" x="470" y="71" width="58" height="28" rx="3"/>
+            <text class="f7-t" x="484" y="85">4</text>
+            <line class="f7-line" x1="498" y1="71" x2="498" y2="99"/>
+            <text class="f7-t f7-t--p" x="513" y="85">▸</text>
+            <rect class="f7-box" x="540" y="71" width="58" height="28" rx="3"/>
+            <text class="f7-t" x="554" y="85">5</text>
+            <line class="f7-line" x1="568" y1="71" x2="568" y2="99"/>
+            <text class="f7-null" x="583" y="85">∧</text>
+            <path class="f7-line--p" d="M448 85 H468" marker-end="url(#f7arw2)"/>
+            <path class="f7-line--p" d="M528 85 H538" marker-end="url(#f7arw2)"/>
+            <rect class="f7-box" x="340" y="112" width="26" height="34" rx="3"/>
+            <rect class="f7-d" x="368" y="112" width="36" height="34" rx="3"/>
+            <rect class="f7-p" x="406" y="112" width="42" height="34" rx="3"/>
+            <text class="f7-t" x="353" y="129">2</text>
+            <text class="f7-t f7-t--k" x="386" y="129">C</text>
+            <text class="f7-null" x="427" y="129">∧</text>
+            <rect class="f7-box" x="340" y="156" width="26" height="34" rx="3"/>
+            <rect class="f7-d" x="368" y="156" width="36" height="34" rx="3"/>
+            <rect class="f7-p" x="406" y="156" width="42" height="34" rx="3"/>
+            <text class="f7-t" x="353" y="173">3</text>
+            <text class="f7-t f7-t--k" x="386" y="173">D</text>
+            <text class="f7-null" x="427" y="173">∧</text>
+            <rect class="f7-box" x="340" y="200" width="26" height="34" rx="3"/>
+            <rect class="f7-d" x="368" y="200" width="36" height="34" rx="3"/>
+            <rect class="f7-p" x="406" y="200" width="42" height="34" rx="3"/>
+            <text class="f7-t" x="353" y="217">4</text>
+            <text class="f7-t f7-t--k" x="386" y="217">E</text>
+            <text class="f7-null" x="427" y="217">∧</text>
+            <rect class="f7-box" x="340" y="244" width="26" height="34" rx="3"/>
+            <rect class="f7-d" x="368" y="244" width="36" height="34" rx="3"/>
+            <rect class="f7-p" x="406" y="244" width="42" height="34" rx="3"/>
+            <text class="f7-t" x="353" y="261">5</text>
+            <text class="f7-t f7-t--k" x="386" y="261">F</text>
+            <text class="f7-null" x="427" y="261">∧</text>
+            <text class="f7-lab" x="24" y="290">▸ 指针　∧ 空指针　链表结点存的是「孩子在数组中的下标」</text>
+          </svg>
+        </div>
+        <div class="f7__cap"><b>孩子链表：</b>左边是<strong>顺序表</strong>存所有结点；每个结点带一根 <span class="mono">first</span> 指针，挂一条<strong>孩子单链表</strong>。链表结点里存的不是地址而是<strong>孩子在数组里的下标</strong>（A 的孩子是下标 1、2、3）。<strong>找孩子快、结点增删灵活</strong>；短板是<strong>找双亲要扫完所有链表</strong>。</div>
+      </div>
+
+      <div class="f7">
+        <div class="f7__head"><b>FIG. 7-9 · 双亲表示法</b><span>data + parent（下标）</span></div>
+        <div class="f7__stage">
+          <svg viewBox="0 0 720 300" role="img" aria-label="双亲表示法：数组存每个结点的数据和双亲下标">
+            <line class="f7-line" x1="130" y1="46" x2="70" y2="116"/>
+            <line class="f7-line" x1="130" y1="46" x2="130" y2="116"/>
+            <line class="f7-line" x1="130" y1="46" x2="190" y2="116"/>
+            <line class="f7-line" x1="70" y1="116" x2="40" y2="188"/>
+            <line class="f7-line" x1="70" y1="116" x2="92" y2="188"/>
+            <g class="n7-node"><circle cx="130" cy="46" r="16"/><text x="130" y="46">A</text></g>
+            <g class="n7-node"><circle cx="70" cy="116" r="16"/><text x="70" y="116">B</text></g>
+            <g class="n7-node"><circle cx="130" cy="116" r="16"/><text x="130" y="116">C</text></g>
+            <g class="n7-node"><circle cx="190" cy="116" r="16"/><text x="190" y="116">D</text></g>
+            <g class="n7-node"><circle cx="40" cy="188" r="16"/><text x="40" y="188">E</text></g>
+            <g class="n7-node"><circle cx="92" cy="188" r="16"/><text x="92" y="188">F</text></g>
+            <text class="f7-idx" x="110" y="26">0</text>
+            <text class="f7-idx" x="50" y="96">1</text>
+            <text class="f7-idx" x="110" y="96">2</text>
+            <text class="f7-idx" x="170" y="96">3</text>
+            <text class="f7-idx" x="20" y="168">4</text>
+            <text class="f7-idx" x="72" y="168">5</text>
+            <text class="f7-lab" x="353" y="12" text-anchor="middle">下标</text>
+            <text class="f7-lab" x="386" y="12" text-anchor="middle">data</text>
+            <text class="f7-lab" x="443" y="12" text-anchor="middle">parent</text>
+            <rect class="f7-box" x="340" y="24" width="26" height="34" rx="3"/>
+            <rect class="f7-d" x="366" y="24" width="40" height="34" rx="3"/>
+            <rect class="f7-p" x="406" y="24" width="74" height="34" rx="3"/>
+            <text class="f7-t" x="353" y="41">0</text>
+            <text class="f7-t f7-t--k" x="386" y="41">A</text>
+            <text class="f7-t f7-t--p" x="443" y="41">−1</text>
+            <rect class="f7-box" x="340" y="68" width="26" height="34" rx="3"/>
+            <rect class="f7-d" x="366" y="68" width="40" height="34" rx="3"/>
+            <rect class="f7-p" x="406" y="68" width="74" height="34" rx="3"/>
+            <rect class="f7-hit" x="340" y="68" width="26" height="34" rx="3"/>
+            <text class="f7-t" x="353" y="85">1</text>
+            <text class="f7-t f7-t--k" x="386" y="85">B</text>
+            <text class="f7-t f7-t--p" x="443" y="85">0</text>
+            <rect class="f7-box" x="340" y="112" width="26" height="34" rx="3"/>
+            <rect class="f7-d" x="366" y="112" width="40" height="34" rx="3"/>
+            <rect class="f7-p" x="406" y="112" width="74" height="34" rx="3"/>
+            <text class="f7-t" x="353" y="129">2</text>
+            <text class="f7-t f7-t--k" x="386" y="129">C</text>
+            <text class="f7-t f7-t--p" x="443" y="129">0</text>
+            <rect class="f7-box" x="340" y="156" width="26" height="34" rx="3"/>
+            <rect class="f7-d" x="366" y="156" width="40" height="34" rx="3"/>
+            <rect class="f7-p" x="406" y="156" width="74" height="34" rx="3"/>
+            <text class="f7-t" x="353" y="173">3</text>
+            <text class="f7-t f7-t--k" x="386" y="173">D</text>
+            <text class="f7-t f7-t--p" x="443" y="173">0</text>
+            <rect class="f7-box" x="340" y="200" width="26" height="34" rx="3"/>
+            <rect class="f7-d" x="366" y="200" width="40" height="34" rx="3"/>
+            <rect class="f7-p" x="406" y="200" width="74" height="34" rx="3"/>
+            <rect class="f7-hit" x="406" y="200" width="74" height="34" rx="3"/>
+            <text class="f7-t" x="353" y="217">4</text>
+            <text class="f7-t f7-t--k" x="386" y="217">E</text>
+            <text class="f7-t f7-t--p" x="443" y="217">1</text>
+            <rect class="f7-box" x="340" y="244" width="26" height="34" rx="3"/>
+            <rect class="f7-d" x="366" y="244" width="40" height="34" rx="3"/>
+            <rect class="f7-p" x="406" y="244" width="74" height="34" rx="3"/>
+            <text class="f7-t" x="353" y="261">5</text>
+            <text class="f7-t f7-t--k" x="386" y="261">F</text>
+            <text class="f7-t f7-t--p" x="443" y="261">1</text>
+            <text class="f7-lab" x="500" y="36">parent = −1 → 根</text>
+            <text class="f7-lab" x="500" y="54">黄格 = 一次「找双亲」</text>
+            <text class="f7-lab" x="500" y="72">E 的 parent = 1 → B</text>
+            <text class="f7-lab" x="500" y="90">（找孩子须扫全表）</text>
+          </svg>
+        </div>
+        <div class="f7__cap"><b>双亲表示法：</b>用一维数组连续存放结点，每个元素多存一个 <span class="mono">parent</span>——<strong>双亲在数组中的下标</strong>，根记 <span class="mono">−1</span>。找双亲一步到位（黄色两格：E 的 parent=1，下标 1 正是 B），所以并查集用它；但<strong>找孩子必须扫描整个数组</strong>。</div>
+      </div>
+
+      <div class="f7">
+        <div class="f7__head"><b>FIG. 7-10 · 孩子兄弟表示法</b><span>firstchild + nextsibling</span></div>
+        <div class="f7__stage">
+          <svg viewBox="0 0 720 260" role="img" aria-label="孩子兄弟表示法：第一个孩子指针与下一个兄弟指针">
+            <defs><marker id="f7arw4" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#c9a227"/></marker></defs>
+            <line class="f7-line" x1="120" y1="44" x2="60" y2="110"/>
+            <line class="f7-line" x1="120" y1="44" x2="120" y2="110"/>
+            <line class="f7-line" x1="120" y1="44" x2="180" y2="110"/>
+            <line class="f7-line" x1="60" y1="110" x2="32" y2="178"/>
+            <line class="f7-line" x1="60" y1="110" x2="84" y2="178"/>
+            <g class="n7-node"><circle cx="120" cy="44" r="16"/><text x="120" y="44">A</text></g>
+            <g class="n7-node"><circle cx="60" cy="110" r="16"/><text x="60" y="110">B</text></g>
+            <g class="n7-node"><circle cx="120" cy="110" r="16"/><text x="120" y="110">C</text></g>
+            <g class="n7-node"><circle cx="180" cy="110" r="16"/><text x="180" y="110">D</text></g>
+            <g class="n7-node"><circle cx="32" cy="178" r="16"/><text x="32" y="178">E</text></g>
+            <g class="n7-node"><circle cx="84" cy="178" r="16"/><text x="84" y="178">F</text></g>
+            <rect class="f7-p" x="330" y="14" width="32" height="34" rx="3"/>
+            <rect class="f7-d" x="364" y="14" width="32" height="34" rx="3"/>
+            <rect class="f7-p" x="398" y="14" width="32" height="34" rx="3"/>
+            <text class="f7-t f7-t--k" x="380" y="31">A</text>
+            <text class="f7-null" x="414" y="31">∧</text>
+            <text class="f7-t f7-t--p" x="346" y="31">●</text>
+            <rect class="f7-p" x="330" y="84" width="32" height="34" rx="3"/>
+            <rect class="f7-d" x="364" y="84" width="32" height="34" rx="3"/>
+            <rect class="f7-p" x="398" y="84" width="32" height="34" rx="3"/>
+            <text class="f7-t f7-t--k" x="380" y="101">B</text>
+            <rect class="f7-p" x="470" y="84" width="32" height="34" rx="3"/>
+            <rect class="f7-d" x="504" y="84" width="32" height="34" rx="3"/>
+            <rect class="f7-p" x="538" y="84" width="32" height="34" rx="3"/>
+            <text class="f7-t f7-t--k" x="520" y="101">C</text>
+            <rect class="f7-p" x="610" y="84" width="32" height="34" rx="3"/>
+            <rect class="f7-d" x="644" y="84" width="32" height="34" rx="3"/>
+            <rect class="f7-p" x="678" y="84" width="32" height="34" rx="3"/>
+            <text class="f7-t f7-t--k" x="660" y="101">D</text>
+            <text class="f7-null" x="694" y="101">∧</text>
+            <rect class="f7-p" x="330" y="154" width="32" height="34" rx="3"/>
+            <rect class="f7-d" x="364" y="154" width="32" height="34" rx="3"/>
+            <rect class="f7-p" x="398" y="154" width="32" height="34" rx="3"/>
+            <text class="f7-null" x="346" y="171">∧</text>
+            <text class="f7-t f7-t--k" x="380" y="171">E</text>
+            <rect class="f7-p" x="470" y="154" width="32" height="34" rx="3"/>
+            <rect class="f7-d" x="504" y="154" width="32" height="34" rx="3"/>
+            <rect class="f7-p" x="538" y="154" width="32" height="34" rx="3"/>
+            <text class="f7-null" x="486" y="171">∧</text>
+            <text class="f7-t f7-t--k" x="520" y="171">F</text>
+            <text class="f7-null" x="554" y="171">∧</text>
+            <text class="f7-null" x="486" y="101">∧</text>
+            <text class="f7-null" x="626" y="101">∧</text>
+            <text class="f7-t f7-t--p" x="346" y="101">●</text>
+            <path class="f7-line--p" d="M346 48 V82" marker-end="url(#f7arw4)"/>
+            <path class="f7-line--p" d="M346 118 V152" marker-end="url(#f7arw4)"/>
+            <path class="f7-line--p" d="M430 101 H468" marker-end="url(#f7arw4)"/>
+            <path class="f7-line--p" d="M570 101 H608" marker-end="url(#f7arw4)"/>
+            <path class="f7-line--p" d="M430 171 H468" marker-end="url(#f7arw4)"/>
+            <text class="f7-lab" x="24" y="228">fc = firstchild（第一个孩子）　ns = nextsibling（下一个兄弟）</text>
+            <text class="f7-lab" x="24" y="244">每个结点只有两根指针 → 结构等价于二叉树</text>
+          </svg>
+        </div>
+        <div class="f7__cap"><b>孩子兄弟表示法：</b>每个结点只留两根指针——<span class="mono">firstchild</span> 指向<strong>第一个孩子</strong>，<span class="mono">nextsibling</span> 指向<strong>下一个兄弟</strong>。图中 A 沿 fc 到 B，B 再沿 ns 串起 C、D；B 沿 fc 到 E，E 沿 ns 到 F。<strong>孩子当左子树、兄弟当右子树</strong>，于是任何树 / 森林都能唯一转成二叉树（树 ⇄ 二叉树、先根=先序、后根=中序都靠它）。</div>
+      </div>
+
+      <h3>双亲表示法（下标数组）</h3>
+      <p>用连续空间存每个结点，<span class="mono">parent</span> 存双亲的<strong>下标</strong>，根记 −1。课件例子：<span class="mono">a b c d e f g h i j</span> 的 parent 为 <span class="mono">−1 0 0 0 1 1 1 2 3 3</span>。找双亲一步到位，找孩子得扫一遍。</p>
+
+      <h3>孩子兄弟表示法（左孩子右兄弟）</h3>
+      <div class="fml">struct CSNode {
+    T data;
+    CSNode&lt;T&gt; *firstchild;    // 第一个孩子
+    CSNode&lt;T&gt; *nextsibling;   // 下一个兄弟
+};</div>
+      <div class="note note--key"><b>为什么重要：</b>树中只有"父子"和"兄弟"两类关系，孩子兄弟表示法把两者各用一根指针表示，于是<strong>任何树 / 森林都能唯一转成二叉树</strong>：<span class="mono">firstchild</span> 当左孩子，<span class="mono">nextsibling</span> 当右孩子。转换后：树的<strong>先根遍历 = 二叉树先序</strong>，树的<strong>后根遍历 = 二叉树中序</strong>。</div>
+
+      <h3>树的遍历</h3>
+      <div class="grid">
+        <div class="card"><div class="card__t">前根遍历</div><p>先访问根，再从左到右前根遍历每棵子树。等价于对应二叉树的<strong>先序遍历</strong>。</p></div>
+        <div class="card"><div class="card__t">后根遍历</div><p>先从左到右后根遍历每棵子树，最后访问根。等价于对应二叉树的<strong>中序遍历</strong>。</p></div>
+      </div>
+      <p>求树高（孩子兄弟表示）：<span class="mono">Height(p) = 1 + max{ Height(每个孩子) }</span>，孩子之间沿 <span class="mono">nextsibling</span> 横向扫描，对每个孩子递归求高，取最大值再加 1。</p>
+
+      <!-- Q18 -->
+      <div class="q" data-type="choice" data-answer="C">
+        <div class="q__top"><span class="q__no">Q41</span><span class="q__type q__type--choice">选择</span><span class="q__from">7.7.4 孩子兄弟</span></div>
+        <p class="q__stem">树的孩子兄弟表示法中，每个结点包含的两个指针域分别是（　　）。</p>
+        <div class="opts">
+          <button class="opt"><b>A</b><span>左孩子、右孩子</span></button>
+          <button class="opt"><b>B</b><span>第一个孩子、最后一个孩子</span></button>
+          <button class="opt"><b>C</b><span>第一个孩子、下一个兄弟</span></button>
+          <button class="opt"><b>D</b><span>双亲、下一个兄弟</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">C</span></div><div class="exp"><p>树只有父子、兄弟两类关系，各用一根指针：<span class="mono">firstchild</span> 指向<strong>第一个孩子</strong>，<span class="mono">nextsibling</span> 指向<strong>下一个兄弟</strong>。转成二叉树时前者当左孩子、后者当右孩子，所以又叫"左孩子右兄弟表示法"。</p></div></div>
+      </div>
+
+      <!-- Q19 -->
+      <div class="q" data-type="choice" data-answer="A">
+        <div class="q__top"><span class="q__no">Q42</span><span class="q__type q__type--choice">选择</span><span class="q__from">7.7.5 树的遍历</span></div>
+        <p class="q__stem">树采用孩子兄弟表示法转成二叉树后，树的<strong>先根遍历</strong>序列与对应二叉树的（　　）序列相同。</p>
+        <div class="opts">
+          <button class="opt"><b>A</b><span>先序</span></button>
+          <button class="opt"><b>B</b><span>中序</span></button>
+          <button class="opt"><b>C</b><span>后序</span></button>
+          <button class="opt"><b>D</b><span>层序</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">A</span></div><div class="exp"><p>对应关系固定：树的<strong>先根</strong>遍历 ↔ 二叉树<strong>先序</strong>；树的<strong>后根</strong>遍历 ↔ 二叉树<strong>中序</strong>。原因是"根 → 第一个孩子 → 兄弟"的顺序，正好是二叉树的"根 → 左 → 右"。</p></div></div>
+      </div>
+      <!-- 概念填空 -->
+      <div class="q" data-type="fill" data-answer="第一个孩子|第一个孩子结点|长子">
+        <div class="q__top"><span class="q__no">Q43</span><span class="q__type q__type--fill">填空</span><span class="q__from">7.7 孩子兄弟</span></div>
+        <p class="q__stem">树的孩子兄弟表示法中，<span class="mono">firstchild</span> 指针指向该结点的 <span class="hl">____</span>，<span class="mono">nextsibling</span> 指向下一个兄弟。</p>
+        <div class="fillrow"><input type="text" placeholder="填位置" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">第一个孩子</span></div><div class="exp"><p>这正是"<strong>左孩子右兄弟</strong>"：<span class="mono">firstchild</span> 当二叉树的左孩子，<span class="mono">nextsibling</span> 当右孩子，于是任何树都能唯一转成二叉树。</p></div></div>
+      </div>
+
+      <div class="q" data-type="fill" data-answer="中序|中序遍历">
+        <div class="q__top"><span class="q__no">Q44</span><span class="q__type q__type--fill">填空</span><span class="q__from">7.7 遍历对应</span></div>
+        <p class="q__stem">树采用孩子兄弟表示法转成二叉树后，树的<strong>后根遍历</strong>序列与对应二叉树的 <span class="hl">____</span> 遍历序列相同。</p>
+        <div class="fillrow"><input type="text" placeholder="填遍历名称" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">中序</span></div><div class="exp"><p>固定对应：树的<strong>先根 ↔ 二叉树先序</strong>，树的<strong>后根 ↔ 二叉树中序</strong>。因为"子树 → 根"与"左 → 根 → 右"的访问时序一致。</p></div></div>
+      </div>
+
+      <!-- 大题 7.7 -->
+      <div class="q" data-type="open">
+        <div class="q__top"><span class="q__no">Q45</span><span class="q__type q__type--open">应用大题</span><span class="q__from">7.7 树转二叉树</span></div>
+        <p class="q__stem">树 T：A 的孩子为 B、C；B 的孩子为 D、E。用孩子兄弟表示法转成二叉树后，写出该二叉树的先序与中序序列，并验证与树 T 的先根、后根遍历一致。</p>
+        <div class="openbox"><textarea rows="5" placeholder="画出转换后的二叉树再写序列"></textarea></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看参考解答</button></div>
+        <div class="ans"><div>参考答案：<span class="ans__k">二叉树先序 A B D E C；中序 D E B C A</span></div><div class="exp"><p>转换：A.firstchild = B，B.nextsibling = C，B.firstchild = D，D.nextsibling = E。于是二叉树中 A 只有左孩子 B；B 的左孩子 D、右孩子 C；D 的右孩子 E。先序 <b>A B D E C</b>（= 树的先根遍历），中序 <b>D E B C A</b>（= 树的后根遍历）。</p>
+          <div class="qfig">
+            <svg viewBox="0 0 560 230" role="img" aria-label="树 T 用孩子兄弟表示法转成二叉树">
+              <line class="n7-edge" x1="100" y1="36" x2="52" y2="104"/>
+              <line class="n7-edge" x1="100" y1="36" x2="148" y2="104"/>
+              <line class="n7-edge" x1="52" y1="104" x2="28" y2="172"/>
+              <line class="n7-edge" x1="52" y1="104" x2="78" y2="172"/>
+              <g class="n7-node" transform="translate(100,36)"><circle r="18"/><text>A</text></g>
+              <g class="n7-node" transform="translate(52,104)"><circle r="18"/><text>B</text></g>
+              <g class="n7-node" transform="translate(148,104)"><circle r="18"/><text>C</text></g>
+              <g class="n7-node" transform="translate(28,172)"><circle r="18"/><text>D</text></g>
+              <g class="n7-node" transform="translate(78,172)"><circle r="18"/><text>E</text></g>
+              <text class="f7-lab" x="88" y="212">树 T</text>
+              <text class="qfig__arrow" x="250" y="110">→</text>
+              <text class="f7-lab" x="240" y="132">孩子兄弟</text>
+              <line class="n7-edge" x1="390" y1="36" x2="390" y2="104"/>
+              <line class="n7-edge" x1="390" y1="104" x2="350" y2="172"/>
+              <line class="n7-edge" x1="390" y1="104" x2="470" y2="104"/>
+              <line class="n7-edge" x1="350" y1="172" x2="410" y2="172"/>
+              <g class="n7-node" transform="translate(390,36)"><circle r="18"/><text>A</text></g>
+              <g class="n7-node" transform="translate(390,104)"><circle r="18"/><text>B</text></g>
+              <g class="n7-node" transform="translate(470,104)"><circle r="18"/><text>C</text></g>
+              <g class="n7-node" transform="translate(350,172)"><circle r="18"/><text>D</text></g>
+              <g class="n7-node" transform="translate(410,172)"><circle r="18"/><text>E</text></g>
+              <text class="f7-lab" x="470" y="212">转换后的二叉树</text>
+            </svg>
+            <div class="qfig__cap">竖边 = firstchild，横边 = nextsibling：A 只有左孩子 B；B 左 D 右 C；D 的右孩子 E</div>
+          </div></div></div>
+      </div>
+
+      <!-- 代码大题 7.7 -->
+      <div class="q" data-type="open">
+        <div class="q__top"><span class="q__no">Q46</span><span class="q__type q__type--open">代码大题</span><span class="q__from">7.7 孩子兄弟表示</span></div>
+        <p class="q__stem">用孩子兄弟表示法（<span class="mono">firstchild</span> / <span class="mono">nextsibling</span>）写递归算法，求树的结点总数。</p>
+        <div class="openbox"><textarea rows="6" placeholder="先自己写，写完再对照参考代码"></textarea></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看参考解答</button></div>
+        <div class="ans"><div>参考答案：<span class="ans__k">1 + 递归孩子链 + 递归兄弟链</span></div><div class="exp"><div class="qa-code">int CountNode(CSNode *T) {
+    if (T == NULL) return 0;
+    return 1 + CountNode(T-&gt;firstchild)     /* 孩子那棵子树 */
+             + CountNode(T-&gt;nextsibling);    /* 兄弟链 */
+}</div><p>孩子兄弟表示下，「孩子」相当于左子树、「兄弟」相当于右子树，所以结构与二叉树完全相同：当前结点算 1，再把两条链各自递归。时间 O(n)。</p></div></div>
+      </div>
+
+    </section>
+
+    <!-- ============ 7.8 ============ -->
+    <section class="sec" id="s8">
+      <div class="sec__no">7.8</div>
+      <h2>Huffman 树与 Huffman 编码</h2>
+      <p class="sec__lead">通信里每个字符出现的频率不同。给高频字符短编码、低频字符长编码，总报文长度就会变短——Huffman 树就是让<strong>带权路径长度 WPL 最小</strong>的那棵二叉树。</p>
+
+      <h3>先明确三个量</h3>
+      <div class="fml">结点的路径长度 = 从根到该结点的边数
+结点的带权路径长度 = 权值 w × 路径长度 l
+树的 WPL = Σ ( w_i × l_i )      （对所有叶子求和）</div>
+
+      <h3>构造算法（贪心：每次挑两个最小的）</h3>
+      <div class="fml">① 把 n 个权值各看成一棵单结点树，放进森林 F
+② 从 F 中选出根权值最小的两棵树，合并成一棵新树：
+   新根权值 = 两棵子树根权值之和
+③ 把新树放回 F，删掉原来那两棵
+④ 重复 ②③，直到 F 中只剩一棵树，它就是 Huffman 树
+⑤ 左分支标 0、右分支标 1，从根到叶子的 0/1 串就是该字符的编码</div>
+
+      <div class="note note--key"><b>Huffman 树的四条性质：</b>① n 个叶子共 <b>2n − 1</b> 个结点；② <b>没有度为 1 的结点</b>（每次都是两棵合并）；③ 权值越大离根越近，编码越短；④ WPL 最小，但<strong>树形和编码不唯一</strong>（左右可换、相同权值可换序），WPL 的值唯一。</div>
+
+      <h3>课件例 1：A6 B14 C53 D15 E12</h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>步骤</th><th>选出的两个最小权</th><th>合并后</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td class="mono">A 6, E 12</td><td class="mono">18</td></tr>
+            <tr><td>2</td><td class="mono">B 14, D 15</td><td class="mono">29</td></tr>
+            <tr><td>3</td><td class="mono">18, 29</td><td class="mono">47</td></tr>
+            <tr><td>4</td><td class="mono">47, C 53</td><td class="mono">100（根）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="fml">编码：C = 1      A = 000     E = 001     B = 010     D = 011
+WPL = 53×1 + 6×3 + 12×3 + 14×3 + 15×3 = 194
+平均码长 = 194 / 100 = 1.94 bit/字符
+（定长编码要 3 bit，压缩率约 35%）</div>
+
+      <h3>课件例 2：A8 B4 C2 D3</h3>
+      <div class="fml">C 2 + D 3 = 5  →  B 4 + 5 = 9  →  A 8 + 9 = 17（根）
+WPL = 8×1 + 4×2 + 2×3 + 3×3 = 8 + 8 + 6 + 9 = 31</div>
+
+      <h3>译码</h3>
+      <p>从根出发，读 0 走左、读 1 走右，走到<strong>叶子</strong>就输出该字符并回到根，继续读下一位。因为任何编码都不是另一个编码的前缀（<strong>前缀编码</strong>），译码不会产生歧义。</p>
+
+      <!-- Q20 -->
+      <div class="q" data-type="fill" data-answer="31">
+        <div class="q__top"><span class="q__no">Q47</span><span class="q__type q__type--fill">填空</span><span class="q__from">课件随堂测验</span></div>
+        <p class="q__stem">权值为 <span class="mono">A=8, B=4, C=2, D=3</span> 的四个叶子构造 Huffman 树，其带权路径长度 WPL 为 <span class="hl">____</span>。</p>
+        <div class="fillrow"><input type="text" inputmode="numeric" placeholder="填数字" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">31</span></div><div class="exp"><p>合并过程：C2 + D3 = 5；B4 + 5 = 9；A8 + 9 = 17。A 深度 1，B 深度 2，C、D 深度 3。<br>WPL = 8×1 + 4×2 + 2×3 + 3×3 = 8 + 8 + 6 + 9 = <b>31</b>。</p>
+          <div class="qfig">
+            <svg viewBox="0 0 440 275" role="img" aria-label="A8 B4 C2 D3 的 Huffman 树">
+              <line class="n7-edge" x1="220" y1="36" x2="150" y2="104"/>
+              <line class="n7-edge" x1="220" y1="36" x2="285" y2="104"/>
+              <line class="n7-edge" x1="285" y1="104" x2="240" y2="172"/>
+              <line class="n7-edge" x1="285" y1="104" x2="325" y2="172"/>
+              <line class="n7-edge" x1="325" y1="172" x2="300" y2="240"/>
+              <line class="n7-edge" x1="325" y1="172" x2="350" y2="240"/>
+              <g class="n7-node" transform="translate(220,36)"><circle r="18"/><text>17</text></g>
+              <g class="n7-node" transform="translate(150,104)"><circle r="18"/><text>8</text><text class="n7tag" y="30">A</text></g>
+              <g class="n7-node" transform="translate(285,104)"><circle r="18"/><text>9</text></g>
+              <g class="n7-node" transform="translate(240,172)"><circle r="18"/><text>4</text><text class="n7tag" y="30">B</text></g>
+              <g class="n7-node" transform="translate(325,172)"><circle r="18"/><text>5</text></g>
+              <g class="n7-node" transform="translate(300,240)"><circle r="18"/><text>2</text><text class="n7tag" y="30">C</text></g>
+              <g class="n7-node" transform="translate(350,240)"><circle r="18"/><text>3</text><text class="n7tag" y="30">D</text></g>
+            </svg>
+            <div class="qfig__cap">合并：C2+D3=5 → B4+5=9 → A8+9=17；WPL = 8×1 + 4×2 + 2×3 + 3×3 = 31</div>
+          </div></div></div>
+      </div>
+
+      <!-- Q21 -->
+      <div class="q" data-type="choice" data-answer="B">
+        <div class="q__top"><span class="q__no">Q48</span><span class="q__type q__type--choice">选择</span><span class="q__from">7.8.2 前缀编码</span></div>
+        <p class="q__stem">下列编码集合中，能够作为前缀编码（任一编码都不是其他编码的前缀）的是（　　）。</p>
+        <div class="opts">
+          <button class="opt"><b>A</b><span><span class="mono">{0, 01, 011}</span></span></button>
+          <button class="opt"><b>B</b><span><span class="mono">{1, 01, 001}</span></span></button>
+          <button class="opt"><b>C</b><span><span class="mono">{0, 10, 100}</span></span></button>
+          <button class="opt"><b>D</b><span><span class="mono">{00, 000, 1}</span></span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">B</span></div><div class="exp"><p>逐个查"谁是谁的前缀"：A 中 0 是 01 的前缀；C 中 10 是 100 的前缀；D 中 00 是 000 的前缀，都不可用。B 的 <span class="mono">1 / 01 / 001</span> 互不为前缀，可以由一棵二叉树（左 0 右 1）的三个叶子得到，正确。</p></div></div>
+      </div>
+
+      <!-- Q22 -->
+      <div class="q" data-type="fill" data-answer="2n-1|2n−1|2n - 1">
+        <div class="q__top"><span class="q__no">Q49</span><span class="q__type q__type--fill">填空</span><span class="q__from">7.8 Huffman 性质</span></div>
+        <p class="q__stem">若 Huffman 树有 n 个叶子结点，则该树的结点总数为 <span class="hl">____</span>（用 n 表示）。</p>
+        <div class="fillrow"><input type="text" placeholder="如 2n-1" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">2n − 1</span></div><div class="exp"><p>Huffman 树中每次都是两棵合并成一棵，<strong>没有度为 1 的结点</strong>，即 n1 = 0。由性质 3：n0 = n2 + 1 → n2 = n − 1。总结点数 = n0 + n2 = n + (n − 1) = <b>2n − 1</b>。</p></div></div>
+      </div>
+      <!-- 概念填空 -->
+      <div class="q" data-type="fill" data-answer="近|最近|更近">
+        <div class="q__top"><span class="q__no">Q50</span><span class="q__type q__type--fill">填空</span><span class="q__from">7.8 Huffman 性质</span></div>
+        <p class="q__stem">Huffman 树中，权值越大的叶子结点离根越 <span class="hl">____</span>，编出来的码长越短。</p>
+        <div class="fillrow"><input type="text" placeholder="近 / 远" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">近</span></div><div class="exp"><p>权值代表出现频率，频率高就该用短码，所以每次挑<strong>最小的两个</strong>先合并，被合并得越早、离根越远。这才让 WPL = Σw×l 最小。</p></div></div>
+      </div>
+
+      <div class="q" data-type="fill" data-answer="前缀|前缀编码">
+        <div class="q__top"><span class="q__no">Q51</span><span class="q__type q__type--fill">填空</span><span class="q__from">7.8 编码性质</span></div>
+        <p class="q__stem">任一字符的编码都不是另一个字符编码的前缀，这种编码称为 <span class="hl">____</span> 编码，Huffman 编码就属于这一类。</p>
+        <div class="fillrow"><input type="text" placeholder="填编码类型" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">前缀</span></div><div class="exp"><p>因为所有编码都对应二叉树的<strong>叶子</strong>，没有一个叶子是另一个叶子的祖先，所以译码时从根一路走、遇到叶子就停，不会产生歧义。</p></div></div>
+      </div>
+
+      <!-- 大题 7.8 -->
+      <div class="q" data-type="open">
+        <div class="q__top"><span class="q__no">Q52</span><span class="q__type q__type--open">计算大题</span><span class="q__from">7.8 Huffman</span></div>
+        <p class="q__stem">对权值集合 {2, 3, 4, 5, 6} 构造 Huffman 树，求带权路径长度 WPL，并给出一组 Huffman 编码。</p>
+        <div class="openbox"><textarea rows="5" placeholder="写出每步合并过程再算 WPL"></textarea></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看参考解答</button></div>
+        <div class="ans"><div>参考答案：<span class="ans__k">WPL = 45；2→100，3→101，4→00，5→01，6→11</span></div><div class="exp"><p>合并过程：2+3=5 → {4,5,5,6}；4+5=9 → {5,6,9}；5+6=11 → {9,11}；9+11=20。<b>WPL = 各次合并值之和 = 5+9+11+20 = 45</b>。按根左 0 右 1 得一组编码：4→00、5→01、2→100、3→101、6→11。验算 Σw×l = 2×3 + 3×3 + 4×2 + 5×2 + 6×2 = 45。</p>
+          <div class="qfig">
+            <svg viewBox="0 0 440 275" role="img" aria-label="权值 2 3 4 5 6 的 Huffman 树">
+              <line class="n7-edge" x1="230" y1="36" x2="160" y2="104"/>
+              <line class="n7-edge" x1="230" y1="36" x2="310" y2="104"/>
+              <line class="n7-edge" x1="160" y1="104" x2="120" y2="172"/>
+              <line class="n7-edge" x1="160" y1="104" x2="205" y2="172"/>
+              <line class="n7-edge" x1="310" y1="104" x2="275" y2="172"/>
+              <line class="n7-edge" x1="310" y1="104" x2="355" y2="172"/>
+              <line class="n7-edge" x1="205" y1="172" x2="180" y2="240"/>
+              <line class="n7-edge" x1="205" y1="172" x2="235" y2="240"/>
+              <g class="n7-node" transform="translate(230,36)"><circle r="18"/><text>20</text></g>
+              <g class="n7-node" transform="translate(160,104)"><circle r="18"/><text>9</text></g>
+              <g class="n7-node" transform="translate(310,104)"><circle r="18"/><text>11</text></g>
+              <g class="n7-node" transform="translate(120,172)"><circle r="18"/><text>4</text></g>
+              <g class="n7-node" transform="translate(205,172)"><circle r="18"/><text>5</text><text class="n7tag" y="30">2+3</text></g>
+              <g class="n7-node" transform="translate(275,172)"><circle r="18"/><text>5</text></g>
+              <g class="n7-node" transform="translate(355,172)"><circle r="18"/><text>6</text></g>
+              <g class="n7-node" transform="translate(180,240)"><circle r="18"/><text>2</text></g>
+              <g class="n7-node" transform="translate(235,240)"><circle r="18"/><text>3</text></g>
+            </svg>
+            <div class="qfig__cap">合并 2+3=5 → 4+5=9 → 5+6=11 → 9+11=20；WPL = 5+9+11+20 = 45（标 2+3 者为内部合并结点）</div>
+          </div></div></div>
+      </div>
+
+      <!-- 代码大题 7.8 -->
+      <div class="q" data-type="open">
+        <div class="q__top"><span class="q__no">Q53</span><span class="q__type q__type--open">代码大题</span><span class="q__from">7.8 WPL 计算</span></div>
+        <p class="q__stem">写递归函数求 Huffman 树的带权路径长度 WPL（叶子权值存在 <span class="mono">weight</span> 域，<span class="mono">depth</span> 为当前深度，入口调用 <span class="mono">WPL(root, 0)</span>）。</p>
+        <div class="openbox"><textarea rows="6" placeholder="先自己写，写完再对照参考代码"></textarea></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看参考解答</button></div>
+        <div class="ans"><div>参考答案：<span class="ans__k">WPL = Σ 叶子权值 × 叶深，O(n)</span></div><div class="exp"><div class="qa-code">int WPL(BTNode *T, int depth) {
+    if (T == NULL) return 0;
+    if (!T-&gt;lchild &amp;&amp; !T-&gt;rchild)          /* 叶子：权值 × 路径长度 */
+        return T-&gt;weight * depth;
+    return WPL(T-&gt;lchild, depth + 1)
+         + WPL(T-&gt;rchild, depth + 1);       /* 内部结点不贡献 */
+}</div><p>WPL 只累加叶子：每个叶子贡献「权值 × 从根到它的边数」，递归时 depth 每下探一层加 1。每个结点访问一次，时间 O(n)。</p></div></div>
+      </div>
+
+    </section>
+
+    <!-- ============ 7.9 ============ -->
+    <section class="sec" id="s9">
+      <div class="sec__no">7.9</div>
+      <h2>等价类问题（并查集）</h2>
+      <p class="sec__lead">把 n 个元素划分成若干<strong>互不相交</strong>的子集，支持两种操作：<strong>Find</strong>（查某元素属于哪个子集）和 <strong>Merge</strong>（把两个子集合并）。典型应用是判断无向图的连通分量、Kruskal 最小生成树。</p>
+
+      <h3>存储：双亲表示法 + 根的负数</h3>
+      <div class="fml">parent[i] &gt;= 0 ：i 的双亲下标
+parent[i] &lt;  0 ：i 是根，|parent[i]| = 该集合的元素个数</div>
+      <p>课件例子：<span class="mono">{0,1,2,3,4}</span> 分成 <span class="mono">{0,1,2}</span> 与 <span class="mono">{3,4}</span>，数组可写成 <span class="mono">parent = [-3, 0, 0, -2, 3]</span>：0 号是第一个集合的根（3 个元素），3 号是第二个集合的根（2 个元素）。</p>
+
+      <h3>Find 与 Merge</h3>
+      <div class="grid">
+        <div class="card"><div class="card__t">Find(i)</div><p>沿 <span class="mono">parent</span> 一路向上走，直到遇到<strong>负值</strong>，那个下标就是 i 所在集合的<strong>根</strong>。两个元素同根 ⇔ 属于同一等价类。</p></div>
+        <div class="card"><div class="card__t">Merge(a, b)</div><p>先 <span class="mono">Find</span> 出两个根 ra、rb；再把<strong>元素少的树根</strong>挂到<strong>元素多的树根</strong>下面，并把元素个数相加（负数相加）。</p></div>
+      </div>
+      <div class="note note--key"><b>为什么要"加权合并"（小挂大）：</b>如果总把大树挂到小树下，链会越拉越长，Find 退化成 O(n)。按元素个数合并，任何结点的深度都不超过 <span class="hl">⌊log₂n⌋ + 1</span>，Find / Merge 的时间都是 <b>O(log n)</b>。</div>
+      <p><strong>进一步优化：</strong>路径压缩——Find 时把沿途结点直接挂到根上，之后查询接近 O(1)（均摊 α(n)）。</p>
+
+      <!-- Q23 -->
+      <div class="q" data-type="choice" data-answer="C">
+        <div class="q__top"><span class="q__no">Q54</span><span class="q__type q__type--choice">选择</span><span class="q__from">7.9 并查集存储</span></div>
+        <p class="q__stem">用双亲表示法存储等价类（并查集）时，若 <span class="mono">parent[i]</span> 为负数，则它表示（　　）。</p>
+        <div class="opts">
+          <button class="opt"><b>A</b><span>i 没有双亲，是孤立点</span></button>
+          <button class="opt"><b>B</b><span>i 的双亲编号为 |parent[i]|</span></button>
+          <button class="opt"><b>C</b><span>i 是所在集合的根，|parent[i]| 是该集合的元素个数</span></button>
+          <button class="opt"><b>D</b><span>i 是叶子，|parent[i]| 是它的层次</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">C</span></div><div class="exp"><p>负值是"根标记 + 规模"的合并技巧：<span class="mono">-3</span> 表示这是根、集合里有 3 个元素。合并时两个负数相加，规模自动累加，不必额外开数组存 size。</p></div></div>
+      </div>
+
+      <!-- Q24 -->
+      <div class="q" data-type="choice" data-answer="B">
+        <div class="q__top"><span class="q__no">Q55</span><span class="q__type q__type--choice">选择</span><span class="q__from">7.9 加权合并</span></div>
+        <p class="q__stem">采用"加权合并"规则合并两个等价类时，正确的做法是（　　）。</p>
+        <div class="opts">
+          <button class="opt"><b>A</b><span>把元素多的集合的根指向元素少的集合的根</span></button>
+          <button class="opt"><b>B</b><span>把元素少的集合的根指向元素多的集合的根</span></button>
+          <button class="opt"><b>C</b><span>把两个根互相指向对方</span></button>
+          <button class="opt"><b>D</b><span>随便挂，与元素个数无关</span></button>
+        </div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">B</span></div><div class="exp"><p>"小挂大"：元素少的树根指向元素多的树根，树高增长最慢，深度不超过 ⌊log₂n⌋ + 1。A 是"大挂小"，会把树拉成链，Find 退化到 O(n)；C 会直接形成环，Find 死循环。</p></div></div>
+      </div>
+      <!-- 概念填空 -->
+      <div class="q" data-type="fill" data-answer="根|根结点|树根">
+        <div class="q__top"><span class="q__no">Q56</span><span class="q__type q__type--fill">填空</span><span class="q__from">7.9 Find</span></div>
+        <p class="q__stem">并查集中，Find(i) 操作是沿 parent 数组不断向上，最终找到 i 所在集合的 <span class="hl">____</span>。</p>
+        <div class="fillrow"><input type="text" placeholder="填一个词" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">根</span></div><div class="exp"><p>parent 为负数的那一格就是根，负数的绝对值还是该集合的元素个数。两个元素 Find 出同一个根，就说明它们属于同一等价类。</p></div></div>
+      </div>
+
+      <div class="q" data-type="fill" data-answer="O(log n)|o(log n)|O(logn)|o(logn)|O(log₂n)|O(log2n)">
+        <div class="q__top"><span class="q__no">Q57</span><span class="q__type q__type--fill">填空</span><span class="q__from">7.9 复杂度</span></div>
+        <p class="q__stem">并查集采用<strong>加权合并</strong>（小挂大）时，Find 与 Merge 的时间复杂度为 <span class="hl">____</span>。</p>
+        <div class="fillrow"><input type="text" placeholder="如 O(log n)" aria-label="答案"><button class="btn btn--main">检查</button></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看答案</button></div>
+        <div class="ans"><div>答案：<span class="ans__k">O(log n)</span></div><div class="exp"><p>每次把小树的根挂到大树上，任何结点的深度不超过 <b>⌊log₂n⌋ + 1</b>，所以 Find 最多爬 O(log n) 层。再叠加路径压缩可接近 O(1)（均摊）。</p></div></div>
+      </div>
+
+      <!-- 大题 7.9 -->
+      <div class="q" data-type="open">
+        <div class="q__top"><span class="q__no">Q58</span><span class="q__type q__type--open">应用大题</span><span class="q__from">7.9 并查集</span></div>
+        <p class="q__stem">依次合并等价对 (1,2)、(3,4)、(2,3)、(5,6)，采用双亲表示法 + 加权合并（小树挂大树，根结点存负数元素个数）。写出最终的 parent[1..6]，并求 Find(4) 的结果与查找路径。</p>
+        <div class="openbox"><textarea rows="5" placeholder="逐步写出 parent 数组的变化"></textarea></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看参考解答</button></div>
+        <div class="ans"><div>参考答案：<span class="ans__k">parent = [−4, 1, 1, 3, −2, 5]；Find(4) = 1，路径 4 → 3 → 1</span></div><div class="exp"><p>初始 parent 全为 −1。(1,2)：parent[2] = 1，parent[1] = −2。(3,4)：parent[4] = 3，parent[3] = −2。(2,3)：两树大小都为 2，3 挂到 1 下，parent[3] = 1、parent[1] = −4。(5,6)：parent[6] = 5、parent[5] = −2。最终 parent[1] = −4、parent[2] = 1、parent[3] = 1、parent[4] = 3、parent[5] = −2、parent[6] = 5。<br>Find(4)：4 → 3 → 1，1 的 parent 为负即为根，返回 <b>1</b>，路径长度 2 = O(log n)。</p></div></div>
+      </div>
+
+      <!-- 代码大题 7.9 -->
+      <div class="q" data-type="open">
+        <div class="q__top"><span class="q__no">Q59</span><span class="q__type q__type--open">代码大题</span><span class="q__from">7.9 并查集实现</span></div>
+        <p class="q__stem">写出并查集的 Find（路径压缩）与 Union（按元素个数合并，根存负数）的 C++ 实现。</p>
+        <div class="openbox"><textarea rows="9" placeholder="先自己写，写完再对照参考代码"></textarea></div>
+        <div class="q__foot"><span class="verdict"></span><button class="btn js-reveal">看参考解答</button></div>
+        <div class="ans"><div>参考答案：<span class="ans__k">Find 路径压缩；Union 小树挂大树</span></div><div class="exp"><div class="qa-code">int Find(int parent[], int x) {
+    if (parent[x] &lt; 0) return x;                 /* 负数 = 根 */
+    return parent[x] = Find(parent, parent[x]);  /* 路径压缩 */
+}
+
+void Union(int parent[], int a, int b) {
+    int ra = Find(parent, a), rb = Find(parent, b);
+    if (ra == rb) return;
+    if (parent[ra] &gt; parent[rb]) { int t = ra; ra = rb; rb = t; }
+    parent[ra] += parent[rb];                    /* 合并后元素个数 */
+    parent[rb] = ra;                             /* 小树挂大树 */
+}</div><p>Find 递归时把路径上每个结点直接挂到根，均摊近似 O(1)；Union 先比较根的负数绝对值（元素个数），保证树高 O(log n)。</p></div></div>
+      </div>
+
+    </section>
+
+    <!-- ============ 速查 ============ -->
+    <section class="sec" id="sum">
+      <div class="sec__no">SUMMARY</div>
+      <h2>公式速查表</h2>
+      <p class="sec__lead">考前 5 分钟只看这一张表。59 道练习（选择 12 + 填空 32 + 大题 15，其中 6 道代码题）已分布在上面对应小节末尾，点选项即时判分，填空输完点「检查」，大题先自己写再展开参考解答。</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>考点</th><th>结论</th></tr></thead>
+          <tbody>
+            <tr><td>结点与度</td><td class="mono">n = 度之和 + 1</td></tr>
+            <tr><td>m 叉树第 i 层</td><td class="mono">最多 m^(i−1)</td></tr>
+            <tr><td>高 h 的 m 叉树</td><td class="mono">最多 (m^h − 1)/(m − 1)</td></tr>
+            <tr><td>n 结点 m 叉树最小高度</td><td class="mono">⌈log_m(n(m−1)+1)⌉</td></tr>
+            <tr><td>二叉树第 i 层 / 高 h</td><td class="mono">2^(i−1) / 2^h − 1</td></tr>
+            <tr><td>叶子与度 2</td><td class="mono">n0 = n2 + 1</td></tr>
+            <tr><td>完全二叉树高度</td><td class="mono">⌊log₂n⌋ + 1 = ⌈log₂(n+1)⌉</td></tr>
+            <tr><td>编号关系（1 起）</td><td class="mono">双亲 ⌊i/2⌋；左 2i；右 2i+1</td></tr>
+            <tr><td>二叉链表空指针域</td><td class="mono">n + 1</td></tr>
+            <tr><td>Huffman 结点数</td><td class="mono">2n − 1，无度为 1 的结点</td></tr>
+            <tr><td>并查集 Find / Merge</td><td class="mono">加权合并：O(log n)</td></tr>
+            <tr><td>树 ⇄ 二叉树遍历</td><td>先根 → 先序；后根 → 中序</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note note--warn"><b>最容易错的四处：</b>① 把"第 i 层最多"当成"前 i 层共最多"；② 求高度用加法而不是 max；③ 线索树里 rtype = THREAD 的后继才是直接 rchild；④ 顺序存储不是"任何二叉树都能省空间"，只适合完全二叉树。</div>
+    </section>
+
+<script>
+(function () {
+  'use strict';
+
+  var qs = Array.prototype.slice.call(document.querySelectorAll('.q'));
+  var total = qs.length;
+  var done = new Set();
+  var scoreTxt = document.getElementById('scoreTxt');
+  var scoreFill = document.getElementById('scoreFill');
+  var btnAll = document.getElementById('btnAll');
+  var btnReset = document.getElementById('btnReset');
+
+  function norm(s) {
+    return String(s == null ? '' : s)
+      .replace(/\s+/g, '')
+      .replace(/[\u2212\u2013\u2014]/g, '-')
+      .replace(/[×xX]/g, '*')
+      .toLowerCase();
+  }
+
+  function updateScore() {
+    if (scoreTxt) scoreTxt.textContent = done.size + ' / ' + total;
+    if (scoreFill) scoreFill.style.width = (total ? (done.size / total) * 100 : 0) + '%';
+  }
+
+  function markDone(q, i) {
+    q.classList.add('is-done');
+    done.add(i);
+    updateScore();
+  }
+
+  qs.forEach(function (q, i) {
+    var type = q.dataset.type;
+    var answer = q.dataset.answer || '';
+    var verdict = q.querySelector('.verdict');
+    var reveal = q.querySelector('.js-reveal');
+    if (reveal) reveal.dataset.label = reveal.textContent.trim();
+
+    function open(right) {
+      q.classList.add('is-open');
+      markDone(q, i);
+      if (right === true) {
+        verdict.textContent = '✓ 回答正确';
+        verdict.classList.remove('bad');
+      } else if (right === false) {
+        verdict.textContent = '✗ 再看解析';
+        verdict.classList.add('bad');
+      }
+      if (reveal) reveal.textContent = '收起';
+    }
+
+    if (type === 'choice') {
+      var opts = Array.prototype.slice.call(q.querySelectorAll('.opt'));
+      opts.forEach(function (opt) {
+        opt.addEventListener('click', function () {
+          if (q.dataset.locked === '1') return;
+          q.dataset.locked = '1';
+          var letter = opt.querySelector('b').textContent.trim();
+          var right = letter === answer;
+          opts.forEach(function (o) {
+            o.disabled = true;
+            var l = o.querySelector('b').textContent.trim();
+            if (l === answer) o.classList.add('is-key');
+            else if (l === letter) o.classList.add('is-bad');
+          });
+          open(right);
+        });
+      });
+    } else if (type === 'fill') {
+      var input = q.querySelector('.fillrow input');
+      var check = q.querySelector('.fillrow .btn');
+      var accept = answer.split('|').map(norm);
+      check.addEventListener('click', function () {
+        var val = norm(input.value);
+        if (!val) { input.focus(); return; }
+        var right = accept.indexOf(val) !== -1;
+        input.classList.toggle('is-ok', right);
+        input.classList.toggle('is-bad', !right);
+        open(right);
+      });
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') check.click();
+      });
+    }
+
+    if (reveal) {
+      reveal.addEventListener('click', function () {
+        var willOpen = !q.classList.contains('is-open');
+        q.classList.toggle('is-open', willOpen);
+        if (willOpen) markDone(q, i);
+        reveal.textContent = willOpen ? '收起' : (reveal.dataset.label || '看答案');
+      });
+    }
+  });
+
+  if (btnAll) {
+    btnAll.addEventListener('click', function () {
+      var anyClosed = qs.some(function (q) { return !q.classList.contains('is-open'); });
+      qs.forEach(function (q, i) {
+        q.classList.toggle('is-open', anyClosed);
+        if (anyClosed) {
+          markDone(q, i);
+          var r = q.querySelector('.js-reveal');
+          if (r) r.textContent = '收起';
+        } else {
+          var r2 = q.querySelector('.js-reveal');
+          if (r2) r2.textContent = r2.dataset.label || '看答案';
+        }
+      });
+      btnAll.textContent = anyClosed ? '收起全部答案' : '显示全部答案';
+    });
+  }
+
+  if (btnReset) {
+    btnReset.addEventListener('click', function () {
+      done.clear();
+      qs.forEach(function (q) {
+        q.classList.remove('is-open', 'is-done');
+        delete q.dataset.locked;
+        var r = q.querySelector('.js-reveal');
+        if (r) r.textContent = r.dataset.label || '看答案';
+        var v = q.querySelector('.verdict');
+        if (v) { v.textContent = ''; v.classList.remove('bad'); }
+        var input = q.querySelector('.fillrow input');
+        if (input) { input.value = ''; input.classList.remove('is-ok', 'is-bad'); }
+        var ta = q.querySelector('.openbox textarea');
+        if (ta) ta.value = '';
+        Array.prototype.forEach.call(q.querySelectorAll('.opt'), function (o) {
+          o.disabled = false;
+          o.classList.remove('is-key', 'is-bad', 'is-sel');
+        });
+      });
+      if (btnAll) btnAll.textContent = '显示全部答案';
+      updateScore();
+    });
+  }
+
+  updateScore();
+
+  /* 目录高亮 */
+  var links = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+  var sections = links.map(function (a) {
+    return document.querySelector(a.getAttribute('href'));
+  }).filter(Boolean);
+
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var id = '#' + en.target.id;
+        links.forEach(function (a) {
+          var on = a.getAttribute('href') === id;
+          a.classList.toggle('is-on', on);
+          if (on && a.parentNode.scrollWidth > a.parentNode.clientWidth + 4) {
+            a.scrollIntoView({ block: 'nearest', inline: 'center' });
+          }
+        });
+      });
+    }, { rootMargin: '-96px 0px -66% 0px', threshold: 0 });
+    sections.forEach(function (s) { io.observe(s); });
+  }
+
+  /* 回到顶部 */
+  var top = document.getElementById('totop');
+  if (top) {
+    window.addEventListener('scroll', function () {
+      top.classList.toggle('is-on', window.scrollY > 420);
+    }, { passive: true });
+    top.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+})();
+</script>
+
+  </main>
+</div>
+
+<button class="totop" id="totop" aria-label="回到顶部">↑</button>
+
+<script>
+/* 7.1 分步动画：树的度 / 叶子 / 层次 / 高度 / 路径 / 四条性质 */
+(function () {
+  var root = document.getElementById('anim71');
+  if (!root) return;
+
+  var svg = root.querySelector('svg');
+  var nodeEls = {}, edgeEls = {}, lvEls = {};
+  Array.prototype.forEach.call(svg.querySelectorAll('.n7-node'), function (n) { nodeEls[n.dataset.n] = n; });
+  Array.prototype.forEach.call(svg.querySelectorAll('.n7-edge'), function (e) { edgeEls[e.dataset.e] = e; });
+  Array.prototype.forEach.call(svg.querySelectorAll('.n7-lv'), function (b) { lvEls[b.dataset.lv] = b; });
+
+  var S = [
+    {
+      cap: '这棵树有 <b>8 个结点</b>、<b>7 条边</b>，根是 A。除根以外的 7 个结点被分成 B、C、D 三棵互不相交的子树。',
+      kv: [['结点数', '8', 1], ['边数', '7'], ['根', 'A']]
+    },
+    {
+      cap: '先看<b>度</b>：一个结点的度 = 它的<b>孩子个数</b>。B 挂着 E、F 两个孩子，所以 B 的度是 <b>2</b>。',
+      hot: ['B', 'E', 'F'], edges: ['B-E', 'B-F'], dim: 1,
+      kv: [['B 的度', '2', 1], ['B 的孩子', 'E、F'], ['是叶子吗', '否']]
+    },
+    {
+      cap: '<b>度为 0 的结点叫叶子</b>。全树只有 D、E、F、H 四个结点没有孩子，其余 A、B、C、G 都是分支结点。',
+      leaf: ['D', 'E', 'F', 'H'], dim: 1,
+      kv: [['叶子', 'D E F H', 1], ['叶子的度', '0'], ['叶子个数', '4']]
+    },
+    {
+      cap: '<b>树的度 = 所有结点度的最大值</b>。A 有三个孩子 B、C、D，度是 3，是整棵树里最大的，所以这是一棵<b>三叉树</b>。',
+      hot: ['A', 'B', 'C', 'D'], edges: ['A-B', 'A-C', 'A-D'], dim: 1,
+      kv: [['树的度', '3', 1], ['取得最大度的结点', 'A'], ['树属于', '三叉树']]
+    },
+    {
+      cap: '再看<b>层次</b>：根的层次固定为 <b>1</b>，孩子层次 = 双亲层次 + 1。所以 B、C、D 都在第 2 层。',
+      hot: ['A', 'B', 'C', 'D'], lv: 2,
+      kv: [['根 A', '第 1 层'], ['B、C、D', '第 2 层', 1], ['规律', '双亲 + 1']]
+    },
+    {
+      cap: '<b>树的高度 = 所有结点层次的最大值</b>。H 在最深处，它在第 4 层，所以这棵树的高度是 <b>4</b>。',
+      hot: ['H'], lv: 4, dim: 1,
+      kv: [['最深结点', 'H'], ['它所在层次', '第 4 层', 1], ['树的高度', '4', 1]]
+    },
+    {
+      cap: '从 A 走到 H，路线是 <b>A → C → G → H</b>。注意：<b>路径长度数的是边，不是结点</b>——4 个结点之间只有 <b>3 条边</b>。',
+      path: ['A', 'C', 'G', 'H'], pathEdges: ['A-C', 'C-G', 'G-H'], dim: 1,
+      kv: [['路径', 'A→C→G→H', 1], ['经过结点', '4 个'], ['路径长度', '3', 1]]
+    },
+    {
+      cap: '现在验证<b>性质 ①</b>：把每个结点的度加起来——A3 + B2 + C1 + G1（叶子度为 0）= <b>7</b>，结点总数 = 7 + 1 = <b>8</b>，正好对上。',
+      hot: ['A', 'B', 'C', 'G'],
+      kv: [['度之和', '3+2+1+1 = 7', 1], ['结点数', '7 + 1 = 8', 1], ['结论', 'n = 度之和 + 1']]
+    },
+    {
+      cap: '验证<b>性质 ②</b>：三叉树第 3 层最多 3^(3−1) = <b>9</b> 个结点。这棵实际只有 E、F、G 三个，没占满——性质给的是<b>上限</b>。',
+      hot: ['E', 'F', 'G'], lv: 3, dim: 1,
+      kv: [['第 3 层最多', '3^(3-1) = 9', 1], ['这棵树实际', '3 个'], ['说明', '没超上限']]
+    },
+    {
+      cap: '验证<b>性质 ③</b>：高度 4 的三叉树最多 (3⁴−1)/(3−1) = <b>40</b> 个结点，这棵树只用 8 个，远没满，所以不能反推"高度 4 就一定有 40 个"。',
+      lv: 4,
+      kv: [['高度', '4'], ['最多结点', '(3^4-1)/2 = 40', 1], ['这棵树', '8 个']]
+    },
+    {
+      cap: '最后是<b>性质 ④</b>：8 个结点的三叉树，最小高度 = ⌈log₃(8×2+1)⌉ = ⌈log₃17⌉ = <b>3</b>。这棵树高 4，比最小值多 1，说明它<b>没有排满</b>。',
+      lv: 4,
+      kv: [['n = 8，m = 3', 'n(m-1)+1 = 17'], ['最小高度', '⌈log₃17⌉ = 3', 1], ['实际高度', '4（多 1 层）']]
+    }
+  ];
+
+  var capEl = document.getElementById('a71cap');
+  var kvEl = document.getElementById('a71kv');
+  var stepEl = document.getElementById('a71step');
+  var dotsEl = document.getElementById('a71dots');
+  var prevBtn = document.getElementById('a71prev');
+  var nextBtn = document.getElementById('a71next');
+  var playBtn = document.getElementById('a71play');
+  var cur = 0, timer = null, DUR = 4600;
+
+  S.forEach(function (_, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'anim7__dot';
+    b.setAttribute('aria-label', '第 ' + (i + 1) + ' 步');
+    b.addEventListener('click', function () { stop(); go(i); });
+    dotsEl.appendChild(b);
+  });
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function go(i) {
+    cur = Math.max(0, Math.min(S.length - 1, i));
+    var s = S[cur];
+
+    Object.keys(nodeEls).forEach(function (k) {
+      nodeEls[k].classList.remove('is-hot', 'is-leaf', 'is-path', 'is-dim');
+    });
+    Object.keys(edgeEls).forEach(function (k) {
+      edgeEls[k].classList.remove('is-hot', 'is-path', 'is-dim');
+    });
+    Object.keys(lvEls).forEach(function (k) { lvEls[k].classList.remove('is-on'); });
+
+    if (s.dim) {
+      Object.keys(nodeEls).forEach(function (k) { nodeEls[k].classList.add('is-dim'); });
+      Object.keys(edgeEls).forEach(function (k) { edgeEls[k].classList.add('is-dim'); });
+    }
+
+    (s.hot || []).forEach(function (k) {
+      var n = nodeEls[k]; if (!n) return;
+      n.classList.remove('is-dim'); n.classList.add('is-hot');
+    });
+    (s.leaf || []).forEach(function (k) {
+      var n = nodeEls[k]; if (!n) return;
+      n.classList.remove('is-dim'); n.classList.add('is-leaf');
+    });
+    (s.path || []).forEach(function (k) {
+      var n = nodeEls[k]; if (!n) return;
+      n.classList.remove('is-dim'); n.classList.add('is-path');
+    });
+    (s.edges || []).forEach(function (k) {
+      var e = edgeEls[k]; if (!e) return;
+      e.classList.remove('is-dim'); e.classList.add('is-hot');
+    });
+    (s.pathEdges || []).forEach(function (k) {
+      var e = edgeEls[k]; if (!e) return;
+      e.classList.remove('is-dim'); e.classList.add('is-path');
+    });
+    if (s.lv && lvEls[s.lv]) lvEls[s.lv].classList.add('is-on');
+
+    capEl.innerHTML = s.cap;
+    kvEl.innerHTML = (s.kv || []).map(function (row) {
+      return '<div' + (row[2] ? ' class="is-hi"' : '') + '><dt>' + row[0] + '</dt><dd>' + row[1] + '</dd></div>';
+    }).join('');
+
+    stepEl.textContent = pad(cur + 1) + ' / ' + pad(S.length);
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === S.length - 1;
+    Array.prototype.forEach.call(dotsEl.children, function (d, j) {
+      d.classList.toggle('is-on', j === cur);
+      d.classList.toggle('is-done', j < cur);
+    });
+  }
+
+  function stop() {
+    if (timer) { clearInterval(timer); timer = null; }
+    playBtn.textContent = '自动播放';
+  }
+
+  function play() {
+    if (timer) { stop(); return; }
+    if (cur === S.length - 1) go(0);
+    playBtn.textContent = '暂停';
+    timer = setInterval(function () {
+      if (cur >= S.length - 1) { stop(); return; }
+      go(cur + 1);
+    }, DUR);
+  }
+
+  prevBtn.addEventListener('click', function () { stop(); go(cur - 1); });
+  nextBtn.addEventListener('click', function () { stop(); go(cur + 1); });
+  playBtn.addEventListener('click', play);
+  document.addEventListener('keydown', function (e) {
+    if (!root.contains(document.activeElement)) return;
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') { stop(); go(cur + 1); }
+    if (e.key === 'ArrowLeft') { stop(); go(cur - 1); }
+  });
+
+  go(0);
+})();
+</script>
+<script>
+(function () {
+  var root = document.getElementById('animExp');
+  if (!root) return;
+  var nodes = root.querySelectorAll('.n7-node');
+  var capEl = document.getElementById('expCap');
+  var kvEl = document.getElementById('expKv');
+  var stepEl = document.getElementById('expStep');
+  var dotsEl = document.getElementById('expDots');
+  var prevBtn = document.getElementById('expPrev');
+  var nextBtn = document.getElementById('expNext');
+  var playBtn = document.getElementById('expPlay');
+  var S = [
+    {cap: '先看这棵树：根是 +，左子树是 *（a、b），右子树是 /（c、d）。运算符在内部结点，操作数在叶子。',
+     kv: [['根', '+'], ['先序顺序', '根 → 左 → 右'], ['已输出', '—']], hot: [], dim: []},
+    {cap: '先序第一步：访问根 +，先把运算符写下来。',
+     kv: [['当前', '+（根）'], ['动作', '访问根'], ['已输出', '+']], hot: ['p'], dim: []},
+    {cap: '根访问完，进入左子树，访问 *。',
+     kv: [['当前', '*（左子树根）'], ['动作', '访问左子树根'], ['已输出', '+*']], hot: ['l'], dim: ['r']},
+    {cap: '再往左，访问 * 的左孩子 a。',
+     kv: [['当前', 'a'], ['动作', '访问左孩子'], ['已输出', '+*a']], hot: ['a'], dim: ['r', 'b']},
+    {cap: '访问 * 的右孩子 b，左子树整体走完。',
+     kv: [['当前', 'b'], ['动作', '访问右孩子'], ['已输出', '+*ab']], hot: ['b'], dim: ['r']},
+    {cap: '回到根 +，进入右子树，访问 /。',
+     kv: [['当前', '/（右子树根）'], ['动作', '访问右子树根'], ['已输出', '+*ab/']], hot: ['r'], dim: ['l', 'a', 'b']},
+    {cap: '访问 / 的左孩子 c。',
+     kv: [['当前', 'c'], ['动作', '访问左孩子'], ['已输出', '+*ab/c']], hot: ['c'], dim: ['l', 'a', 'b', 'd']},
+    {cap: '访问 / 的右孩子 d，整棵树遍历结束。',
+     kv: [['当前', 'd'], ['动作', '访问右孩子'], ['已输出', '+*ab/cd']], hot: ['d'], dim: ['l', 'a', 'b']},
+    {cap: '先序序列 +*abcd，正是前缀表达式 —— 选 A。',
+     kv: [['先序', '+ * a b / c d'], ['对应', '前缀表达式'], ['结论', '答案 A']], hot: ['p', 'l', 'r', 'a', 'b', 'c', 'd'], dim: []},
+    {cap: '易错：先序必须先走完整棵左子树再进右子树，不能左右交替。B 是后序（后缀），C 是中序（中缀）。',
+     kv: [['容易错选', 'B（后序）'], ['原因', '左右交替走'], ['记住', '根 → 左 → 右']], hot: [], dim: ['a', 'b', 'c', 'd']}
+  ];
+  var cur = 0, timer = null;
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  S.forEach(function (_, k) {
+    var d = document.createElement('button');
+    d.className = 'anim7__dot';
+    d.type = 'button';
+    d.dataset.i = k;
+    d.addEventListener('click', function () { stop(); go(Number(d.dataset.i)); });
+    dotsEl.appendChild(d);
+  });
+  function go(n) {
+    if (n < 0) n = 0;
+    if (n > S.length - 1) n = S.length - 1;
+    cur = n;
+    var s = S[cur];
+    Array.prototype.forEach.call(nodes, function (el) {
+      el.classList.remove('is-hot', 'is-dim');
+      if (s.hot.indexOf(el.dataset.n) >= 0) el.classList.add('is-hot');
+      if (s.dim.indexOf(el.dataset.n) >= 0) el.classList.add('is-dim');
+    });
+    capEl.textContent = s.cap;
+    kvEl.innerHTML = s.kv.map(function (r) {
+      return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>';
+    }).join('');
+    stepEl.textContent = pad(cur + 1) + ' / ' + pad(S.length);
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === S.length - 1;
+    Array.prototype.forEach.call(dotsEl.children, function (d, j) {
+      d.classList.toggle('is-on', j === cur);
+    });
+  }
+  function stop() {
+    if (timer) { clearInterval(timer); timer = null; playBtn.textContent = '自动播放'; }
+  }
+  prevBtn.addEventListener('click', function () { stop(); go(cur - 1); });
+  nextBtn.addEventListener('click', function () { stop(); go(cur + 1); });
+  playBtn.addEventListener('click', function () {
+    if (timer) { stop(); return; }
+    if (cur >= S.length - 1) go(0);
+    playBtn.textContent = '暂停';
+    timer = setInterval(function () {
+      if (cur >= S.length - 1) { stop(); return; }
+      go(cur + 1);
+    }, 1700);
+  });
+  go(0);
+})();
+</script>
+<script>
+(function () {
+  var root = document.getElementById('animConv');
+  if (!root) return;
+  var cells = root.querySelectorAll('[data-r]');
+  var capEl = document.getElementById('cvCap');
+  var kvEl = document.getElementById('cvKv');
+  var stepEl = document.getElementById('cvStep');
+  var dotsEl = document.getElementById('cvDots');
+  var prevBtn = document.getElementById('cvPrev');
+  var nextBtn = document.getElementById('cvNext');
+  var playBtn = document.getElementById('cvPlay');
+  var S = [
+    {cap: '从左往右读 a*b + c/d：* 和 / 优先级高，先算；+ 最后算。',
+     kv: [['表达式', 'a * b + c / d'], ['先算', '* 和 /'], ['最后算', '+']], hot: []},
+    {cap: '给每个运算加括号，运算次序就写死了：(a*b) + (c/d)。',
+     kv: [['加括号', '(a*b) + (c/d)'], ['最外层', '+'], ['作用', '确定谁是根']], hot: []},
+    {cap: '最外层的运算符 + 就是根，先把它建出来。',
+     kv: [['当前', '+ 作根'], ['规则', '最外层运算符作根'], ['已建结点', '1']], hot: ['p']},
+    {cap: '根的左边是一整块子表达式 a*b，它以 * 为根，建成 + 的左子树。',
+     kv: [['当前', '*（左子树的根）'], ['来源', '子表达式 a*b'], ['已建结点', '2']], hot: ['l']},
+    {cap: 'a、b 是操作数，作为 * 的左右孩子，落在叶子上。',
+     kv: [['当前', 'a、b 叶子'], ['规则', '操作数在叶子'], ['已建结点', '4']], hot: ['a', 'b']},
+    {cap: '根的右边是子表达式 c/d，以 / 为根，建成 + 的右子树。',
+     kv: [['当前', '/（右子树的根）'], ['来源', '子表达式 c/d'], ['已建结点', '5']], hot: ['r']},
+    {cap: 'c、d 同样作为 / 的左右孩子，落在叶子上。整棵树建完。',
+     kv: [['当前', 'c、d 叶子'], ['规则', '操作数在叶子'], ['已建结点', '7']], hot: ['c', 'd']},
+    {cap: '成形：运算符全部在内部结点，操作数全部在叶子，父子关系就是运算次序。',
+     kv: [['内部结点', '+ * /'], ['叶子', 'a b c d'], ['规律', '先算的在下层']], hot: ['p', 'l', 'r']},
+    {cap: '验证：先序 +*ab/cd（前缀）、中序 a*b+c/d（中缀）、后序 ab*cd/+（后缀），正是 Q23 要求的那棵。',
+     kv: [['先序', '+ * a b / c d'], ['中序', 'a*b+c/d'], ['后序', 'a b * c d / +']], hot: ['p', 'l', 'r', 'a', 'b', 'c', 'd']}
+  ];
+  var cur = 0, timer = null;
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  S.forEach(function (_, k) {
+    var d = document.createElement('button');
+    d.className = 'anim7__dot';
+    d.type = 'button';
+    d.dataset.i = k;
+    d.addEventListener('click', function () { stop(); go(Number(d.dataset.i)); });
+    dotsEl.appendChild(d);
+  });
+  function go(n) {
+    if (n < 0) n = 0;
+    if (n > S.length - 1) n = S.length - 1;
+    cur = n;
+    var s = S[cur];
+    Array.prototype.forEach.call(cells, function (el) {
+      el.style.display = (cur + 1 >= Number(el.dataset.r)) ? '' : 'none';
+      el.classList.remove('is-hot');
+      if (s.hot.indexOf(el.dataset.n) >= 0) el.classList.add('is-hot');
+    });
+    capEl.textContent = s.cap;
+    kvEl.innerHTML = s.kv.map(function (r) {
+      return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>';
+    }).join('');
+    stepEl.textContent = pad(cur + 1) + ' / ' + pad(S.length);
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === S.length - 1;
+    Array.prototype.forEach.call(dotsEl.children, function (d, j) {
+      d.classList.toggle('is-on', j === cur);
+    });
+  }
+  function stop() {
+    if (timer) { clearInterval(timer); timer = null; playBtn.textContent = '自动播放'; }
+  }
+  prevBtn.addEventListener('click', function () { stop(); go(cur - 1); });
+  nextBtn.addEventListener('click', function () { stop(); go(cur + 1); });
+  playBtn.addEventListener('click', function () {
+    if (timer) { stop(); return; }
+    if (cur >= S.length - 1) go(0);
+    playBtn.textContent = '暂停';
+    timer = setInterval(function () {
+      if (cur >= S.length - 1) { stop(); return; }
+      go(cur + 1);
+    }, 1700);
+  });
+  go(0);
+})();
+</script>
+<script>
+(function () {
+  var KW = 'typedef|struct|enum|class|union|int|char|void|float|double|long|short|unsigned|signed|bool|const|static|if|else|for|while|do|switch|case|default|break|continue|return|new|delete|using|namespace|template|typename|nullptr|NULL|true|false|public|private|protected|inline|sizeof';
+  var RE = new RegExp('(\\/\\*[\\s\\S]*?\\*\\/|\\/\\/[^\\n]*)' +      /* 1 注释 */
+    '|("(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\')' +           /* 2 字符串 */
+    '|(\\b\\d+\\b)' +                                               /* 3 数字 */
+    '|(\\b(?:' + KW + ')\\b)' +                                     /* 4 关键字 */
+    '|(\\b[A-Za-z_]\\w*)(?=\\s*\\()' +                              /* 5 函数名 */
+    '|(\\b[A-Z][A-Za-z0-9_]*\\b)' +                                 /* 6 类型名 */
+    '|([{}()\\[\\];,])' +                                           /* 7 标点 */
+    '|([+\\-*\\/%=<>!&|^~?:.]+)', 'g');                             /* 8 运算符 */
+  function esc(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function hl(src) {
+    var out = '', last = 0, m;
+    RE.lastIndex = 0;
+    while ((m = RE.exec(src))) {
+      out += esc(src.slice(last, m.index));
+      var cls = m[1] ? 'c' : m[2] ? 's' : m[3] ? 'n' : m[4] ? 'k' : (m[5] || m[6]) ? 't' : m[7] ? 'p' : 'o';
+      out += '<span class="cv-' + cls + '">' + esc(m[0]) + '</span>';
+      last = m.index + m[0].length;
+    }
+    return out + esc(src.slice(last)) + '\n';
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.q'), function (q) {
+    var tag = q.querySelector('.q__type');
+    if (!tag || !/代码|算法/.test(tag.textContent)) return;
+    var ta = q.querySelector('.openbox textarea');
+    if (!ta) return;
+    ta.spellcheck = false;
+    ta.setAttribute('autocapitalize', 'off');
+    ta.setAttribute('autocorrect', 'off');
+    var ph = ta.getAttribute('placeholder') || '在这里写代码';
+    ta.removeAttribute('placeholder');
+    var wrap = document.createElement('div');
+    wrap.className = 'cv-ed';
+    var box = document.createElement('div');
+    box.className = 'cv-ed__box';
+    var pre = document.createElement('pre');
+    pre.className = 'cv-ed__hl';
+    var code = document.createElement('code');
+    pre.appendChild(code);
+    ta.className = 'cv-ed__ta';
+    box.appendChild(pre);
+    box.appendChild(ta);
+    wrap.appendChild(box);
+    ta.parentNode.insertBefore(wrap, ta);
+    wrap.firstChild.appendChild(ta);
+    function render() {
+      var v = ta.value;
+      code.innerHTML = v ? hl(v) : '<span class="cv-ph">' + esc(ph) + '</span>';
+    }
+    function ins(txt) {
+      var s = ta.selectionStart, e = ta.selectionEnd;
+      ta.setRangeText(txt, s, e, 'end');
+      render();
+    }
+    ta.addEventListener('input', render);
+    ta.addEventListener('scroll', function () {
+      pre.scrollTop = ta.scrollTop;
+      pre.scrollLeft = ta.scrollLeft;
+    });
+    ta.addEventListener('keydown', function (ev) {
+      var s = ta.selectionStart;
+      var head = ta.value.slice(0, s);
+      var line = head.slice(head.lastIndexOf('\n') + 1);
+      if (ev.key === 'Tab') {
+        ev.preventDefault();
+        if (ev.shiftKey) {
+          var lead = line.match(/^ {1,4}/);
+          if (lead) ta.setRangeText('', s - lead[0].length, s, 'end');
+          render();
+        } else {
+          ins('    ');
+        }
+      } else if (ev.key === 'Enter') {
+        ev.preventDefault();
+        var ind = (line.match(/^[ \t]*/) || [''])[0];
+        ins('\n' + ind + (/\{\s*$/.test(line) ? '    ' : ''));
+      } else if (ev.key === '}') {
+        if (/^\s+$/.test(line) && / {4}$/.test(line)) {
+          ta.setRangeText('', s - 4, s, 'end');
+          render();
+        }
+      }
+    });
+    var proto = Object.getPrototypeOf(ta);
+    var desc = Object.getOwnPropertyDescriptor(proto, 'value');
+    Object.defineProperty(ta, 'value', {
+      configurable: true,
+      get: function () { return desc.get.call(ta); },
+      set: function (v) { desc.set.call(ta, v); render(); }
+    });
+    render();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.qa-code'), function (el) {
+    if (el.children.length) return;
+    el.innerHTML = hl(el.textContent);
+  });
+})();
+</script>
+<script>
+(function () {
+  var root = document.getElementById('animThr');
+  if (!root) return;
+  var cells = root.querySelectorAll('[data-r]');
+  var nodes = root.querySelectorAll('.n7-node');
+  var tags = root.querySelectorAll('.n7tag');
+  var capEl = document.getElementById('thrCap');
+  var kvEl = document.getElementById('thrKv');
+  var stepEl = document.getElementById('thrStep');
+  var dotsEl = document.getElementById('thrDots');
+  var prevBtn = document.getElementById('thrPrev');
+  var nextBtn = document.getElementById('thrNext');
+  var playBtn = document.getElementById('thrPlay');
+  var S = [
+    {cap: '原二叉链表：实线是孩子指针（LINK，tag=0）。中序次序 D→B→E→A→F→C，全树共 n+1 = 7 个空指针域。',
+     kv: [['中序', 'D B E A F C'], ['空指针域', '7 = n+1'], ['线索', '0']], hot: []},
+    {cap: '第一个访问 D：lchild 为空 → 前驱不存在，置 NULL，ltag 由 0 变 1（THREAD）。pre = D。',
+     kv: [['当前', 'D'], ['动作', 'D.l → NULL'], ['tag', 'LINK→THREAD']], hot: ['d']},
+    {cap: '访问 B 时补 D 的后继：pre = D 的 rchild 空 → 指向 B，D 的 rtag 变 1（紫色）。',
+     kv: [['当前', 'B'], ['动作', 'D.r → B'], ['tag', 'D.R = 1']], hot: ['b', 'd']},
+    {cap: '访问 E：lchild 空 → 前驱 = pre = B，E 的 ltag 变 1。',
+     kv: [['当前', 'E'], ['动作', 'E.l → B'], ['tag', 'E.L = 1']], hot: ['e', 'b']},
+    {cap: '访问 A：pre = E 的 rchild 空 → E 的后继 = A，E 的 rtag 变 1。',
+     kv: [['当前', 'A'], ['动作', 'E.r → A'], ['tag', 'E.R = 1']], hot: ['p', 'e']},
+    {cap: '访问 F：lchild 空 → 前驱 = pre = A，F 的 ltag 变 1。',
+     kv: [['当前', 'F'], ['动作', 'F.l → A'], ['tag', 'F.L = 1']], hot: ['f', 'p']},
+    {cap: '访问 C：pre = F 的 rchild 空 → 后继 = C，F 的 rtag 变 1。',
+     kv: [['当前', 'C'], ['动作', 'F.r → C'], ['tag', 'F.R = 1']], hot: ['c', 'f']},
+    {cap: 'C 的 rchild 为空 → 它是中序最后一个结点，后继 NULL，rtag 变 1。线索化结束。',
+     kv: [['当前', 'C'], ['动作', 'C.r → NULL'], ['tag', 'C.R = 1']], hot: ['c']},
+    {cap: '数一数：7 个 tag 变成 1，正好等于 n+1 个空域。紫色虚线 = THREAD，灰色实线 = LINK。',
+     kv: [['THREAD', '7 个'], ['LINK', '5 个'], ['新增结点', '0']], hot: ['d', 'e', 'f', 'c', 'p', 'b']},
+    {cap: '开始遍历：从根出发一路向左走到最左下 D —— 它就是中序第一个结点。',
+     kv: [['起点', 'A → D'], ['已输出', '—'], ['用到的指针', 'lchild']], hot: ['d']},
+    {cap: '输出 D。D 的 rtag = 1，右指针是线索 → 直接沿线索跳到后继 B。',
+     kv: [['输出', 'D'], ['走法', 'D.r 线索 → B'], ['已输出', 'D']], hot: ['b'], path: ['d']},
+    {cap: '输出 B。B 的 rtag = 0，右指针是孩子 → 进右子树，E 没有左孩子，E 就是后继。',
+     kv: [['输出', 'B'], ['走法', '右孩子 → E'], ['已输出', 'D B']], hot: ['e'], path: ['d', 'b']},
+    {cap: '输出 E。E 的 rtag = 1 → 沿线索直接到 A，不用回退栈。',
+     kv: [['输出', 'E'], ['走法', 'E.r 线索 → A'], ['已输出', 'D B E']], hot: ['p'], path: ['d', 'b', 'e']},
+    {cap: '输出 A。A 的 rtag = 0 → 进右孩子 C，再从 C 一路向左到 F。',
+     kv: [['输出', 'A'], ['走法', 'C 的左孩子 → F'], ['已输出', 'D B E A']], hot: ['f'], path: ['d', 'b', 'e', 'p']},
+    {cap: '输出 F。F 的 rtag = 1 → 沿线索跳到 C。',
+     kv: [['输出', 'F'], ['走法', 'F.r 线索 → C'], ['已输出', 'D B E A F']], hot: ['c'], path: ['d', 'b', 'e', 'p', 'f']},
+    {cap: '输出 C。C 的 rtag = 1 且线索指向 NULL → 遍历结束。序列 D B E A F C，全程无栈无递归。',
+     kv: [['输出', 'C'], ['结束', 'r 线索 = NULL'], ['序列', 'D B E A F C']], hot: [], path: ['d', 'b', 'e', 'p', 'f', 'c']}
+  ];
+  var cur = 0, timer = null;
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  S.forEach(function (_, k) {
+    var d = document.createElement('button');
+    d.className = 'anim7__dot';
+    d.type = 'button';
+    d.dataset.i = k;
+    d.addEventListener('click', function () { stop(); go(Number(d.dataset.i)); });
+    dotsEl.appendChild(d);
+  });
+  function go(n) {
+    if (n < 0) n = 0;
+    if (n > S.length - 1) n = S.length - 1;
+    cur = n;
+    var s = S[cur];
+    Array.prototype.forEach.call(cells, function (el) {
+      el.style.display = (cur + 1 >= Number(el.dataset.r)) ? 'inline' : 'none';
+    });
+    Array.prototype.forEach.call(nodes, function (el) {
+      el.classList.remove('is-hot', 'is-path');
+      var n = el.dataset.n;
+      if (s.hot.indexOf(n) >= 0) el.classList.add('is-hot');
+      else if (s.path && s.path.indexOf(n) >= 0) el.classList.add('is-path');
+    });
+    Array.prototype.forEach.call(tags, function (t) {
+      var t0 = Number(t.dataset.t || 0);
+      var on = t0 > 0 && cur + 1 >= t0;
+      t.textContent = t.dataset.base + (on ? '1' : '0');
+      t.classList.toggle('is-thr', on);
+    });
+    capEl.textContent = s.cap;
+    kvEl.innerHTML = s.kv.map(function (r) {
+      return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>';
+    }).join('');
+    stepEl.textContent = pad(cur + 1) + ' / ' + pad(S.length);
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === S.length - 1;
+    Array.prototype.forEach.call(dotsEl.children, function (d, j) {
+      d.classList.toggle('is-on', j === cur);
+    });
+  }
+  function stop() {
+    if (timer) { clearInterval(timer); timer = null; playBtn.textContent = '自动播放'; }
+  }
+  prevBtn.addEventListener('click', function () { stop(); go(cur - 1); });
+  nextBtn.addEventListener('click', function () { stop(); go(cur + 1); });
+  playBtn.addEventListener('click', function () {
+    if (timer) { stop(); return; }
+    if (cur >= S.length - 1) go(0);
+    playBtn.textContent = '暂停';
+    timer = setInterval(function () {
+      if (cur >= S.length - 1) { stop(); return; }
+      go(cur + 1);
+    }, 1700);
+  });
+  go(0);
+})();
+</script>
+</body>
+</html>
